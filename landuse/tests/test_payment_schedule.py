@@ -79,7 +79,8 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
 
 
 @pytest.mark.django_db
-def test_schedule_item_description_is_calculated_and_saved_to_invoice():
+def test_schedule_item_description_is_calculated_and_saved_to_invoice(settings):
+    settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     detailed_plan = DetailedPlan.objects.create(plan_number="12345")
     agreement = LandUseAgreement.objects.create(
         identifier="M-2026-1", detailed_plan=detailed_plan
