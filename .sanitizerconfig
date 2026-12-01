@@ -653,6 +653,7 @@ strategy:
     modified_at: null
     started_at: null
   laske_export_laskepaymentslog_payments: skip_rows
+  laske_export_landuseinvoiceexportlog: skip_rows
   leasing_applicationmetadata:
     application_received_at: null
     id: null
