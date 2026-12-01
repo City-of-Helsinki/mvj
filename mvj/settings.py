@@ -131,7 +131,6 @@ env = environ.Env(
     LASKE_PAYMENTS_KEY_TYPE=(str, ""),
     LASKE_PAYMENTS_KEY=(bytes, ""),
     LASKE_PAYMENTS_IMPORT_LOCATION=(str, ""),
-    SAP_PAYMENTS_LANDUSE_ROOT=(str, ""),
     SAP_PAYMENTS_LANDUSE_HOST=(str, ""),
     SAP_PAYMENTS_LANDUSE_PORT=(int, ""),
     SAP_PAYMENTS_LANDUSE_USERNAME=(str, ""),
@@ -139,6 +138,7 @@ env = environ.Env(
     SAP_PAYMENTS_LANDUSE_DIRECTORY=(str, ""),
     SAP_PAYMENTS_LANDUSE_KEY_TYPE=(str, ""),
     SAP_PAYMENTS_LANDUSE_KEY=(bytes, ""),
+    SAP_PAYMENTS_LANDUSE_IMPORT_LOCATION=(str, ""),
     GDPR_API_URL_PATTERN=(str, "v1/profiles/<uuid:uuid>"),
     GDPR_API_MODEL=(str, "users.User"),
     GDPR_API_MODEL_LOOKUP=(str, "uuid"),
@@ -456,9 +456,8 @@ LASKE_EXPORT_ROOT = env.str(
     "LASKE_EXPORT_ROOT", default=project_root("laske_export_files")
 )
 
-# Directory not needed for landuse, files not saved locally (needs to be set anyway)
 # TODO: When enabling landuse billing, take into use. NOT BEFORE!
-# SAP_PAYMENTS_LANDUSE_ROOT = None
+# SAP_PAYMENTS_LANDUSE_IMPORT_LOCATION = None
 
 # Directory where SAP payment imports are stored on the MVJ system.
 LASKE_PAYMENTS_IMPORT_LOCATION = env.str(
