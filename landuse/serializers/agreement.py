@@ -1355,7 +1355,7 @@ class PaymentScheduleInstallmentItemWriteSerializer(
 
     class Meta:
         model = PaymentScheduleInstallmentItem
-        fields = ("id", "item_type", "description", "amount")
+        fields = ("id", "item_type", "amount")
 
 
 class PaymentScheduleInstallmentWriteSerializer(
