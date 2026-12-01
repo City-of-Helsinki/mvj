@@ -96,8 +96,12 @@ class SFTPManager:
             )
             or (profile == self._export and not hasattr(settings, "LASKE_EXPORT_ROOT"))
             or (
+                profile == self._landuse_export
+                and not hasattr(settings, "SAP_LANDUSE_VALUES")
+            )
+            or (
                 profile == self._landuse_payments
-                and not hasattr(settings, "SAP_PAYMENTS_LANDUSE_ROOT")
+                and not hasattr(settings, "SAP_PAYMENTS_LANDUSE_IMPORT_LOCATION")
             )
             or not settings.LASKE_SERVERS.get(profile)
             or not settings.LASKE_SERVERS[profile].get("host")
@@ -127,12 +131,15 @@ class SFTPManager:
                     self._localpath = getattr(settings, "LASKE_EXPORT_ROOT")
                     self._remotepath = settings.LASKE_SERVERS[self._export]["directory"]
                 case self._landuse_export:
+                    # No local path needed for landuse export, files are not saved locally
                     self._localpath = None
                     self._remotepath = settings.LASKE_SERVERS[self._landuse_export][
                         "directory"
                     ]
                 case self._landuse_payments:
-                    self._localpath = getattr(settings, "SAP_PAYMENTS_LANDUSE_ROOT")
+                    self._localpath = getattr(
+                        settings, "SAP_PAYMENTS_LANDUSE_IMPORT_LOCATION"
+                    )
                     self._remotepath = settings.LASKE_SERVERS[self._landuse_payments][
                         "directory"
                     ]
