@@ -57,24 +57,24 @@ class PaymentScheduleViewSet(
 
     @action(detail=True, methods=("post",))
     def submit(self, request: Request, pk: str | None = None) -> Response:
-        return self._transition(pk, "submit")
+        return self._transition("submit")
 
     @action(detail=True, methods=("post",))
     def approve(self, request: Request, pk: str | None = None) -> Response:
-        return self._transition(pk, "approve")
+        return self._transition("approve")
 
     @action(detail=True, methods=("post",), url_path="return-to-draft")
     def return_to_draft(self, request: Request, pk: str | None = None) -> Response:
-        return self._transition(pk, "return_to_draft")
+        return self._transition("return_to_draft")
 
     @action(detail=True, methods=("post",))
     def reject(self, request: Request, pk: str | None = None) -> Response:
         serializer = PaymentScheduleRejectionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return self._transition(pk, "reject", serializer.validated_data["reason"])
+        return self._transition("reject", serializer.validated_data["reason"])
 
     @transaction.atomic
-    def _transition(self, pk: str | None, operation: str, *args: str) -> Response:
+    def _transition(self, operation: str, *args: str) -> Response:
         # Locks schedules for atomic update
         schedule = self.get_queryset().select_for_update().get(pk=self.get_object().pk)
         self._validate_schedules_invoices_statuses(schedule, operation)

@@ -1,3 +1,7 @@
+import re
+from datetime import date
+from unittest.mock import Mock
+
 import pytest
 from django.contrib.auth.models import Permission
 from django.urls import NoReverseMatch, reverse
@@ -15,6 +19,7 @@ from landuse.models.party import AgreementParty
 from landuse.models.payment_schedule import (
     PaymentSchedule,
     PaymentScheduleInstallment,
+    PaymentScheduleInstallmentItem,
     PaymentScheduleStatus,
 )
 from landuse.views.operations import PaymentSchedulePermission
@@ -47,6 +52,7 @@ def create_agreement_financial_data():
         recipient_party=party,
         installment_sequence_number=1,
         installment_count_total=1,
+        due_date=date(2026, 12, 1),
     )
     return schedule, invoice
 
@@ -86,6 +92,75 @@ def test_approve_payment_schedule_requires_operation_permission(client, user_fac
     assert schedule.status == PaymentScheduleStatus.APPROVED
 
 
+def test_approve_payment_schedule_rejects_invalid_invoice_xml(
+    admin_client, caplog, monkeypatch
+):
+    render_xml = Mock(
+        side_effect=[
+            "<LineTextL1>Invalid\x01item</LineTextL1>",
+            "<LineTextL1>Valid item</LineTextL1>",
+            "<LineTextL1>Invalid\x02item</LineTextL1>",
+        ]
+    )
+    monkeypatch.setattr(
+        "landuse.models.payment_schedule.render_single_invoice_xml", render_xml
+    )
+    schedule, _ = create_agreement_financial_data()
+    for sequence_number in range(1, 4):
+        installment = PaymentScheduleInstallment.objects.create(
+            payment_schedule=schedule,
+            installment_sequence_number=sequence_number,
+            installment_count_total=3,
+            due_date=date(2026, 12, sequence_number),
+        )
+        PaymentScheduleInstallmentItem.objects.create(
+            installment=installment,
+            item_type="land_use_compensation",
+            description="Invoice item",
+            amount="100.00",
+        )
+
+    response = admin_client.post(
+        reverse("v1:landuse:payment-schedule-approve", args=(schedule.pk,))
+    )
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    messages = response.json()
+    assert isinstance(messages, list)
+    assert render_xml.call_count == 3
+    log_messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "landuse.models.payment_schedule"
+        and record.levelname == "ERROR"
+    ]
+    for message, log_message, due_date, invalid_character in zip(
+        messages,
+        log_messages,
+        ("2026-12-01", "2026-12-03"),
+        ("\x01", "\x02"),
+        strict=True,
+    ):
+        summary, xml_line = message.split("\n", 1)
+        position = re.search(
+            rf"{due_date}: not well-formed \(invalid token\): line 1, column (\d+)$",
+            summary,
+        )
+        assert position is not None
+        assert xml_line == f"<LineTextL1>Invalid{invalid_character}item</LineTextL1>"
+        assert xml_line[int(position[1])] == invalid_character
+        assert log_message.startswith(
+            f"Invalid SAP invoice XML for payment schedule {schedule.pk}, invoice "
+        )
+        assert log_message.endswith(f"installment with due date {position[0]}")
+        assert xml_line not in log_message
+    schedule.refresh_from_db()
+    assert schedule.status == PaymentScheduleStatus.PENDING_APPROVAL
+    assert not Invoice.objects.filter(
+        source_payment_schedule_installment__payment_schedule=schedule
+    ).exists()
+
+
 @pytest.mark.parametrize(
     "guarded_property",
     [
@@ -105,6 +180,7 @@ def test_schedule_transitions_are_rejected_when_all_installment_invoices_were_se
         payment_schedule=schedule,
         installment_sequence_number=1,
         installment_count_total=1,
+        due_date=date(2026, 1, 1),
     )
     schedule.approve()
     invoice = Invoice.objects.get(
@@ -125,18 +201,22 @@ def test_schedule_transitions_are_rejected_when_all_installment_invoices_were_se
     )
     for action, initial_status, data in transitions:
         PaymentSchedule.objects.filter(pk=schedule.pk).update(status=initial_status)
+
         response = admin_client.post(
             reverse(f"v1:landuse:payment-schedule-{action}", args=(schedule.pk,)),
             data,
+            headers={"Accept-Language": "en"},
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+
         assert response.json() == {
             "detail": (
                 f"Unable to do {action} for this schedule. "
                 "All invoices for this payment schedule have already been sent to SAP."
             ).replace("return-to-draft", "return_to_draft")
         }
+
         schedule.refresh_from_db()
         assert schedule.status == initial_status
 
@@ -150,6 +230,7 @@ def test_schedule_transition_is_allowed_when_an_installment_has_no_invoice(
             payment_schedule=schedule,
             installment_sequence_number=sequence_number,
             installment_count_total=2,
+            due_date=date(2026, 1, 1),
         )
         for sequence_number in (1, 2)
     ]
@@ -160,6 +241,7 @@ def test_schedule_transition_is_allowed_when_an_installment_has_no_invoice(
         installment_sequence_number=1,
         installment_count_total=2,
         status=InvoiceStatus.OPEN,
+        due_date=date(2026, 1, 1),
     )
 
     response = admin_client.post(
@@ -198,6 +280,7 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
             payment_schedule=schedule,
             installment_sequence_number=sequence_number,
             installment_count_total=3,
+            due_date=date(2026, 1, 1),
         )
     schedule.approve()
     installments = list(schedule.installments.order_by("installment_sequence_number"))
@@ -262,7 +345,6 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
         == status.HTTP_200_OK
     )
     installments[0].refresh_from_db()
-    assert installments[0].due_date is None
     assert schedule.installments.count() == 3
     schedule.refresh_from_db()
     schedule.submit()

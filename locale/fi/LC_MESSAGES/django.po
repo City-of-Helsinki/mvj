@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MVJ 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 13:45+0200\n"
+"POT-Creation-Date: 2026-12-01 10:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fi\n"
@@ -544,11 +544,18 @@ msgstr "Tämä kenttä vaaditaan"
 msgid "Control share is not even"
 msgstr "Hallintaosuutta ei ole jaettu tasan"
 
+#, python-format
+msgid ""
+"Generated SAP invoice XML is invalid for installment with due date "
+"%(installment_due_date)s: %(error)s\n"
+"%(xml_line)s"
+msgstr ""
+"Maksusuunnitelman laskun XML:n muodostus epäonnistui eräpäivälle "
+"%(installment_due_date)s: %(error)s\n"
+"%(xml_line)s"
+
 msgid "You do not have permission to perform this payment schedule operation."
 msgstr "Ei oikeutta suorittaa tätä toimintoa maksusuunnitelmille."
-
-msgid "You do not have permission to perform this invoice operation."
-msgstr "Ei oikeutta suorittaa tätä toimintoa laskuille."
 
 msgid ""
 "Unable to do {} for this schedule. All invoices for this payment schedule "
@@ -559,6 +566,9 @@ msgstr ""
 
 msgid "You do not have permission to access Land Use metadata."
 msgstr "Ei oikeutta hakea valintavaihtoehtoja."
+
+msgid "Invoice count"
+msgstr "Laskujen määrä"
 
 msgid "Invoice"
 msgstr "Lasku"
@@ -577,9 +587,6 @@ msgstr "Eräpäivä"
 
 msgid "Service unit"
 msgstr "Palvelukokonaisuus"
-
-msgid "Invoice count"
-msgstr "Laskujen määrä"
 
 msgid "Invoice payment"
 msgstr "Maksusuoritus"
