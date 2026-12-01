@@ -77,7 +77,10 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
 
 
 @pytest.mark.django_db
-def test_schedule_serializes_invoice_snapshot_after_party_and_installment_change():
+def test_schedule_serializes_invoice_snapshot_after_party_and_installment_change(
+    settings,
+):
+    settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
     party = AgreementParty.objects.create(
         agreement=agreement, name="Original recipient"

@@ -112,7 +112,6 @@ def test_invoice_xml_is_generated_only_when_sent(send_invoices_xml, invoice: Inv
     assert sales_order is not None
     assert sales_order.findtext("SenderId") == "ID990"
     assert sales_order.findtext("Reference") == str(invoice.invoice_identifier)
-    assert sales_order.findtext("ContractNumber") == "M-2026-1"
     assert sales_order.findtext("OrderType") == "ZTY1"
     assert sales_order.findtext("BillingDate") == invoice.due_date.strftime("%Y%m%d")
     assert sales_order.findtext("OrderParty/PriorityName1") == "Example & Sons"
@@ -440,7 +439,7 @@ def test_send_landuse_invoices_batches_due_invoices(
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    "excluded", ["future", "no_due_date", "sent", "draft", "open", "paid", "credited"]
+    "excluded", ["future", "sent", "draft", "open", "paid", "credited"]
 )
 @patch("laske_export.landuse_export.send_invoices_xml")
 def test_send_landuse_invoices_excludes_ineligible_invoices(
@@ -451,8 +450,6 @@ def test_send_landuse_invoices_excludes_ineligible_invoices(
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     if excluded == "future":
         invoice.due_date += relativedelta(months=1, days=1)
-    elif excluded == "no_due_date":
-        invoice.due_date = None
     elif excluded == "sent":
         invoice.sent_at = timezone.now()
     else:

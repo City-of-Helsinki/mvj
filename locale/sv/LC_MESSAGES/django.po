@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 13:45+0200\n"
+"POT-Creation-Date: 2026-12-01 10:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -553,10 +553,14 @@ msgstr ""
 msgid "Control share is not even"
 msgstr ""
 
-msgid "You do not have permission to perform this payment schedule operation."
+#, python-format
+msgid ""
+"Generated SAP invoice XML is invalid for installment with due date "
+"%(installment_due_date)s: %(error)s\n"
+"%(xml_line)s"
 msgstr ""
 
-msgid "You do not have permission to perform this invoice operation."
+msgid "You do not have permission to perform this payment schedule operation."
 msgstr ""
 
 msgid ""
@@ -566,6 +570,9 @@ msgstr ""
 
 msgid "You do not have permission to access Land Use metadata."
 msgstr ""
+
+msgid "Invoice count"
+msgstr "Antal fakturor"
 
 msgid "Invoice"
 msgstr "Faktura"
@@ -584,9 +591,6 @@ msgstr "Förfallodag"
 
 msgid "Service unit"
 msgstr ""
-
-msgid "Invoice count"
-msgstr "Antal fakturor"
 
 msgid "Invoice payment"
 msgstr ""

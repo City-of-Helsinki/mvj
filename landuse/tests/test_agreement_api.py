@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -472,6 +473,7 @@ def test_invoice_party_removal_rolls_back_retained_party_edits(admin_client):
         recipient_party=removed,
         installment_sequence_number=1,
         installment_count_total=1,
+        due_date=date(2026, 1, 1),
     )
     response = admin_client.put(
         reverse("v1:landuse:agreement-parties", args=(agreement.pk,)),
