@@ -1,13 +1,15 @@
 import pytest
 from django.core.exceptions import ValidationError
 
-from landuse.models.agreement import LandUseAgreement
+from landuse.models.agreement import DetailedPlan, LandUseAgreement
 from landuse.models.contract import Contract
+from landuse.models.invoice import InvoiceItem
 from landuse.models.party import AgreementParty
 from landuse.models.payment_schedule import (
     PaymentSchedule,
     PaymentScheduleInstallment,
     PaymentScheduleInstallmentItem,
+    PaymentScheduleItemType,
     PaymentScheduleStatus,
 )
 from landuse.serializers.agreement import PaymentScheduleSerializer
@@ -56,12 +58,15 @@ def test_payment_schedule_transition_rules():
 
 
 @pytest.mark.django_db
-def test_schedule_serializes_invoice_snapshot_after_party_and_installment_change():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+def test_schedule_item_description_is_calculated_and_saved_to_invoice():
+    detailed_plan = DetailedPlan.objects.create(plan_number="12345")
+    agreement = LandUseAgreement.objects.create(
+        identifier="M-2026-1", detailed_plan=detailed_plan
+    )
     party = AgreementParty.objects.create(
         agreement=agreement, name="Original recipient"
     )
-    contract = Contract.objects.create(agreement=agreement)
+    contract = Contract.objects.create(agreement=agreement, contract_number="1234")
     schedule = PaymentSchedule.objects.create(
         agreement=agreement,
         recipient_party=party,
@@ -76,10 +81,13 @@ def test_schedule_serializes_invoice_snapshot_after_party_and_installment_change
     )
     item = PaymentScheduleInstallmentItem.objects.create(
         installment=installment,
-        item_type="land_use_compensation",
-        description="Original item",
+        item_type=PaymentScheduleItemType.INCREASE,
         amount="100.00",
     )
+    description = (
+        "Maankäyttökorvaus M-2026-1, 1234, 12345, 1/1, Original recipient, Korotus"
+    )
+    assert item.description == description
     assert (
         PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"] is None
     )
@@ -96,3 +104,6 @@ def test_schedule_serializes_invoice_snapshot_after_party_and_installment_change
     assert invoice["recipient_snapshot"]["name"] == "Original recipient"
     assert invoice["due_date"] == "2026-12-01"
     assert invoice["items"][0]["amount"] == "100.00"
+    assert InvoiceItem.objects.get(
+        invoice__source_payment_schedule_installment=installment
+    ).description == (description)

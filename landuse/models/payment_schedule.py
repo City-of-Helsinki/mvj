@@ -284,11 +284,32 @@ class PaymentScheduleInstallmentItem(TimeStampedModel):
     # In Finnish: Maksurivin tyyppi
     item_type = models.CharField(choices=PaymentScheduleItemType)
 
-    # In Finnish: Selite
-    description = models.TextField(blank=True)
-
     # In Finnish: Summa
     amount = models.DecimalField(max_digits=20, decimal_places=2)
+
+    @property
+    def description(self) -> str:
+        """Generates invoice item description."""
+        if self.item_type == PaymentScheduleItemType.LAND_USE_COMPENSATION:
+            return "Maksutuotot maankäyttösopimuksista"
+
+        installment = self.installment
+        schedule = installment.payment_schedule
+        plan_number = (
+            schedule.agreement.detailed_plan.plan_number
+            if schedule.agreement.detailed_plan
+            else ""
+        )
+        item_type = (
+            "Korotus" if self.item_type == PaymentScheduleItemType.INCREASE else "Korko"
+        )
+        return (
+            f"Maankäyttökorvaus {schedule.agreement.identifier}, "
+            f"{schedule.contract.contract_number}, {plan_number}, "
+            f"{installment.installment_sequence_number}/"
+            f"{installment.installment_count_total}, "
+            f"{schedule.recipient_party.name}, {item_type}"
+        )
 
     class Meta:
         # Compensation items should globally be listed first, before other kinds of items.

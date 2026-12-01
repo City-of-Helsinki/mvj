@@ -577,7 +577,6 @@ def test_payment_schedules_replace_nested_rows_and_reject_foreign_contract(
                     "items": [
                         {
                             "item_type": "land_use_compensation",
-                            "description": "Compensation",
                             "amount": "10.00",
                         }
                     ],
