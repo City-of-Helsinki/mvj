@@ -116,7 +116,6 @@ def test_approve_payment_schedule_rejects_invalid_invoice_xml(
         PaymentScheduleInstallmentItem.objects.create(
             installment=installment,
             item_type="land_use_compensation",
-            description="Invoice item",
             amount="100.00",
         )
 
