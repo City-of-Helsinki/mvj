@@ -1,5 +1,5 @@
 import logging
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from unittest.mock import Mock
 from xml.etree import ElementTree
@@ -12,6 +12,8 @@ from landuse.models.invoice import Invoice, InvoiceStatus, InvoiceType
 from landuse.models.party import AgreementParty, BillingDetails
 from laske_export import landuse_export
 from laske_export.models import LanduseInvoiceExportLog
+
+FIXED_TODAY = date(2026, 1, 31)
 
 
 @pytest.fixture
@@ -74,7 +76,12 @@ def _create_invoice(invoice: Invoice, **overrides) -> Invoice:
 def test_exports_only_eligible_invoices_and_marks_them_sent(
     invoice, export_log, monkeypatch
 ):
-    monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 1, 31))
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    monkeypatch.setattr(
+        timezone,
+        "now",
+        lambda: timezone.make_aware(datetime(2026, 1, 31)),
+    )
     after_deadline = _create_invoice(invoice, due_date=date(2026, 3, 1))
     already_sent = _create_invoice(invoice, sent_at=timezone.now())
     draft = _create_invoice(invoice, status=InvoiceStatus.DRAFT)
@@ -133,6 +140,7 @@ def test_export_returns_without_sending_when_no_invoice_is_eligible(
 def test_invalid_xml_is_raised_without_remote_cleanup(
     invoice, export_log, monkeypatch, invalid_xml_stage
 ):
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     if invalid_xml_stage == "invoice":
         monkeypatch.setattr(
             landuse_export, "render_single_invoice_xml", lambda *args, **kwargs: "<"
@@ -160,6 +168,7 @@ def test_invalid_xml_is_raised_without_remote_cleanup(
 def test_export_failure_cleans_up_and_reraises(
     invoice, export_log, monkeypatch, caplog, cleanup_failure
 ):
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     caplog.set_level(logging.INFO, logger="laske_export.landuse_export")
     send_error = RuntimeError("SAP send failed")
 
