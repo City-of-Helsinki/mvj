@@ -1,5 +1,5 @@
 import logging
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -25,6 +25,8 @@ from laske_export.landuse.invoice_context import (
     render_single_invoice_xml,
 )
 from laske_export.models import LanduseInvoiceExportLog
+
+FIXED_TODAY = date(2026, 1, 31)
 
 
 def test_wrap_sap_text_wraps_pads_and_warns_on_overflow(caplog):
@@ -94,11 +96,13 @@ def invoice(db, settings) -> Invoice:
 
 @pytest.mark.django_db
 @patch("laske_export.landuse_export.send_invoices_xml")
-def test_invoice_xml_is_generated_only_when_sent(send_invoices_xml, invoice: Invoice):
+def test_invoice_xml_is_generated_only_when_sent(
+    send_invoices_xml, invoice: Invoice, monkeypatch
+):
     assert invoice.sap_xml is None
 
+    monkeypatch.setattr(timezone, "localdate", lambda: invoice.due_date)
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.due_date = timezone.localdate()
     invoice.save()
     assert invoice.sap_xml is None
 
@@ -108,12 +112,16 @@ def test_invoice_xml_is_generated_only_when_sent(send_invoices_xml, invoice: Inv
     root = ElementTree.fromstring(invoice.sap_xml or "")
     sales_order = root.find("SBO_SalesOrder")
 
+    beginning_of_due_date_month = date(invoice.due_date.year, invoice.due_date.month, 1)
+
     assert root.tag == "SBO_SalesOrderContainer"
     assert sales_order is not None
     assert sales_order.findtext("SenderId") == "ID990"
     assert sales_order.findtext("Reference") == str(invoice.invoice_identifier)
     assert sales_order.findtext("OrderType") == "ZTY1"
-    assert sales_order.findtext("BillingDate") == invoice.due_date.strftime("%Y%m%d")
+    assert sales_order.findtext("BillingDate") == beginning_of_due_date_month.strftime(
+        "%Y%m%d"
+    )
     assert sales_order.findtext("OrderParty/PriorityName1") == "Example & Sons"
     assert sales_order.findtext("OrderParty/SAPCustomerID") == "1000123"
     assert sales_order.findtext("BillingParty1/CustomerOVT") == "003712345678"
@@ -274,7 +282,10 @@ def test_render_single_invoice_xml_truncates_overlong_fields_with_warning(
 
 @pytest.mark.django_db
 @patch("laske_export.landuse_export.send_invoices_xml")
-def test_xml_is_immutable_after_invoice_is_sent(send_invoices_xml, invoice: Invoice):
+def test_xml_is_immutable_after_invoice_is_sent(
+    send_invoices_xml, invoice: Invoice, monkeypatch
+):
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     InvoiceItem.objects.create(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
@@ -282,7 +293,7 @@ def test_xml_is_immutable_after_invoice_is_sent(send_invoices_xml, invoice: Invo
         amount=Decimal("1250.50"),
     )
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.due_date = timezone.localdate()
+    invoice.due_date = FIXED_TODAY
     invoice.save()
     call_command("send_landuse_invoices")
     invoice.refresh_from_db()
@@ -339,10 +350,11 @@ def test_render_multiple_invoices(invoice: Invoice):
 @pytest.mark.parametrize("has_eligible_invoice", [False, True])
 @patch("laske_export.landuse_export.send_invoices_xml")
 def test_send_landuse_invoices_logs_progress(
-    send_invoices_xml, invoice, has_eligible_invoice, caplog
+    send_invoices_xml, invoice, has_eligible_invoice, caplog, monkeypatch
 ):
     caplog.set_level(logging.INFO, logger="laske_export.landuse_export")
-    invoice.due_date = timezone.localdate()
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    invoice.due_date = FIXED_TODAY
     invoice.status = (
         InvoiceStatus.WAITING_TO_BE_SENT
         if has_eligible_invoice
@@ -381,8 +393,8 @@ def test_send_landuse_invoices_logs_progress(
 def test_send_landuse_invoices_batches_due_invoices(
     send_invoices_xml, sales_order_context, invoice, monkeypatch
 ):
-    monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 1, 31))
-    today = timezone.localdate()
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    today = FIXED_TODAY
     invoice.due_date = today + relativedelta(months=1)
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     invoice.save()
@@ -445,8 +457,13 @@ def test_send_landuse_invoices_batches_due_invoices(
 def test_send_landuse_invoices_excludes_ineligible_invoices(
     send_invoices_xml, invoice, excluded, monkeypatch
 ):
-    monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 1, 31))
-    invoice.due_date = timezone.localdate()
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    monkeypatch.setattr(
+        timezone,
+        "now",
+        lambda: timezone.make_aware(datetime(2026, 1, 31)),
+    )
+    invoice.due_date = FIXED_TODAY
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     if excluded == "future":
         invoice.due_date += relativedelta(months=1, days=1)
@@ -476,6 +493,7 @@ def test_send_landuse_invoices_keeps_invoices_unsent_on_failure(
     from laske_export import landuse_export
 
     caplog.set_level(logging.INFO, logger="laske_export.landuse_export")
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
 
     def raise_about_missing_remote_file(export_id: int) -> None:
         raise FileNotFoundError("missing file")
@@ -485,7 +503,7 @@ def test_send_landuse_invoices_keeps_invoices_unsent_on_failure(
         "delete_invoices_xml_from_remote",
         raise_about_missing_remote_file,
     )
-    invoice.due_date = timezone.localdate()
+    invoice.due_date = FIXED_TODAY
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     invoice.save()
 
@@ -513,7 +531,8 @@ def test_send_landuse_invoices_keeps_invoices_unsent_on_failure(
 def test_uploaded_batch_is_removed_when_database_update_fails(
     delete_invoices_xml_from_remote, send_invoices_xml, invoice, monkeypatch
 ):
-    invoice.due_date = timezone.localdate()
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    invoice.due_date = FIXED_TODAY
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     invoice.save()
 
@@ -542,9 +561,10 @@ def test_uploaded_batch_is_removed_when_database_update_fails(
 )
 @patch("laske_export.landuse_export.send_invoices_xml")
 def test_send_landuse_invoices_logs_rendering_failure(
-    send_invoices_xml, render_xml, invoice
+    send_invoices_xml, render_xml, invoice, monkeypatch
 ):
-    invoice.due_date = timezone.localdate()
+    monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
+    invoice.due_date = FIXED_TODAY
     invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
     invoice.save()
 
