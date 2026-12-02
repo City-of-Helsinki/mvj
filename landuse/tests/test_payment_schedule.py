@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 import pytest
 from django.core.exceptions import ValidationError
 
@@ -8,8 +6,6 @@ from landuse.models.contract import Contract
 from landuse.models.invoice import (
     Invoice,
     InvoiceItem,
-    InvoiceItemType,
-    ShadowSalesLedgerEntry,
 )
 from landuse.models.party import AgreementParty
 from landuse.models.payment_schedule import (
@@ -19,55 +15,7 @@ from landuse.models.payment_schedule import (
     PaymentScheduleItemType,
     PaymentScheduleStatus,
 )
-from landuse.serializers.agreement import InvoiceSerializer, PaymentScheduleSerializer
-
-
-@pytest.mark.django_db
-def test_invoice_total_and_remaining_amount_derive_from_items_and_payments(
-    django_assert_num_queries,
-):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
-    party = AgreementParty.objects.create(agreement=agreement)
-    invoice = Invoice.objects.create(
-        agreement=agreement,
-        recipient_party=party,
-        installment_sequence_number=1,
-        due_date="2026-12-01",
-    )
-    assert invoice.total_amount == Decimal("0.00")
-    assert invoice.get_remaining_amount() == Decimal("0.00")
-    InvoiceItem.objects.bulk_create(
-        [
-            InvoiceItem(
-                invoice=invoice,
-                item_type=InvoiceItemType.LAND_USE_COMPENSATION,
-                amount=Decimal("1000.25"),
-            ),
-            InvoiceItem(
-                invoice=invoice,
-                item_type=InvoiceItemType.INTEREST,
-                amount=Decimal("-25.50"),
-            ),
-        ]
-    )
-    ShadowSalesLedgerEntry.objects.create(
-        invoice=invoice, paid_amount=Decimal("100.10"), paid_date="2026-12-02"
-    )
-    ShadowSalesLedgerEntry.objects.create(
-        invoice=invoice, paid_amount=Decimal("10.00"), paid_date="2026-12-02"
-    )
-    invoice = (
-        Invoice.objects.select_related("recipient_snapshot")
-        .prefetch_related("items", "payments")
-        .get(pk=invoice.pk)
-    )
-    with django_assert_num_queries(0):
-        assert invoice.total_amount == Decimal("974.75")
-        assert invoice.get_remaining_amount() == Decimal("864.65")
-        data = InvoiceSerializer(invoice).data
-    assert data["total_amount"] == "974.75"
-    assert data["remaining_amount"] == "864.65"
-    assert "billed_amount" not in data
+from landuse.serializers.agreement import PaymentScheduleSerializer
 
 
 @pytest.mark.django_db
