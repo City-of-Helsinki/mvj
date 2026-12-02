@@ -688,6 +688,147 @@ def test_unchanged_contact_persons_keep_their_primary_key(admin_client):
     assert ContactPerson.objects.get(agreement_party_id=first[0]["id"]).pk == contact_pk
 
 
+def test_parties_put_persists_cleared_text_fields(admin_client):
+    agreement = LandUseAgreement.objects.create(identifier="M-CLEAR-PARTY")
+    url = reverse("v1:landuse:agreement-parties", args=(agreement.pk,))
+    payload = [
+        {
+            "party_type": "company",
+            "name": "Party",
+            "phone": "123",
+            "contact_persons": [{"name": "Contact", "phone": "456"}],
+            "billing_details": {
+                "ovt_code": "ovt",
+                "sap_customer_number": "sap",
+                "customer_reference": "ref",
+            },
+            "invoice_recipient": {"party_type": "company", "name": "Recipient"},
+        }
+    ]
+    response = admin_client.put(url, payload, content_type="application/json")
+    assert response.status_code == status.HTTP_200_OK
+    party = response.json()[0]
+    party["phone"] = ""
+    party["contact_persons"][0]["phone"] = ""
+    party["billing_details"]["sap_customer_number"] = ""
+    party["invoice_recipient"]["name"] = ""
+
+    response = admin_client.put(url, [party], content_type="application/json")
+    assert response.status_code == status.HTTP_200_OK
+    saved = admin_client.get(url).json()["results"][0]
+    assert saved["phone"] == ""
+    assert saved["contact_persons"][0]["phone"] == ""
+    assert saved["billing_details"]["sap_customer_number"] == ""
+    assert saved["billing_details"]["ovt_code"] == "ovt"
+    assert saved["invoice_recipient"]["name"] == ""
+
+
+def test_other_tabs_persist_cleared_text_fields(admin_client):
+    from landuse.models.contract import Contract, ContractChange
+    from landuse.models.decision import Decision, DecisionCondition
+
+    agreement = LandUseAgreement.objects.create(identifier="M-CLEAR-TABS")
+    decision = Decision.objects.create(
+        agreement=agreement, title="Title", diary_number="Diary", note="Note"
+    )
+    DecisionCondition.objects.create(decision=decision, note="Condition")
+    contract = Contract.objects.create(
+        agreement=agreement,
+        title="Title",
+        contract_number="Contract",
+        executor="Executor",
+        signing_note="Note",
+    )
+    change = ContractChange.objects.create(
+        contract=contract,
+        contract_number="Change",
+        executor="Executor",
+        description="Note",
+    )
+    LandUseCompensation.objects.create(
+        agreement=agreement,
+        land_compensation_description="Land",
+        other_compensation_description="Other",
+    )
+    site = AgreementSite.objects.create(agreement=agreement, identifier="Site")
+    tenure_type = SiteTenureType.objects.create(name="Tenure")
+    site.tenure_types.add(tenure_type)
+
+    decision_url = reverse("v1:landuse:agreement-decisions", args=(agreement.pk,))
+    response = admin_client.put(
+        decision_url,
+        [
+            {
+                "id": decision.pk,
+                "title": "",
+                "diary_number": "",
+                "note": "",
+                "conditions": [{"note": ""}],
+            }
+        ],
+        content_type="application/json",
+    )
+    assert response.status_code == status.HTTP_200_OK
+    saved_decision = admin_client.get(decision_url).json()["results"][0]
+    assert [saved_decision[key] for key in ("title", "diary_number", "note")] == [
+        ""
+    ] * 3
+    assert saved_decision["conditions"][0]["note"] == ""
+
+    contract_url = reverse("v1:landuse:agreement-contracts", args=(agreement.pk,))
+    response = admin_client.put(
+        contract_url,
+        [
+            {
+                "id": contract.pk,
+                "title": "",
+                "contract_number": "",
+                "executor": "",
+                "signing_note": "",
+                "contract_changes": [
+                    {
+                        "id": change.pk,
+                        "contract_number": "",
+                        "executor": "",
+                        "description": "",
+                    }
+                ],
+            }
+        ],
+        content_type="application/json",
+    )
+    assert response.status_code == status.HTTP_200_OK
+    saved_contract = admin_client.get(contract_url).json()["results"][0]
+    assert [
+        saved_contract[key]
+        for key in ("title", "contract_number", "executor", "signing_note")
+    ] == [""] * 4
+    assert [
+        saved_contract["contract_changes"][0][key]
+        for key in ("contract_number", "executor", "description")
+    ] == [""] * 3
+
+    response = admin_client.put(
+        reverse("v1:landuse:agreement-compensation-with-sites", args=(agreement.pk,)),
+        {
+            "compensation": {
+                "land_compensation_description": "",
+                "other_compensation_description": "",
+            },
+            "sites": [
+                {"id": site.pk, "identifier": "", "tenure_types": [tenure_type.pk]}
+            ],
+        },
+        content_type="application/json",
+    )
+    assert response.status_code == status.HTTP_200_OK, response.json()
+    agreement.compensation.refresh_from_db()
+    site.refresh_from_db()
+    assert agreement.compensation.land_compensation_description == ""
+    assert agreement.compensation.other_compensation_description == ""
+    assert site.identifier == ""
+
+
 def test_changed_contact_person_keeps_its_id(admin_client):
     agreement = LandUseAgreement.objects.create(identifier="M-CHANGE-CONTACTS")
     url = reverse("v1:landuse:agreement-parties", args=(agreement.pk,))
