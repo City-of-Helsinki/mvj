@@ -51,7 +51,6 @@ def create_agreement_financial_data():
         agreement=agreement,
         recipient_party=party,
         installment_sequence_number=1,
-        installment_count_total=1,
         due_date=date(2026, 12, 1),
     )
     return schedule, invoice
@@ -110,7 +109,6 @@ def test_approve_payment_schedule_rejects_invalid_invoice_xml(
         installment = PaymentScheduleInstallment.objects.create(
             payment_schedule=schedule,
             installment_sequence_number=sequence_number,
-            installment_count_total=3,
             due_date=date(2026, 12, sequence_number),
         )
         PaymentScheduleInstallmentItem.objects.create(
@@ -178,7 +176,6 @@ def test_schedule_transitions_are_rejected_when_all_installment_invoices_were_se
     PaymentScheduleInstallment.objects.create(
         payment_schedule=schedule,
         installment_sequence_number=1,
-        installment_count_total=1,
         due_date=date(2026, 1, 1),
     )
     schedule.approve()
@@ -228,7 +225,6 @@ def test_schedule_transition_is_allowed_when_an_installment_has_no_invoice(
         PaymentScheduleInstallment.objects.create(
             payment_schedule=schedule,
             installment_sequence_number=sequence_number,
-            installment_count_total=2,
             due_date=date(2026, 1, 1),
         )
         for sequence_number in (1, 2)
@@ -238,7 +234,6 @@ def test_schedule_transition_is_allowed_when_an_installment_has_no_invoice(
         recipient_party=schedule.recipient_party,
         source_payment_schedule_installment=installments[0],
         installment_sequence_number=1,
-        installment_count_total=2,
         status=InvoiceStatus.OPEN,
         due_date=date(2026, 1, 1),
     )
@@ -278,7 +273,6 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
         PaymentScheduleInstallment.objects.create(
             payment_schedule=schedule,
             installment_sequence_number=sequence_number,
-            installment_count_total=3,
             due_date=date(2026, 1, 1),
         )
     schedule.approve()

@@ -163,7 +163,6 @@ class PaymentSchedule(TimeStampedModel):
                 recipient_party=self.recipient_party,
                 source_payment_schedule_installment=installment,
                 installment_sequence_number=installment.installment_sequence_number,
-                installment_count_total=installment.installment_count_total,
                 due_date=installment.due_date,
                 invoice_type=InvoiceType.LAND_USE_COMPENSATION,
                 status=InvoiceStatus.WAITING_TO_BE_SENT,
@@ -275,9 +274,6 @@ class PaymentScheduleInstallment(TimeStampedModel):
     # In Finnish: Erän järjestysnumero maksusuunnitelmassa
     installment_sequence_number = models.PositiveSmallIntegerField()
 
-    # In Finnish: Erien lukumäärä yhteensä maksusuunnitelmassa
-    installment_count_total = models.PositiveSmallIntegerField()
-
     # In Finnish: Eräpäivä
     due_date = models.DateField(null=True, blank=True)
 
@@ -292,6 +288,10 @@ class PaymentScheduleInstallment(TimeStampedModel):
         items: models.QuerySet["PaymentScheduleInstallmentItem"]
         invoice: models.QuerySet["Invoice"]
 
+    @property
+    def installment_count_total(self) -> int:
+        return self.payment_schedule.installments.count()
+
     class Meta:
         ordering = ("installment_sequence_number",)
         constraints = [
@@ -300,18 +300,6 @@ class PaymentScheduleInstallment(TimeStampedModel):
                 name="unique_payment_schedule_installment_number",
             )
         ]
-
-    def save(self, *args: Any, **kwargs: Any) -> None:
-        if (
-            self.installment_count_total
-            and self.installment_sequence_number
-            and self.installment_sequence_number > self.installment_count_total
-        ):
-            raise ValueError(
-                "Installment sequence number cannot be greater than the total installment count."
-            )
-
-        super().save(*args, **kwargs)
 
 
 class PaymentScheduleInstallmentItem(TimeStampedModel):

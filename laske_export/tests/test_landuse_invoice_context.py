@@ -87,7 +87,6 @@ def invoice(db, settings) -> Invoice:
         agreement=agreement,
         recipient_party=recipient,
         installment_sequence_number=1,
-        installment_count_total=2,
         due_date=date(2026, 10, 31),
         invoice_type=InvoiceType.LAND_USE_COMPENSATION,
         billed_amount=Decimal("1250.50"),
@@ -321,7 +320,6 @@ def test_manual_invoice_identifier_is_rejected_on_creation(invoice: Invoice):
             agreement=invoice.agreement,
             recipient_party=invoice.recipient_party,
             installment_sequence_number=1,
-            installment_count_total=1,
             invoice_identifier=1_000_000_020,
         )
 
@@ -402,7 +400,6 @@ def test_send_landuse_invoices_batches_due_invoices(
         agreement=invoice.agreement,
         recipient_party=invoice.recipient_party,
         installment_sequence_number=2,
-        installment_count_total=2,
         due_date=today - relativedelta(days=1),
         invoice_type=InvoiceType.LAND_USE_COMPENSATION,
         status=InvoiceStatus.WAITING_TO_BE_SENT,

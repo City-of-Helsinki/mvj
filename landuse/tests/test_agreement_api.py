@@ -472,7 +472,6 @@ def test_invoice_party_removal_rolls_back_retained_party_edits(admin_client):
         agreement=agreement,
         recipient_party=removed,
         installment_sequence_number=1,
-        installment_count_total=1,
         due_date=date(2026, 1, 1),
     )
     response = admin_client.put(
@@ -575,7 +574,7 @@ def test_payment_schedules_replace_nested_rows_and_reject_foreign_contract(
             "installments": [
                 {
                     "installment_sequence_number": 1,
-                    "installment_count_total": 1,
+                    "installment_count_total": 99,
                     "items": [
                         {
                             "item_type": "land_use_compensation",
@@ -591,6 +590,7 @@ def test_payment_schedules_replace_nested_rows_and_reject_foreign_contract(
 
     assert response.status_code == status.HTTP_200_OK
     saved = response.json()[0]
+    assert saved["installments"][0]["installment_count_total"] == 1
     assert saved["installments"][0]["items"][0]["amount"] == "10.00"
     response = admin_client.put(
         url,
