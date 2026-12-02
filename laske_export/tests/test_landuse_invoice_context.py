@@ -89,7 +89,6 @@ def invoice(db, settings) -> Invoice:
         installment_sequence_number=1,
         due_date=date(2026, 10, 31),
         invoice_type=InvoiceType.LAND_USE_COMPENSATION,
-        billed_amount=Decimal("1250.50"),
     )
 
 

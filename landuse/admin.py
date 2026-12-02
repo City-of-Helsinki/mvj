@@ -485,6 +485,21 @@ class PaymentScheduleInstallmentItemAdmin(
     autocomplete_fields = ("installment",)
 
 
+class ReadOnlyInvoiceComponentAdmin:
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(
+        self, request: HttpRequest, obj: object | None = None
+    ) -> bool:
+        return False
+
+    def has_delete_permission(
+        self, request: HttpRequest, obj: object | None = None
+    ) -> bool:
+        return False
+
+
 class InvoiceItemInline(admin.TabularInline[InvoiceItem, Invoice]):
     model = InvoiceItem
     extra = 0
@@ -525,14 +540,16 @@ class InvoiceRecipientSnapshotInline(
 
 
 @admin.register(Invoice)
-class InvoiceAdmin(SapXmlDisplayMixin, admin.ModelAdmin[Invoice]):
+class InvoiceAdmin(
+    ReadOnlyInvoiceComponentAdmin, SapXmlDisplayMixin, admin.ModelAdmin[Invoice]
+):
     list_display = (
         "invoice_identifier",
         "agreement",
         "recipient_party",
         "due_date",
         "status",
-        "billed_amount",
+        "total_amount",
         "sent_at",
     )
     list_filter = ("status", "invoice_type", "sent_at")
@@ -559,9 +576,12 @@ class InvoiceAdmin(SapXmlDisplayMixin, admin.ModelAdmin[Invoice]):
         ShadowSalesLedgerEntryInline,
     )
 
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Invoice]:
+        return super().get_queryset(request).prefetch_related("items")
+
 
 @admin.register(InvoiceItem)
-class InvoiceItemAdmin(admin.ModelAdmin[InvoiceItem]):
+class InvoiceItemAdmin(ReadOnlyInvoiceComponentAdmin, admin.ModelAdmin[InvoiceItem]):
     list_display = ("invoice", "item_type", "amount")
     list_filter = ("item_type",)
     autocomplete_fields = ("invoice",)
@@ -576,7 +596,9 @@ class ShadowSalesLedgerEntryAdmin(admin.ModelAdmin[ShadowSalesLedgerEntry]):
 
 
 @admin.register(InvoiceRecipientSnapshot)
-class InvoiceRecipientSnapshotAdmin(admin.ModelAdmin[InvoiceRecipientSnapshot]):
+class InvoiceRecipientSnapshotAdmin(
+    ReadOnlyInvoiceComponentAdmin, admin.ModelAdmin[InvoiceRecipientSnapshot]
+):
     list_display = ("invoice", "name", "business_id", "email")
     search_fields = ("invoice__invoice_identifier", "name", "business_id")
     autocomplete_fields = ("invoice",)

@@ -1382,7 +1382,12 @@ EDITABLE_SCHEDULE_STATUSES = ("draft", "rejected")
 
 class PaymentScheduleListSerializer(ReplaceListSerializer):
     read_related = ("recipient_party", "contract")
-    read_prefetch = ("installments__items",)
+    read_prefetch = (
+        "installments__items",
+        "installments__invoice__recipient_snapshot",
+        "installments__invoice__items",
+        "installments__invoice__payments",
+    )
 
     @transaction.atomic
     def update(
@@ -1612,6 +1617,9 @@ class InvoiceSerializer(serializers.ModelSerializer[Invoice]):
     items = InvoiceItemSerializer(many=True, read_only=True)
     payments = ShadowSalesLedgerEntrySerializer(many=True, read_only=True)
     recipient_snapshot = InvoiceRecipientSnapshotSerializer(read_only=True)
+    total_amount = serializers.DecimalField(
+        max_digits=20, decimal_places=2, read_only=True
+    )
     remaining_amount = serializers.DecimalField(
         source="get_remaining_amount", max_digits=20, decimal_places=2, read_only=True
     )
@@ -1630,7 +1638,7 @@ class InvoiceSerializer(serializers.ModelSerializer[Invoice]):
             "invoice_type",
             "status",
             "sent_at",
-            "billed_amount",
+            "total_amount",
             "sap_xml",
             "created_at",
             "modified_at",
