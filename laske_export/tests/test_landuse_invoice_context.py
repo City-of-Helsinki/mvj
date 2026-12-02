@@ -8,6 +8,7 @@ import pytest
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.db import models
 from django.utils import timezone
 
 from landuse.models.agreement import LandUseAgreement
@@ -92,6 +93,19 @@ def invoice(db, settings) -> Invoice:
     )
 
 
+def _seed_invoice(invoice: Invoice, **values):
+    # Seed historical states that normal lifecycle operations cannot create.
+    models.QuerySet.update(Invoice.objects.filter(pk=invoice.pk), **values)
+    invoice.refresh_from_db()
+
+
+def _seed_item(**values):
+    # XML rendering tests construct varied historical invoice fixtures.
+    item = InvoiceItem(**values)
+    models.QuerySet.bulk_create(InvoiceItem.objects.all(), [item])
+    return item
+
+
 @pytest.mark.django_db
 @patch("laske_export.landuse_export.send_invoices_xml")
 def test_invoice_xml_is_generated_only_when_sent(
@@ -100,8 +114,11 @@ def test_invoice_xml_is_generated_only_when_sent(
     assert invoice.sap_xml is None
 
     monkeypatch.setattr(timezone, "localdate", lambda: invoice.due_date)
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.save()
+
+    _seed_invoice(
+        invoice, status=InvoiceStatus.WAITING_TO_BE_SENT, due_date=timezone.localdate()
+    )
+
     assert invoice.sap_xml is None
 
     call_command("send_landuse_invoices")
@@ -140,7 +157,7 @@ def test_invoice_xml_is_generated_only_when_sent(
     ],
 )
 def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
-    InvoiceItem.objects.create(
+    _seed_item(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description=description,
@@ -169,8 +186,10 @@ def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
 def test_party_name_is_wrapped_into_priority_and_info_name_lines(invoice: Invoice):
     long_name = "A" * 120
     snapshot = invoice.recipient_snapshot
-    snapshot.name = long_name
-    snapshot.save(update_fields=["name"])
+    models.QuerySet.update(
+        type(snapshot).objects.filter(pk=snapshot.pk), name=long_name
+    )
+    snapshot.refresh_from_db()
 
     xml = render_single_invoice_xml(invoice)
     sales_order = ElementTree.fromstring(xml).find("SBO_SalesOrder")
@@ -195,8 +214,10 @@ def test_party_address_is_wrapped_into_priority_and_info_address_lines(
 ):
     address = "A" * 60
     snapshot = invoice.recipient_snapshot
-    snapshot.street_address = address
-    snapshot.save(update_fields=["street_address"])
+    models.QuerySet.update(
+        type(snapshot).objects.filter(pk=snapshot.pk), street_address=address
+    )
+    snapshot.refresh_from_db()
 
     xml = render_single_invoice_xml(invoice)
     sales_order = ElementTree.fromstring(xml).find("SBO_SalesOrder")
@@ -220,7 +241,7 @@ def test_invoice_linetext_is_wrapped_into_at_most_six_sap_lines(
     invoice: Invoice, caplog
 ):
     description = "x" * 500
-    InvoiceItem.objects.create(
+    _seed_item(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description=description,
@@ -245,7 +266,7 @@ def test_invoice_linetext_is_wrapped_into_at_most_six_sap_lines(
 
 @pytest.mark.django_db
 def test_render_single_invoice_xml_does_not_save(invoice: Invoice):
-    InvoiceItem.objects.create(
+    _seed_item(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description="Preview item",
@@ -284,27 +305,29 @@ def test_xml_is_immutable_after_invoice_is_sent(
     send_invoices_xml, invoice: Invoice, monkeypatch
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
-    InvoiceItem.objects.create(
+    _seed_item(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description="Original item",
         amount=Decimal("1250.50"),
     )
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.due_date = FIXED_TODAY
-    invoice.save()
+    _seed_invoice(
+        invoice, status=InvoiceStatus.WAITING_TO_BE_SENT, due_date=timezone.localdate()
+    )
     call_command("send_landuse_invoices")
     invoice.refresh_from_db()
     original_xml = invoice.sap_xml
 
-    invoice.due_date = date(2026, 12, 31)
-    invoice.save()
-    InvoiceItem.objects.create(
-        invoice=invoice,
-        item_type=InvoiceItemType.INTEREST,
-        description="Late item",
-        amount=Decimal("1.00"),
-    )
+    with pytest.raises(ValidationError, match="cannot be updated"):
+        invoice.due_date = date(2026, 12, 31)
+        invoice.save()
+    with pytest.raises(ValidationError, match="cannot be changed"):
+        InvoiceItem.objects.create(
+            invoice=invoice,
+            item_type=InvoiceItemType.INTEREST,
+            description="Late item",
+            amount=Decimal("1.00"),
+        )
     call_command("send_landuse_invoices")
     send_invoices_xml.assert_called_once()
 
@@ -328,7 +351,7 @@ def test_invoice_identifier_cannot_be_changed(invoice: Invoice):
     original_identifier = invoice.invoice_identifier
     invoice.invoice_identifier += 1
 
-    with pytest.raises(ValidationError, match="cannot be changed"):
+    with pytest.raises(ValidationError, match="cannot be updated"):
         invoice.save()
 
     invoice.refresh_from_db()
@@ -350,14 +373,18 @@ def test_send_landuse_invoices_logs_progress(
     send_invoices_xml, invoice, has_eligible_invoice, caplog, monkeypatch
 ):
     caplog.set_level(logging.INFO, logger="laske_export.landuse_export")
+
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
-    invoice.due_date = FIXED_TODAY
-    invoice.status = (
-        InvoiceStatus.WAITING_TO_BE_SENT
-        if has_eligible_invoice
-        else InvoiceStatus.DRAFT
+
+    _seed_invoice(
+        invoice,
+        due_date=timezone.localdate(),
+        status=(
+            InvoiceStatus.WAITING_TO_BE_SENT
+            if has_eligible_invoice
+            else InvoiceStatus.DRAFT
+        ),
     )
-    invoice.save()
 
     call_command("send_landuse_invoices")
 
@@ -392,9 +419,12 @@ def test_send_landuse_invoices_batches_due_invoices(
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     today = FIXED_TODAY
-    invoice.due_date = today + relativedelta(months=1)
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.save()
+    _seed_invoice(
+        invoice,
+        due_date=today + relativedelta(months=1),
+        status=InvoiceStatus.WAITING_TO_BE_SENT,
+    )
+
     overdue_to_be_sent = Invoice.objects.create(
         agreement=invoice.agreement,
         recipient_party=invoice.recipient_party,
@@ -459,15 +489,19 @@ def test_send_landuse_invoices_excludes_ineligible_invoices(
         "now",
         lambda: timezone.make_aware(datetime(2026, 1, 31)),
     )
-    invoice.due_date = FIXED_TODAY
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
+
+    values = {
+        "due_date": timezone.localdate(),
+        "status": InvoiceStatus.WAITING_TO_BE_SENT,
+    }
+
     if excluded == "future":
-        invoice.due_date += relativedelta(months=1, days=1)
+        values["due_date"] += relativedelta(months=1, days=1)
     elif excluded == "sent":
-        invoice.sent_at = timezone.now()
+        values["sent_at"] = timezone.now()
     else:
-        invoice.status = excluded
-    invoice.save()
+        values["status"] = excluded
+    _seed_invoice(invoice, **values)
 
     call_command("send_landuse_invoices")
 
@@ -499,9 +533,9 @@ def test_send_landuse_invoices_keeps_invoices_unsent_on_failure(
         "delete_invoices_xml_from_remote",
         raise_about_missing_remote_file,
     )
-    invoice.due_date = FIXED_TODAY
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.save()
+    _seed_invoice(
+        invoice, due_date=timezone.localdate(), status=InvoiceStatus.WAITING_TO_BE_SENT
+    )
 
     with pytest.raises(OSError, match="Upload failed"):
         call_command("send_landuse_invoices")
@@ -528,17 +562,18 @@ def test_uploaded_batch_is_removed_when_database_update_fails(
     delete_invoices_xml_from_remote, send_invoices_xml, invoice, monkeypatch
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
-    invoice.due_date = FIXED_TODAY
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.save()
 
-    def fail_bulk_update(*args, **kwargs):
+    _seed_invoice(
+        invoice, due_date=FIXED_TODAY, status=InvoiceStatus.WAITING_TO_BE_SENT
+    )
+
+    def fail_transition(*args, **kwargs):
         raise RuntimeError("DB update failed")
 
     monkeypatch.setattr(
-        Invoice.objects,
-        "bulk_update",
-        fail_bulk_update,
+        Invoice,
+        "mark_exported",
+        fail_transition,
     )
     with pytest.raises(RuntimeError, match="DB update failed"):
         call_command("send_landuse_invoices")
@@ -560,9 +595,10 @@ def test_send_landuse_invoices_logs_rendering_failure(
     send_invoices_xml, render_xml, invoice, monkeypatch
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
-    invoice.due_date = FIXED_TODAY
-    invoice.status = InvoiceStatus.WAITING_TO_BE_SENT
-    invoice.save()
+
+    _seed_invoice(
+        invoice, due_date=FIXED_TODAY, status=InvoiceStatus.WAITING_TO_BE_SENT
+    )
 
     with pytest.raises(ValueError, match="Invalid invoice XML"):
         call_command("send_landuse_invoices")

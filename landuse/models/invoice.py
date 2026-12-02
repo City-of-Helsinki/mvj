@@ -1,3 +1,5 @@
+from collections.abc import Collection, Iterable
+from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
@@ -42,6 +44,30 @@ class InvoiceItemType(models.TextChoices):
     INCREASE = ("increase", "Korotus")
     INTEREST = ("interest", "Korko")
     PENALTY = ("penalty", "Sakko")
+
+
+class ImmutableInvoiceQuerySet(models.QuerySet[Any]):
+    def update(self, **kwargs: Any) -> int:
+        raise ValidationError("Invoice data cannot be updated directly.")
+
+    def bulk_update(
+        self, objs: Iterable[Any], fields: Iterable[str], batch_size: int | None = None
+    ) -> int:
+        raise ValidationError("Invoice data cannot be updated directly.")
+
+    def bulk_create(
+        self,
+        objs: Iterable[Any],
+        batch_size: int | None = None,
+        ignore_conflicts: bool = False,
+        update_conflicts: bool = False,
+        update_fields: Collection[str] | None = None,
+        unique_fields: Collection[str] | None = None,
+    ) -> list[Any]:
+        raise ValidationError("Invoice data cannot be created in bulk directly.")
+
+    def delete(self) -> tuple[int, dict[str, int]]:
+        raise ValidationError("Invoice data cannot be deleted directly.")
 
 
 class Invoice(TimeStampedModel):
@@ -96,6 +122,8 @@ class Invoice(TimeStampedModel):
     # In Finnish: SAP-integraation XML-dokumentin sisältö
     sap_xml = models.TextField(null=True, blank=True)
 
+    objects = ImmutableInvoiceQuerySet.as_manager()
+
     if TYPE_CHECKING:
         # Reverse relationships
         payments: models.QuerySet["ShadowSalesLedgerEntry"]
@@ -114,34 +142,90 @@ class Invoice(TimeStampedModel):
     @transaction.atomic
     def save(self, *args: Any, **kwargs: Any) -> None:
         is_creating = self._state.adding
-        if is_creating and self.invoice_identifier is not None:
+        if not is_creating:
+            raise ValidationError("Invoice data cannot be updated directly.")
+
+        if self.invoice_identifier is not None:
             raise ValidationError(
                 {
                     "invoice_identifier": "Invoice identifiers are generated automatically."
                 }
             )
 
-        if (
-            not is_creating
-            and not Invoice.objects.filter(
-                pk=self.pk,
-                invoice_identifier=self.invoice_identifier,
-            ).exists()
-        ):
-            raise ValidationError(
-                {"invoice_identifier": "Invoice identifiers cannot be changed."}
-            )
-        if is_creating:
-            self.invoice_identifier = get_next_value(
-                "landuse_invoice_identifiers", initial_value=1_000_000_000
-            )
+        if self.status not in INVOICE_STATUSES_BEFORE_SAP_EXPORT:
+            raise ValidationError("New invoices must have an unsent status.")
+
+        if self.sent_at is not None or self.sap_xml is not None:
+            raise ValidationError("New invoices cannot have export data.")
+
+        self.invoice_identifier = get_next_value(
+            "landuse_invoice_identifiers", initial_value=1_000_000_000
+        )
 
         super().save(*args, **kwargs)
 
-        if is_creating:
-            InvoiceRecipientSnapshot.create_for_invoice(self)
+        InvoiceRecipientSnapshot._create_for_invoice(self)
+
+    @classmethod
+    @transaction.atomic
+    def create_with_items(
+        cls, *, items: list["InvoiceItem"], **values: Any
+    ) -> "Invoice":
+        """The only supported way to create an invoice with items."""
+        if any(not item._state.adding or item.invoice_id is not None for item in items):
+            raise ValidationError("Invoice items must be new and unassigned.")
+
+        invoice = cls.objects.create(**values)
+        for item in items:
+            item.invoice = invoice
+
+        models.QuerySet.bulk_create(InvoiceItem.objects.all(), items)
+        return invoice
+
+    def mark_exported(self, *, xml: str, sent_at: datetime) -> None:
+        """Update invoice fields to mark the invoice as exported."""
+        if not xml or sent_at is None:
+            raise ValidationError("Export requires XML and a sending time.")
+
+        eligible = Invoice.objects.filter(
+            pk=self.pk,
+            status=InvoiceStatus.WAITING_TO_BE_SENT,
+            invoice_type=InvoiceType.LAND_USE_COMPENSATION,
+            sent_at__isnull=True,
+            sap_xml__isnull=True,
+        )
+        updated = models.QuerySet.update(
+            eligible,
+            status=InvoiceStatus.OPEN,
+            sent_at=sent_at,
+            sap_xml=xml,
+            modified_at=sent_at,
+        )
+        if updated != 1:
+            raise ValidationError("Only unsent waiting invoices can be exported.")
+
+        self.status = InvoiceStatus.OPEN
+        self.sent_at = sent_at
+        self.sap_xml = xml
+        self.modified_at = sent_at
+
+    @classmethod
+    @transaction.atomic
+    def _delete_unsent_for_schedule(cls, schedule_id: int) -> None:
+        """Delete all unsent invoices for a given payment schedule."""
+        invoices = cls.objects.select_for_update().filter(
+            source_payment_schedule_installment__payment_schedule_id=schedule_id,
+            status=InvoiceStatus.WAITING_TO_BE_SENT,
+            sent_at__isnull=True,
+        )
+        ids = list(invoices.values_list("pk", flat=True))
+        models.QuerySet.delete(cls.objects.filter(pk__in=ids))
+
+    def delete(self, *args: Any, **kwargs: Any) -> Any:
+        raise ValidationError("Invoices cannot be deleted directly.")
 
     def clean(self) -> None:
+        """Validate invoice fields before saving."""
         if (
             self.recipient_party_id
             and self.agreement_id
@@ -163,6 +247,7 @@ class Invoice(TimeStampedModel):
         return self.total_amount - paid_amount
 
     class Meta:
+        base_manager_name = "objects"
         permissions = [
             ("send_invoice_to_sap", "Can send invoice to SAP"),
         ]
@@ -176,9 +261,16 @@ class InvoiceRecipientSnapshot(PartyDetailsBase, BillingDetailsBase):
         on_delete=models.CASCADE,
         related_name="recipient_snapshot",
     )
+    objects = ImmutableInvoiceQuerySet.as_manager()
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        raise ValidationError("Invoice recipient snapshots cannot be changed.")
+
+    def delete(self, *args: Any, **kwargs: Any) -> Any:
+        raise ValidationError("Invoice recipient snapshots cannot be deleted directly.")
 
     @classmethod
-    def create_for_invoice(cls, invoice: Invoice) -> "InvoiceRecipientSnapshot":
+    def _create_for_invoice(cls, invoice: Invoice) -> "InvoiceRecipientSnapshot":
         recipient = invoice.recipient_party.get_primary_invoice_recipient()
         snapshot_values = {
             str(field.name): getattr(recipient, str(field.name))
@@ -200,7 +292,12 @@ class InvoiceRecipientSnapshot(PartyDetailsBase, BillingDetailsBase):
                 }
             )
 
-        return cls.objects.create(invoice=invoice, **snapshot_values)
+        snapshot = cls(invoice=invoice, **snapshot_values)
+        models.Model.save(snapshot, force_insert=True)
+        return snapshot
+
+    class Meta:
+        base_manager_name = "objects"
 
 
 class InvoiceItem(TimeStampedModel):
@@ -224,7 +321,16 @@ class InvoiceItem(TimeStampedModel):
     # In Finnish: Summa
     amount = models.DecimalField(max_digits=20, decimal_places=2)
 
+    objects = ImmutableInvoiceQuerySet.as_manager()
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        raise ValidationError("Invoice items cannot be changed directly.")
+
+    def delete(self, *args: Any, **kwargs: Any) -> Any:
+        raise ValidationError("Invoice items cannot be deleted directly.")
+
     class Meta:
+        base_manager_name = "objects"
         # Compensation items should globally be listed first, before other kinds of items.
         ordering = (
             models.Case(

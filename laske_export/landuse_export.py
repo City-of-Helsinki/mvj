@@ -5,6 +5,7 @@ from xml.etree import ElementTree
 
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from paramiko import SFTPClient
@@ -110,6 +111,9 @@ def export_landuse_compensation_invoices(export_log: LanduseInvoiceExportLog) ->
                 logger.info("No land-use invoices to send.")
                 return
 
+            if any(invoice.sap_xml is not None for invoice in invoices):
+                raise ValidationError("Some unsent invoices already have SAP XML.")
+
             export_log.invoice_ids = [invoice.pk for invoice in invoices]
             export_log.exported_filename = _get_export_filename(export_log.pk)
             sales_orders = get_sales_order_xmls(invoices)
@@ -128,13 +132,7 @@ def export_landuse_compensation_invoices(export_log: LanduseInvoiceExportLog) ->
 
             sent_at = timezone.now()
             for invoice, invoice_xml in zip(invoices, invoice_xmls):
-                invoice.sap_xml = invoice_xml
-                invoice.sent_at = sent_at
-                invoice.status = InvoiceStatus.OPEN
-                invoice.modified_at = sent_at
-            Invoice.objects.bulk_update(
-                invoices, ("sap_xml", "sent_at", "status", "modified_at")
-            )
+                invoice.mark_exported(xml=invoice_xml, sent_at=sent_at)
     except ElementTree.ParseError:
         logger.error("Generated SAP XML is invalid.")
         raise

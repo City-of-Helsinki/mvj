@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from django.contrib.auth.models import Permission
+from django.db import models
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from rest_framework import status
@@ -13,6 +14,8 @@ from landuse.models.contract import Contract
 from landuse.models.invoice import (
     INVOICE_STATUSES_BEFORE_SAP_EXPORT,
     Invoice,
+    InvoiceItem,
+    InvoiceRecipientSnapshot,
     InvoiceStatus,
 )
 from landuse.models.party import AgreementParty
@@ -184,10 +187,10 @@ def test_schedule_transitions_are_rejected_when_all_installment_invoices_were_se
     )
     # Test either the sent_at timestamp or the invoice status, because either can reject the transition.
     if guarded_property == "sent_at":
-        invoice.sent_at = timezone.now()
+        values = {"sent_at": timezone.now()}
     else:
-        invoice.status = guarded_property
-    invoice.save()
+        values = {"status": guarded_property}
+    models.QuerySet.update(Invoice.objects.filter(pk=invoice.pk), **values)
 
     transitions = (
         ("submit", PaymentScheduleStatus.DRAFT, {}),
@@ -234,8 +237,10 @@ def test_schedule_transition_is_allowed_when_an_installment_has_no_invoice(
         recipient_party=schedule.recipient_party,
         source_payment_schedule_installment=installments[0],
         installment_sequence_number=1,
-        status=InvoiceStatus.OPEN,
         due_date=date(2026, 1, 1),
+    )
+    models.QuerySet.update(
+        Invoice.objects.filter(pk=invoice.pk), status=InvoiceStatus.OPEN
     )
 
     response = admin_client.post(
@@ -266,15 +271,26 @@ def test_standalone_invoice_routes_are_removed(route):
 
 def test_invoice_and_components_are_read_only_in_api_and_admin(admin_client):
     schedule, invoice = create_agreement_financial_data()
-    item = invoice.items.create(
-        item_type="land_use_compensation", description="Original", amount="100.00"
+    invoice = Invoice.create_with_items(
+        agreement=schedule.agreement,
+        recipient_party=schedule.recipient_party,
+        installment_sequence_number=1,
+        due_date=date(2026, 12, 1),
+        items=[
+            InvoiceItem(
+                item_type="land_use_compensation",
+                description="Original",
+                amount="100.00",
+            )
+        ],
     )
+    item = invoice.items.get()
     invoice_url = reverse(
         "v1:landuse:agreement-invoices", args=(schedule.agreement_id,)
     )
     response = admin_client.get(invoice_url)
     assert response.status_code == status.HTTP_200_OK
-    data = response.json()["results"][0]
+    data = next(row for row in response.json()["results"] if row["id"] == invoice.pk)
     assert data["total_amount"] == "100.00"
     assert data["remaining_amount"] == "100.00"
     assert "billed_amount" not in data
@@ -315,15 +331,22 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
             installment_sequence_number=sequence_number,
             due_date=date(2026, 1, 1),
         )
+    PaymentScheduleInstallmentItem.objects.create(
+        installment=schedule.installments.get(installment_sequence_number=2),
+        item_type="interest",
+        amount="10.00",
+    )
     schedule.approve()
     installments = list(schedule.installments.order_by("installment_sequence_number"))
     sent_invoice = installments[0].invoice
-    sent_invoice.sent_at = timezone.now()
-    sent_invoice.save()
+    sent_invoice.mark_exported(xml="<invoice/>", sent_at=timezone.now())
     retained_invoice = installments[2].invoice
-    retained_invoice.status = InvoiceStatus.OPEN
-    retained_invoice.save()
+    models.QuerySet.update(
+        Invoice.objects.filter(pk=retained_invoice.pk), status=InvoiceStatus.OPEN
+    )
     deleted_invoice_id = installments[1].invoice.pk
+    deleted_item_id = installments[1].invoice.items.get().pk
+    deleted_snapshot_id = installments[1].invoice.recipient_snapshot.pk
     schedule.status = schedule_status
     schedule.save()
     url = reverse("v1:landuse:payment-schedule-return-to-draft", args=(schedule.pk,))
@@ -336,6 +359,8 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
     assert response.json()["status"] == "draft"
     assert response.json()["installments"][1]["invoice"] is None
     assert not Invoice.objects.filter(pk=deleted_invoice_id).exists()
+    assert not InvoiceItem.objects.filter(pk=deleted_item_id).exists()
+    assert not InvoiceRecipientSnapshot.objects.filter(pk=deleted_snapshot_id).exists()
     assert Invoice.objects.filter(pk=sent_invoice.pk).exists()
     assert Invoice.objects.filter(pk=retained_invoice.pk).exists()
     assert admin_client.post(url).status_code == status.HTTP_400_BAD_REQUEST

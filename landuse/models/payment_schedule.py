@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 from xml.etree import ElementTree
 
 from django.core.exceptions import ValidationError
@@ -158,7 +158,7 @@ class PaymentSchedule(TimeStampedModel):
                     {"installments": "Each installment must have a due date."}
                 )
 
-            invoice = Invoice.objects.create(
+            invoice = Invoice.create_with_items(
                 agreement=self.agreement,
                 recipient_party=self.recipient_party,
                 source_payment_schedule_installment=installment,
@@ -166,17 +166,14 @@ class PaymentSchedule(TimeStampedModel):
                 due_date=installment.due_date,
                 invoice_type=InvoiceType.LAND_USE_COMPENSATION,
                 status=InvoiceStatus.WAITING_TO_BE_SENT,
-            )
-            InvoiceItem.objects.bulk_create(
-                [
+                items=[
                     InvoiceItem(
-                        invoice=invoice,
                         item_type=item.item_type,
                         description=item.description,
                         amount=item.amount,
                     )
                     for item in installment.items.all()
-                ]
+                ],
             )
             xml = render_single_invoice_xml(invoice)
             try:
@@ -225,18 +222,7 @@ class PaymentSchedule(TimeStampedModel):
             raise ValidationError(
                 "Only approved or pending schedules can be returned to draft."
             )
-        invoices = list(
-            Invoice.objects.select_for_update().filter(
-                source_payment_schedule_installment__payment_schedule=self
-            )
-        )
-        deletable_ids = [
-            invoice.pk
-            for invoice in invoices
-            if invoice.status == InvoiceStatus.WAITING_TO_BE_SENT
-            and invoice.sent_at is None
-        ]
-        Invoice.objects.filter(pk__in=deletable_ids).delete()
+        Invoice._delete_unsent_for_schedule(self.pk)
         self.status = PaymentScheduleStatus.DRAFT
         self.rejected_reason = ""
         self.save(update_fields=("status", "rejected_reason", "modified_at"))
