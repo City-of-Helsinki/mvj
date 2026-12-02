@@ -1,3 +1,6 @@
+import logging
+import sys
+
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.utils import timezone
@@ -14,6 +17,11 @@ from leasing.models.lease import Lease
 from leasing.permissions import PerMethodPermission
 from leasing.serializers.email import SendEmailSerializer
 from utils.email import EmailMessageInput, send_email
+
+logger = logging.getLogger(__name__)
+stdout_handler = logging.StreamHandler(stream=sys.stdout)
+logger.addHandler(stdout_handler)
+logger.setLevel(logging.INFO)
 
 
 class SendEmailView(APIView):
@@ -100,13 +108,17 @@ class SendEmailView(APIView):
 def send_constructability_reminder_email(
     email_input: EmailMessageInput, lease_id: int
 ) -> None:
-    """
-    Only send the constructability reminder email if polluted rent condition
-    state is not READY for any active lease area. Otherwise the reminder would
-    be unnecessary.
-    """
-    lease = Lease.objects.get(pk=lease_id)
+    """Send a constructability reminder email if necessary."""
+    try:
+        lease = Lease.objects.get(pk=lease_id)
+    except Lease.DoesNotExist:
+        logger.warning(
+            f"Lease with ID {lease_id} does not exist, or is soft-deleted. Won't send email."
+        )
+        return
 
+    # If Polluted Land Rent Condition is READY for all active lease area in the lease,
+    # there's no need to send a reminder about it.
     if (
         lease.lease_areas.filter(
             archived_at__isnull=True,

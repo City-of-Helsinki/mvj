@@ -210,3 +210,29 @@ def test_constructability_reminder_email_conditions(
     with patch("leasing.viewsets.email.send_email") as mock_send_email:
         send_constructability_reminder_email(email_input_dummy, lease.id)
         mock_send_email.assert_not_called()
+
+
+@pytest.mark.django_db
+def test_constructability_reminder_email_not_sent_for_soft_deleted_lease(
+    lease_test_data,
+):
+    lease = lease_test_data["lease"]
+    lease.lease_areas.update(
+        polluted_land_rent_condition_state=PollutedLandRentConditionState.ASKED,
+        archived_at=None,
+    )
+    lease.delete()
+
+    email_input: EmailMessageInput = {
+        "from_email": "test@example.com",
+        "to": ["recipient@example.com"],
+        "subject": "Test constructability email",
+        "body": "Test email body",
+        "attachments": [],
+    }
+
+    with patch("leasing.viewsets.email.send_email") as mock_send_email:
+        send_constructability_reminder_email(email_input, lease.id)
+
+    assert lease.deleted is not None
+    mock_send_email.assert_not_called()
