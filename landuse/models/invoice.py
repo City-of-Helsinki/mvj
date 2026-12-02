@@ -76,9 +76,6 @@ class Invoice(TimeStampedModel):
     # In Finnish: Erän järjestysnumero laskusarjassa
     installment_sequence_number = models.PositiveSmallIntegerField()
 
-    # In Finnish: Erien lukumäärä yhteensä laskusarjassa
-    installment_count_total = models.PositiveSmallIntegerField()
-
     # In Finnish: Eräpäivä
     due_date = models.DateField(null=False)
 
@@ -114,6 +111,11 @@ class Invoice(TimeStampedModel):
         items: models.QuerySet["InvoiceItem"]
         recipient_snapshot: "InvoiceRecipientSnapshot"
 
+    @property
+    def installment_count_total(self) -> int:
+        installment = self.source_payment_schedule_installment
+        return installment.installment_count_total if installment is not None else 1
+
     @transaction.atomic
     def save(self, *args: Any, **kwargs: Any) -> None:
         is_creating = self._state.adding
@@ -134,15 +136,6 @@ class Invoice(TimeStampedModel):
             raise ValidationError(
                 {"invoice_identifier": "Invoice identifiers cannot be changed."}
             )
-        if (
-            self.installment_count_total
-            and self.installment_sequence_number
-            and self.installment_sequence_number > self.installment_count_total
-        ):
-            raise ValueError(
-                "Installment sequence number cannot be greater than the total installment count."
-            )
-
         if is_creating:
             self.invoice_identifier = get_next_value(
                 "landuse_invoice_identifiers", initial_value=1_000_000_000

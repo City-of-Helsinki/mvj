@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 
 from landuse.models.agreement import DetailedPlan, LandUseAgreement
 from landuse.models.contract import Contract
-from landuse.models.invoice import InvoiceItem
+from landuse.models.invoice import Invoice, InvoiceItem
 from landuse.models.party import AgreementParty
 from landuse.models.payment_schedule import (
     PaymentSchedule,
@@ -13,6 +13,48 @@ from landuse.models.payment_schedule import (
     PaymentScheduleStatus,
 )
 from landuse.serializers.agreement import PaymentScheduleSerializer
+
+
+@pytest.mark.django_db
+def test_installment_counts_are_derived_for_schedule_and_invoice():
+    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    party = AgreementParty.objects.create(agreement=agreement)
+    contract = Contract.objects.create(agreement=agreement)
+    schedule = PaymentSchedule.objects.create(
+        agreement=agreement, recipient_party=party, contract=contract
+    )
+    installment = PaymentScheduleInstallment.objects.create(
+        payment_schedule=schedule, installment_sequence_number=1, due_date="2026-12-01"
+    )
+    invoice = Invoice.objects.create(
+        agreement=agreement,
+        recipient_party=party,
+        source_payment_schedule_installment=installment,
+        installment_sequence_number=1,
+        due_date="2026-12-01",
+    )
+    standalone_invoice = Invoice.objects.create(
+        agreement=agreement,
+        recipient_party=party,
+        installment_sequence_number=1,
+        due_date="2026-12-01",
+    )
+
+    assert installment.installment_count_total == 1
+    assert invoice.installment_count_total == 1
+    assert standalone_invoice.installment_count_total == 1
+
+    second = PaymentScheduleInstallment.objects.create(
+        payment_schedule=schedule, installment_sequence_number=2
+    )
+    data = PaymentScheduleSerializer(schedule).data["installments"]
+    assert [row["installment_count_total"] for row in data] == [2, 2]
+    assert data[0]["invoice"]["installment_count_total"] == 2
+    assert invoice.installment_count_total == 2
+
+    second.delete()
+    assert installment.installment_count_total == 1
+    assert invoice.installment_count_total == 1
 
 
 @pytest.mark.django_db
@@ -71,7 +113,6 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
     PaymentScheduleInstallment.objects.create(
         payment_schedule=schedule,
         installment_sequence_number=1,
-        installment_count_total=1,
     )
 
     with pytest.raises(ValidationError, match="Each installment must have a due date"):
@@ -98,7 +139,6 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(settings):
     installment = PaymentScheduleInstallment.objects.create(
         payment_schedule=schedule,
         installment_sequence_number=1,
-        installment_count_total=1,
         due_date="2026-12-01",
     )
     item = PaymentScheduleInstallmentItem.objects.create(
