@@ -264,6 +264,46 @@ def test_standalone_invoice_routes_are_removed(route):
         reverse(f"v1:landuse:{route}", args=() if route == "invoice-list" else (1,))
 
 
+def test_invoice_and_components_are_read_only_in_api_and_admin(admin_client):
+    schedule, invoice = create_agreement_financial_data()
+    item = invoice.items.create(
+        item_type="land_use_compensation", description="Original", amount="100.00"
+    )
+    invoice_url = reverse(
+        "v1:landuse:agreement-invoices", args=(schedule.agreement_id,)
+    )
+    response = admin_client.get(invoice_url)
+    assert response.status_code == status.HTTP_200_OK
+    data = response.json()["results"][0]
+    assert data["total_amount"] == "100.00"
+    assert data["remaining_amount"] == "100.00"
+    assert "billed_amount" not in data
+    assert (
+        admin_client.put(invoice_url, [], content_type="application/json").status_code
+        == 405
+    )
+
+    objects = (
+        ("invoice", invoice.pk),
+        ("invoiceitem", item.pk),
+        ("invoicerecipientsnapshot", invoice.recipient_snapshot.pk),
+    )
+    for model_name, pk in objects:
+        detail = reverse(f"admin:landuse_{model_name}_change", args=(pk,))
+        assert admin_client.get(detail).status_code == status.HTTP_200_OK
+        assert admin_client.post(detail, {"amount": "999.00"}).status_code == 403
+        delete = reverse(f"admin:landuse_{model_name}_delete", args=(pk,))
+        assert admin_client.post(delete, {"post": "yes"}).status_code == 403
+        add = reverse(f"admin:landuse_{model_name}_add")
+        assert admin_client.post(add, {}).status_code == 403
+
+    invoice.refresh_from_db()
+    item.refresh_from_db()
+    assert invoice.total_amount == 100
+    assert item.description == "Original"
+    assert item.amount == 100
+
+
 @pytest.mark.parametrize("schedule_status", ["approved", "pending_approval"])
 def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editable(
     admin_client, client, user_factory, schedule_status

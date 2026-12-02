@@ -3,7 +3,6 @@ from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
-from django.db.models import Sum
 from sequences import get_next_value
 
 from landuse.models.agreement import LandUseAgreement
@@ -94,14 +93,6 @@ class Invoice(TimeStampedModel):
     # In Finnish: Lähetetty SAP:iin
     sent_at = models.DateTimeField(null=True, blank=True)
 
-    # In Finnish: Laskutettu summa
-    billed_amount = models.DecimalField(
-        max_digits=20,
-        decimal_places=2,
-        null=True,
-        blank=True,
-    )
-
     # In Finnish: SAP-integraation XML-dokumentin sisältö
     sap_xml = models.TextField(null=True, blank=True)
 
@@ -115,6 +106,10 @@ class Invoice(TimeStampedModel):
     def installment_count_total(self) -> int:
         installment = self.source_payment_schedule_installment
         return installment.installment_count_total if installment is not None else 1
+
+    @property
+    def total_amount(self) -> Decimal:
+        return sum((item.amount for item in self.items.all()), Decimal("0.00"))
 
     @transaction.atomic
     def save(self, *args: Any, **kwargs: Any) -> None:
@@ -160,13 +155,12 @@ class Invoice(TimeStampedModel):
                 }
             )
 
-    def get_remaining_amount(self) -> Decimal | None:
+    def get_remaining_amount(self) -> Decimal:
         """How much is left unpaid on this invoice."""
-        if self.billed_amount is None:
-            return None
-
-        paid_amount = self.payments.aggregate(total=Sum("paid_amount"))["total"]
-        return self.billed_amount - (paid_amount or Decimal("0"))
+        paid_amount = sum(
+            (payment.paid_amount for payment in self.payments.all()), Decimal("0.00")
+        )
+        return self.total_amount - paid_amount
 
     class Meta:
         permissions = [

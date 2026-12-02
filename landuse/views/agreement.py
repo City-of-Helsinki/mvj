@@ -130,7 +130,9 @@ class LandUseAgreementViewSet(
                 Prefetch(
                     "invoices",
                     queryset=Invoice.objects.select_related(
-                        "recipient_party", "recipient_snapshot"
+                        "recipient_party",
+                        "recipient_snapshot",
+                        "source_payment_schedule_installment__payment_schedule",
                     ).prefetch_related("items", "payments"),
                 )
             )

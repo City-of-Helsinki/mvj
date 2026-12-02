@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 
 from landuse.models.agreement import LandUseAgreement
-from landuse.models.invoice import Invoice, InvoiceStatus, InvoiceType
+from landuse.models.invoice import Invoice, InvoiceItemType, InvoiceStatus, InvoiceType
 from landuse.models.party import AgreementParty, BillingDetails
 from laske_export import landuse_export
 from laske_export.models import LanduseInvoiceExportLog
@@ -45,11 +45,9 @@ def invoice(db, settings) -> Invoice:
         agreement=agreement,
         recipient_party=recipient,
         installment_sequence_number=1,
-        installment_count_total=2,
         due_date=date(2026, 2, 28),
         invoice_type=InvoiceType.LAND_USE_COMPENSATION,
         status=InvoiceStatus.WAITING_TO_BE_SENT,
-        billed_amount=Decimal("1250.50"),
     )
 
 
@@ -63,7 +61,6 @@ def _create_invoice(invoice: Invoice, **overrides) -> Invoice:
         "agreement": invoice.agreement,
         "recipient_party": invoice.recipient_party,
         "installment_sequence_number": 2,
-        "installment_count_total": 2,
         "due_date": invoice.due_date,
         "invoice_type": InvoiceType.LAND_USE_COMPENSATION,
         "status": InvoiceStatus.WAITING_TO_BE_SENT,
@@ -82,6 +79,13 @@ def test_exports_only_eligible_invoices_and_marks_them_sent(
         "now",
         lambda: timezone.make_aware(datetime(2026, 1, 31)),
     )
+
+    invoice.items.create(
+        item_type=InvoiceItemType.LAND_USE_COMPENSATION, amount=Decimal("1000.25")
+    )
+    invoice.items.create(item_type=InvoiceItemType.INTEREST, amount=Decimal("25.50"))
+    assert invoice.total_amount == Decimal("1025.75")
+
     after_deadline = _create_invoice(invoice, due_date=date(2026, 3, 1))
     already_sent = _create_invoice(invoice, sent_at=timezone.now())
     draft = _create_invoice(invoice, status=InvoiceStatus.DRAFT)
@@ -105,6 +109,7 @@ def test_exports_only_eligible_invoices_and_marks_them_sent(
     assert invoice.status == InvoiceStatus.OPEN
     assert invoice.sent_at is not None
     assert invoice.sap_xml
+    assert invoice.total_amount == Decimal("1025.75")
     for excluded in (after_deadline, already_sent, draft, other_type):
         excluded.refresh_from_db()
         assert excluded.sap_xml is None
