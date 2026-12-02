@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+# Runs all relevant local checks for the backend project, to catch issues before
+# running the CI pipeline.
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$SCRIPT_DIR"
+
+printf '%s\n' 'Checking linting...'
+./run-code-checks
+
+printf '%s\n' '--------------------'
+
+printf '%s\n' 'Checking types...'
+./run-type-checks
+
+printf '%s\n' '--------------------'
+
+printf '%s\n' 'Checking migrations...'
+python manage.py makemigrations --dry-run --check
+
+printf '%s\n' '--------------------'
+
+printf '%s\n' 'Checking sanitizer configuration...'
+python manage.py validate_sanitizerconfig --silent
+
+printf '%s\n' '--------------------'
+
+printf '%s\n' 'Checking translation catalogs (may update .po files)...'
+python manage.py app_makemessages --locale fi --locale sv
+
+printf '%s\n' '--------------------'
+

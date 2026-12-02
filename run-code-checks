@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$SCRIPT_DIR"
+
+printf '%s\n' 'Running black...'
+black --check .
+
+printf '%s\n' 'Running flake8...'
+flake8
+
+printf '%s\n' 'Running isort...'
+isort . --check-only --diff
