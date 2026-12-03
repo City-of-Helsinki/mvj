@@ -9,7 +9,7 @@ from django.db import InternalError
 from django.db.models import QuerySet
 from django.utils import timezone
 
-from leasing.enums import AreaType, PlotType
+from leasing.enums import AreaState, AreaType, PlotType
 from leasing.models import Area, Lease, LeaseArea
 from leasing.models.land_area import (
     PlanUnit,
@@ -24,6 +24,15 @@ LOG = logging.getLogger(__name__)
 stdout_handler = logging.StreamHandler(stream=sys.stdout)
 LOG.addHandler(stdout_handler)
 LOG.setLevel(logging.INFO)
+
+LEASE_AREA_STATE_BY_METADATA_NAME = {
+    "VOIMASSA": AreaState.ACTIVE,
+    "PÄÄTTYNYT": AreaState.ENDED,
+    "VALMISTEILLA": AreaState.IN_PREPARATION,
+    "VARAUS": AreaState.RESERVATION,
+    "VARAUS RAK.LUPA": AreaState.RESERVATION_WITH_CONSTRUCTION_PERMISSION,
+    "HAKEMUS": AreaState.APPLICATION,
+}
 
 
 class PlotDivisionArea(Protocol):
@@ -130,6 +139,12 @@ def process_imported_lease_area(
         return
 
     lease_area.geometry = imported_lease_area.geometry
+
+    imported_state = LEASE_AREA_STATE_BY_METADATA_NAME.get(
+        imported_lease_area.metadata.get("state_name", "").upper()
+    )
+    if imported_state is not None:
+        lease_area.state = imported_state
     lease_area.save()
 
     try:

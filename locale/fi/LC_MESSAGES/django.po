@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MVJ 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:09+0200\n"
+"POT-Creation-Date: 2026-12-02 14:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fi\n"
@@ -1348,6 +1348,22 @@ msgctxt "Collateral type"
 msgid "Other"
 msgstr "Muu vakuus"
 
+msgctxt "Area state"
+msgid "Active"
+msgstr "Voimassa"
+
+msgctxt "Area state"
+msgid "Ended"
+msgstr "Päättynyt"
+
+msgctxt "Area state"
+msgid "In preparation"
+msgstr "Valmisteilla"
+
+msgctxt "Area state"
+msgid "Reservation"
+msgstr "Varaus"
+
 msgid "Going to SAP"
 msgstr "Lähdössä SAP:iin"
 
@@ -2121,6 +2137,9 @@ msgstr "Selvitysaste (Muut)"
 
 msgid "Archived decision"
 msgstr "Arkistointipäätös"
+
+msgid "Area state"
+msgstr "Olotila"
 
 msgctxt "Model name"
 msgid "Lease area"

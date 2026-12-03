@@ -13,6 +13,7 @@ from field_permissions.registry import field_permissions
 from file_operations.private_files import PrivateFileField
 from file_operations.viewsets.mixins import FileScanMixin
 from leasing.enums import (
+    AreaState,
     ConstructabilityReportInvestigationState,
     ConstructabilityState,
     ConstructabilityType,
@@ -290,6 +291,11 @@ class LeaseArea(Land, ArchivableModel, SafeDeleteModel):
         null=True,
         blank=True,
         on_delete=models.PROTECT,
+    )
+
+    # In Finnish: olotila
+    state = EnumField(
+        AreaState, verbose_name=_("Area state"), max_length=255, null=True, blank=True
     )
 
     recursive_get_related_skip_relations = ["lease"]

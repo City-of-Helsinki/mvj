@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 10:09+0200\n"
+"POT-Creation-Date: 2026-12-02 14:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1344,6 +1344,22 @@ msgctxt "Collateral type"
 msgid "Other"
 msgstr ""
 
+msgctxt "Area state"
+msgid "Active"
+msgstr ""
+
+msgctxt "Area state"
+msgid "Ended"
+msgstr ""
+
+msgctxt "Area state"
+msgid "In preparation"
+msgstr ""
+
+msgctxt "Area state"
+msgid "Reservation"
+msgstr ""
+
 msgid "Going to SAP"
 msgstr "På väg till SAP"
 
@@ -2117,6 +2133,9 @@ msgstr "Utredningsgrad (Övriga)"
 
 msgid "Archived decision"
 msgstr "Arkiveringsbeslut"
+
+msgid "Area state"
+msgstr ""
 
 msgctxt "Model name"
 msgid "Lease area"

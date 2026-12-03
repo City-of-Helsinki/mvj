@@ -5,7 +5,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from leasing.enums import AreaType, PlanUnitStatus, PlotType
+from leasing.enums import AreaState, AreaType, PlanUnitStatus, PlotType
 from leasing.management.commands.attach_areas import get_lease_areas_by_identifier
 from leasing.models import LeaseArea, PlanUnit, Plot
 from leasing.models.area import Area
@@ -70,6 +70,7 @@ def test_attach_areas_to_lease_areas(
 
     lease_area = LeaseArea.objects.get(identifier=area.get_land_identifier())
     assert area.geometry == lease_area.geometry
+    assert lease_area.state == AreaState.ACTIVE
 
     # Intersecting real property data becomes the lease area's derived plot.
     derived_plots = Plot.objects.filter(lease_area=lease_area, in_contract=False)
