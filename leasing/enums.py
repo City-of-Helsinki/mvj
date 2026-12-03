@@ -839,3 +839,29 @@ class CollateralType(Enum):
         )
         PLEDGE_OF_FUNDS = pgettext_lazy("Collateral type", "Pledge of funds")
         OTHER = pgettext_lazy("Collateral type", "Other")
+
+
+class AreaState(Enum):
+    """
+    In Finnish: Alueen tila
+    """
+
+    ACTIVE = "active"
+    ENDED = "ended"
+    IN_PREPARATION = "in_preparation"
+    RESERVATION = "reservation"
+    RESERVATION_WITH_CONSTRUCTION_PERMISSION = (
+        "reservation_with_construction_permission"
+    )
+    APPLICATION = "application"
+
+    @member
+    class Labels:
+        ACTIVE = pgettext_lazy("Area state", "Active")
+        ENDED = pgettext_lazy("Area state", "Ended")
+        IN_PREPARATION = pgettext_lazy("Area state", "In preparation")
+        RESERVATION = pgettext_lazy("Area state", "Reservation")
+        RESERVATION_WITH_CONSTRUCTION_PERMISSION = pgettext_lazy(
+            "Area state", "Reservation with construction permission"
+        )
+        APPLICATION = pgettext_lazy("Area state", "Application")

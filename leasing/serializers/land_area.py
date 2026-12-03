@@ -533,6 +533,7 @@ class LeaseAreaSerializer(
             "geometry",
             "attachments",
             "custom_detailed_plan",
+            "state",
         )
 
 

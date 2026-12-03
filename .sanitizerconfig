@@ -1239,6 +1239,7 @@ strategy:
     preconstruction_state: null
     section_area: null
     type: null
+    state: null
   leasing_leaseareaaddress:
     address: null
     address_en: null
