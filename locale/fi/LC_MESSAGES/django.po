@@ -1364,6 +1364,14 @@ msgctxt "Area state"
 msgid "Reservation"
 msgstr "Varaus"
 
+msgctxt "Area state"
+msgid "Reservation with construction permission"
+msgstr "Varaus rak.lupa"
+
+msgctxt "Area state"
+msgid "Application"
+msgstr "Hakemus"
+
 msgid "Going to SAP"
 msgstr "Lähdössä SAP:iin"
 
