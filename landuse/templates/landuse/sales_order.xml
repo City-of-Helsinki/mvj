@@ -39,7 +39,7 @@
     <LineItem>
       <GroupingFactor></GroupingFactor>
       <Material>{{ item.material }}</Material>
-      <MaterialDescription>{{ item.material_description }}</MaterialDescription>
+      <MaterialDescription></MaterialDescription>
       <Quantity>{{ item.quantity }}</Quantity>
       <Unit></Unit>
       <NetPrice>{{ item.net_price }}</NetPrice>

@@ -19,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 LANDUSE_PAYMENT_REFERENCE_PREFIX = "281"
 LANDUSE_MATERIAL = "20002010"  # In Finnish: Nimike
-LANDUSE_MATERIAL_DESCRIPTION = ""
 LANDUSE_WBS_ELEMENT = "2810K00281300005"  # Project number, In Finnish: Projektinumero
 
 
@@ -123,7 +122,6 @@ class SapLineItemContext(SapFieldValidation):
     linetext: str
     linetext_lines: tuple[str, ...] = field(init=False, default=())
     material: str
-    material_description: str
     wbs_element: str
 
     def __post_init__(self) -> None:
@@ -237,7 +235,6 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
                 net_price=_format_amount(item.amount),
                 linetext=item.description,
                 material=LANDUSE_MATERIAL,
-                material_description=LANDUSE_MATERIAL_DESCRIPTION,
                 wbs_element=LANDUSE_WBS_ELEMENT,
             )
             for item in invoice.items.all()
