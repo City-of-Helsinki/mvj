@@ -1,10 +1,7 @@
-import logging
 from typing import TYPE_CHECKING
-from xml.etree import ElementTree
 
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
-from django.utils.translation import gettext as _
 
 from landuse.models.agreement import LandUseAgreement
 from landuse.models.contract import Contract
@@ -16,10 +13,7 @@ from landuse.models.invoice import (
     InvoiceType,
 )
 from landuse.models.party import AgreementParty
-from laske_export.landuse.invoice_context import render_single_invoice_xml
 from utils.mixins import TimeStampedModel
-
-logger = logging.getLogger(__name__)
 
 # English interest calculation method.
 # Leap years not considered.
@@ -175,36 +169,10 @@ class PaymentSchedule(TimeStampedModel):
                     for item in installment.items.all()
                 ],
             )
-            xml = render_single_invoice_xml(invoice)
             try:
-                ElementTree.fromstring(xml.encode("utf-8"))
-            except ElementTree.ParseError as error:
-                line_number = error.position[0]
-                xml_lines = xml.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-                xml_line = (
-                    xml_lines[line_number - 1]
-                    if 0 < line_number <= len(xml_lines)
-                    else ""
-                )
-                logger.error(
-                    "Invalid SAP invoice XML for payment schedule %s, invoice %s, "
-                    "installment with due date %s: %s",
-                    self.pk,
-                    invoice.pk,
-                    installment.due_date,
-                    error,
-                )
-                xml_errors.append(
-                    _(
-                        "Generated SAP invoice XML is invalid for installment with due date "
-                        "%(installment_due_date)s: %(error)s\n%(xml_line)s"
-                    )
-                    % {
-                        "installment_due_date": installment.due_date,
-                        "error": error,
-                        "xml_line": xml_line,
-                    }
-                )
+                invoice.save_sap_xml()
+            except ValidationError as error:
+                xml_errors.extend(error.messages)
 
         if xml_errors:
             raise ValidationError(xml_errors)

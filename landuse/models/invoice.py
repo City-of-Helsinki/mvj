@@ -1,10 +1,13 @@
+import logging
 from collections.abc import Collection, Iterable
 from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
+from xml.etree import ElementTree
 
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
+from django.utils.translation import gettext as _
 from sequences import get_next_value
 
 from landuse.models.agreement import LandUseAgreement
@@ -15,6 +18,8 @@ from landuse.models.party import (
     PartyDetailsBase,
 )
 from utils.mixins import TimeStampedModel
+
+logger = logging.getLogger(__name__)
 
 
 class InvoiceType(models.TextChoices):
@@ -182,9 +187,64 @@ class Invoice(TimeStampedModel):
         models.QuerySet.bulk_create(InvoiceItem.objects.all(), items)
         return invoice
 
-    def mark_exported(self, *, xml: str, sent_at: datetime) -> None:
+    def generate_sap_xml(self) -> str:
+        from laske_export.landuse.invoice_context import render_single_invoice_xml
+
+        return render_single_invoice_xml(self, include_container=False)
+
+    def _validate_sap_xml(self, xml: str) -> None:
+        try:
+            ElementTree.fromstring(xml.encode("utf-8"))
+        except ElementTree.ParseError as error:
+            line_number = error.position[0]
+            xml_lines = xml.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            xml_line = (
+                xml_lines[line_number - 1] if 0 < line_number <= len(xml_lines) else ""
+            )
+            installment = self.source_payment_schedule_installment
+            logger.error(
+                "Invalid SAP invoice XML for payment schedule %s, invoice %s, "
+                "installment with due date %s: %s",
+                installment.payment_schedule_id if installment else None,
+                self.pk,
+                self.due_date,
+                error,
+            )
+            raise ValidationError(
+                _(
+                    "Generated SAP invoice XML is invalid for installment with due date "
+                    "%(installment_due_date)s: %(error)s\n%(xml_line)s"
+                )
+                % {
+                    "installment_due_date": self.due_date,
+                    "error": error,
+                    "xml_line": xml_line,
+                }
+            ) from error
+
+    def save_sap_xml(self) -> None:
+        """Generate, validate and persist the invoice's SAP XML snapshot."""
+        xml = self.generate_sap_xml()
+        self._validate_sap_xml(xml)
+
+        eligible = Invoice.objects.filter(
+            pk=self.pk,
+            status=InvoiceStatus.WAITING_TO_BE_SENT,
+            sent_at__isnull=True,
+            sap_xml__isnull=True,
+        )
+        updated = models.QuerySet.update(
+            eligible, sap_xml=xml
+        )  # bypasses the save() restriction
+        if updated != 1:
+            raise ValidationError(
+                "SAP XML can only be saved once for an unsent invoice."
+            )
+        self.sap_xml = xml
+
+    def mark_exported(self, *, sent_at: datetime) -> None:
         """Update invoice fields to mark the invoice as exported."""
-        if not xml or sent_at is None:
+        if not self.sap_xml or sent_at is None:
             raise ValidationError("Export requires XML and a sending time.")
 
         eligible = Invoice.objects.filter(
@@ -192,13 +252,12 @@ class Invoice(TimeStampedModel):
             status=InvoiceStatus.WAITING_TO_BE_SENT,
             invoice_type=InvoiceType.LAND_USE_COMPENSATION,
             sent_at__isnull=True,
-            sap_xml__isnull=True,
-        )
+            sap_xml__isnull=False,
+        ).exclude(sap_xml="")
         updated = models.QuerySet.update(
             eligible,
             status=InvoiceStatus.OPEN,
             sent_at=sent_at,
-            sap_xml=xml,
             modified_at=sent_at,
         )
         if updated != 1:
@@ -206,7 +265,6 @@ class Invoice(TimeStampedModel):
 
         self.status = InvoiceStatus.OPEN
         self.sent_at = sent_at
-        self.sap_xml = xml
         self.modified_at = sent_at
 
     @classmethod

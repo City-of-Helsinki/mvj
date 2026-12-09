@@ -49,7 +49,7 @@ def invoice(db, settings) -> Invoice:
         sap_customer_number="1000123",
         customer_reference="Customer reference",
     )
-    return Invoice.create_with_items(
+    invoice = Invoice.create_with_items(
         agreement=agreement,
         recipient_party=recipient,
         installment_sequence_number=1,
@@ -64,6 +64,8 @@ def invoice(db, settings) -> Invoice:
             InvoiceItem(item_type=InvoiceItemType.INTEREST, amount=Decimal("25.50")),
         ],
     )
+    invoice.save_sap_xml()
+    return invoice
 
 
 @pytest.fixture
@@ -91,12 +93,16 @@ def _create_invoice(invoice: Invoice, **overrides) -> Invoice:
     if historical:
         models.QuerySet.update(Invoice.objects.filter(pk=result.pk), **historical)
         result.refresh_from_db()
+    elif result.status == InvoiceStatus.WAITING_TO_BE_SENT and (
+        result.invoice_type == InvoiceType.LAND_USE_COMPENSATION
+    ):
+        result.save_sap_xml()
     return result
 
 
 @pytest.mark.django_db
 def test_exports_only_eligible_invoices_and_marks_them_sent(
-    invoice, export_log, monkeypatch
+    invoice, export_log, monkeypatch, settings
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     monkeypatch.setattr(
@@ -106,6 +112,8 @@ def test_exports_only_eligible_invoices_and_marks_them_sent(
     )
 
     assert invoice.total_amount == Decimal("1025.75")
+    approved_xml = invoice.sap_xml
+    settings.SAP_LANDUSE_VALUES["sender_id"] = "CHANGED"
 
     after_deadline = _create_invoice(invoice, due_date=date(2026, 3, 1))
     already_sent = _create_invoice(invoice, sent_at=timezone.now())
@@ -119,7 +127,7 @@ def test_exports_only_eligible_invoices_and_marks_them_sent(
     send.assert_called_once_with(export_log.pk, export_log.exported_xml)
     assert export_log.invoice_ids == [invoice.pk]
     assert export_log.exported_filename == (
-        f"MTIL_IN_ID990_9999_LANDUSE_{export_log.pk:08}.xml"
+        f"MTIL_IN_CHANGED_9999_LANDUSE_{export_log.pk:08}.xml"
     )
     assert (
         len(ElementTree.fromstring(export_log.exported_xml).findall("SBO_SalesOrder"))
@@ -130,10 +138,18 @@ def test_exports_only_eligible_invoices_and_marks_them_sent(
     assert invoice.status == InvoiceStatus.OPEN
     assert invoice.sent_at is not None
     assert invoice.sap_xml
+    assert invoice.sap_xml == approved_xml
+    assert (
+        ElementTree.fromstring(export_log.exported_xml).findtext(
+            "SBO_SalesOrder/SenderId"
+        )
+        == "ID990"
+    )
     assert invoice.total_amount == Decimal("1025.75")
     for excluded in (after_deadline, already_sent, draft, other_type):
         excluded.refresh_from_db()
-        assert excluded.sap_xml is None
+    assert after_deadline.sap_xml
+    assert all(x.sap_xml is None for x in (already_sent, draft, other_type))
     assert after_deadline.status == InvoiceStatus.WAITING_TO_BE_SENT
     assert already_sent.status == InvoiceStatus.WAITING_TO_BE_SENT
     assert already_sent.sent_at is not None
@@ -163,22 +179,22 @@ def test_export_returns_without_sending_when_no_invoice_is_eligible(
 
 
 @pytest.mark.django_db
-def test_export_rejects_unsent_invoice_with_existing_xml_before_upload(
+def test_export_rejects_unsent_invoice_without_xml_before_upload(
     invoice, export_log, monkeypatch
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 1, 31))
-    models.QuerySet.update(Invoice.objects.filter(pk=invoice.pk), sap_xml="<old/>")
+    models.QuerySet.update(Invoice.objects.filter(pk=invoice.pk), sap_xml=None)
     send = Mock()
     monkeypatch.setattr(landuse_export, "send_invoices_xml", send)
     monkeypatch.setattr(landuse_export, "delete_invoices_xml_from_remote", Mock())
 
-    with pytest.raises(ValidationError, match="already have SAP XML"):
+    with pytest.raises(ValidationError, match="has no saved SAP XML"):
         landuse_export.export_landuse_compensation_invoices(export_log)
 
     send.assert_not_called()
     invoice.refresh_from_db()
     assert invoice.sent_at is None
-    assert invoice.sap_xml == "<old/>"
+    assert invoice.sap_xml is None
 
 
 @pytest.mark.django_db
@@ -201,13 +217,14 @@ def test_export_rolls_back_all_invoices_if_a_transition_fails(
     monkeypatch.setattr(Invoice, "mark_exported", fail_second)
     with pytest.raises(RuntimeError, match="Transition failed"):
         landuse_export.export_landuse_compensation_invoices(export_log)
+
     send.assert_called_once()
     delete.assert_called_once_with(export_log.pk)
     for candidate in (invoice, other):
         candidate.refresh_from_db()
         assert candidate.status == InvoiceStatus.WAITING_TO_BE_SENT
         assert candidate.sent_at is None
-        assert candidate.sap_xml is None
+        assert candidate.sap_xml
 
 
 @pytest.mark.django_db
@@ -217,9 +234,7 @@ def test_invalid_xml_is_raised_without_remote_cleanup(
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
     if invalid_xml_stage == "invoice":
-        monkeypatch.setattr(
-            landuse_export, "render_single_invoice_xml", lambda *args, **kwargs: "<"
-        )
+        models.QuerySet.update(Invoice.objects.filter(pk=invoice.pk), sap_xml="<")
     else:
         monkeypatch.setattr(
             landuse_export,
@@ -268,7 +283,7 @@ def test_export_failure_cleans_up_and_reraises(
     invoice.refresh_from_db()
     assert invoice.status == InvoiceStatus.WAITING_TO_BE_SENT
     assert invoice.sent_at is None
-    assert invoice.sap_xml is None
+    assert invoice.sap_xml
     if cleanup_failure == "io":
         assert "Likely the file was not uploaded at all" in caplog.text
     elif cleanup_failure == "unexpected":

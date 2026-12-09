@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:54+0200\n"
+"POT-Creation-Date: 2026-12-09 14:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1358,6 +1358,14 @@ msgstr ""
 
 msgctxt "Area state"
 msgid "Reservation"
+msgstr ""
+
+msgctxt "Area state"
+msgid "Reservation with construction permission"
+msgstr ""
+
+msgctxt "Area state"
+msgid "Application"
 msgstr ""
 
 msgid "Going to SAP"

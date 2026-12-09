@@ -108,7 +108,7 @@ def _seed_item(**values):
 
 @pytest.mark.django_db
 @patch("laske_export.landuse_export.send_invoices_xml")
-def test_invoice_xml_is_generated_only_when_sent(
+def test_invoice_xml_is_saved_before_and_preserved_when_sent(
     send_invoices_xml, invoice: Invoice, monkeypatch
 ):
     assert invoice.sap_xml is None
@@ -119,18 +119,19 @@ def test_invoice_xml_is_generated_only_when_sent(
         invoice, status=InvoiceStatus.WAITING_TO_BE_SENT, due_date=timezone.localdate()
     )
 
-    assert invoice.sap_xml is None
+    invoice.save_sap_xml()
+    original_xml = invoice.sap_xml
 
     call_command("send_landuse_invoices")
     invoice.refresh_from_db()
+    assert invoice.sap_xml == original_xml
 
     root = ElementTree.fromstring(invoice.sap_xml or "")
-    sales_order = root.find("SBO_SalesOrder")
+    sales_order = root
 
     beginning_of_due_date_month = date(invoice.due_date.year, invoice.due_date.month, 1)
 
-    assert root.tag == "SBO_SalesOrderContainer"
-    assert sales_order is not None
+    assert root.tag == "SBO_SalesOrder"
     assert sales_order.findtext("SenderId") == "ID990"
     assert sales_order.findtext("Reference") == str(invoice.invoice_identifier)
     assert sales_order.findtext("OrderType") == "ZTY1"
@@ -142,9 +143,9 @@ def test_invoice_xml_is_generated_only_when_sent(
     assert sales_order.findtext("BillingParty1/CustomerOVT") == "003712345678"
     assert invoice.sent_at is not None
     assert invoice.status == InvoiceStatus.OPEN
-    send_invoices_xml.assert_called_once_with(
-        LanduseInvoiceExportLog.objects.get().pk, invoice.sap_xml
-    )
+    export_log = LanduseInvoiceExportLog.objects.get()
+    assert invoice.sap_xml in export_log.exported_xml
+    send_invoices_xml.assert_called_once_with(export_log.pk, export_log.exported_xml)
 
 
 @pytest.mark.django_db
@@ -337,6 +338,7 @@ def test_xml_is_immutable_after_invoice_is_sent(
     _seed_invoice(
         invoice, status=InvoiceStatus.WAITING_TO_BE_SENT, due_date=timezone.localdate()
     )
+    invoice.save_sap_xml()
     call_command("send_landuse_invoices")
     invoice.refresh_from_db()
     original_xml = invoice.sap_xml
@@ -408,6 +410,8 @@ def test_send_landuse_invoices_logs_progress(
             else InvoiceStatus.DRAFT
         ),
     )
+    if has_eligible_invoice:
+        invoice.save_sap_xml()
 
     call_command("send_landuse_invoices")
 
@@ -456,6 +460,8 @@ def test_send_landuse_invoices_batches_due_invoices(
         invoice_type=InvoiceType.LAND_USE_COMPENSATION,
         status=InvoiceStatus.WAITING_TO_BE_SENT,
     )
+    invoice.save_sap_xml()
+    overdue_to_be_sent.save_sap_xml()
 
     call_command("send_landuse_invoices")
 
@@ -484,15 +490,8 @@ def test_send_landuse_invoices_batches_due_invoices(
         sent_invoice.refresh_from_db()
         assert sent_invoice.sent_at is not None
         assert sent_invoice.status == InvoiceStatus.OPEN
-        assert (
-            len(ElementTree.fromstring(sent_invoice.sap_xml).findall("SBO_SalesOrder"))
-            == 1
-        )
-
-        fragment = sent_invoice.sap_xml.split("<SBO_SalesOrderContainer>\n", 1)[
-            1
-        ].rsplit("\n</SBO_SalesOrderContainer>", 1)[0]
-        assert fragment in xml
+        assert ElementTree.fromstring(sent_invoice.sap_xml).tag == "SBO_SalesOrder"
+        assert sent_invoice.sap_xml in xml
 
     call_command("send_landuse_invoices")
     send_invoices_xml.assert_called_once()
@@ -559,13 +558,15 @@ def test_send_landuse_invoices_keeps_invoices_unsent_on_failure(
     _seed_invoice(
         invoice, due_date=timezone.localdate(), status=InvoiceStatus.WAITING_TO_BE_SENT
     )
+    invoice.save_sap_xml()
+    original_xml = invoice.sap_xml
 
     with pytest.raises(OSError, match="Upload failed"):
         call_command("send_landuse_invoices")
 
     invoice.refresh_from_db()
     assert invoice.sent_at is None
-    assert invoice.sap_xml is None
+    assert invoice.sap_xml == original_xml
     assert invoice.status == InvoiceStatus.WAITING_TO_BE_SENT
 
     export_log = LanduseInvoiceExportLog.objects.get()
@@ -589,6 +590,7 @@ def test_uploaded_batch_is_removed_when_database_update_fails(
     _seed_invoice(
         invoice, due_date=FIXED_TODAY, status=InvoiceStatus.WAITING_TO_BE_SENT
     )
+    invoice.save_sap_xml()
 
     def fail_transition(*args, **kwargs):
         raise RuntimeError("DB update failed")
@@ -609,13 +611,9 @@ def test_uploaded_batch_is_removed_when_database_update_fails(
 
 
 @pytest.mark.django_db
-@patch(
-    "laske_export.landuse_export.render_single_invoice_xml",
-    side_effect=ValueError("Invalid invoice XML"),
-)
 @patch("laske_export.landuse_export.send_invoices_xml")
-def test_send_landuse_invoices_logs_rendering_failure(
-    send_invoices_xml, render_xml, invoice, monkeypatch
+def test_send_landuse_invoices_logs_missing_snapshot(
+    send_invoices_xml, invoice, monkeypatch
 ):
     monkeypatch.setattr(timezone, "localdate", lambda: FIXED_TODAY)
 
@@ -623,12 +621,12 @@ def test_send_landuse_invoices_logs_rendering_failure(
         invoice, due_date=FIXED_TODAY, status=InvoiceStatus.WAITING_TO_BE_SENT
     )
 
-    with pytest.raises(ValueError, match="Invalid invoice XML"):
+    with pytest.raises(ValidationError, match="has no saved SAP XML"):
         call_command("send_landuse_invoices")
 
     export_log = LanduseInvoiceExportLog.objects.get()
     assert export_log.succeeded is False
-    assert export_log.error == "Invalid invoice XML"
+    assert "has no saved SAP XML" in export_log.error
     assert export_log.exported_xml == ""
     assert export_log.invoice_ids == [invoice.pk]
     assert export_log.ended_at >= export_log.started_at

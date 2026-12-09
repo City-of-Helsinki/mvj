@@ -12,10 +12,7 @@ from paramiko import SFTPClient
 
 from landuse.landuse_types import SapLanduseExportValues
 from landuse.models.invoice import Invoice, InvoiceStatus, InvoiceType
-from laske_export.landuse.invoice_context import (
-    render_sales_order_container,
-    render_single_invoice_xml,
-)
+from laske_export.landuse.invoice_context import render_sales_order_container
 from laske_export.models import LanduseInvoiceExportLog
 from laske_export.sftp_manager import SFTPManager
 
@@ -87,6 +84,14 @@ def delete_invoices_xml_from_remote(export_id: int) -> None:
         sftp.remove(remote_path)
 
 
+def _get_invoice_sap_xml(invoice: Invoice) -> str:
+    xml = invoice.sap_xml
+    if not xml:
+        raise ValidationError(f"Invoice {invoice.pk} has no saved SAP XML.")
+
+    return xml
+
+
 def export_landuse_compensation_invoices(export_log: LanduseInvoiceExportLog) -> None:
     # Only send invoices max 1 month ahead of the due date, to ensure that SAP's
     # invoicing period has been opened for the upcoming month.
@@ -111,28 +116,21 @@ def export_landuse_compensation_invoices(export_log: LanduseInvoiceExportLog) ->
                 logger.info("No land-use invoices to send.")
                 return
 
-            if any(invoice.sap_xml is not None for invoice in invoices):
-                raise ValidationError("Some unsent invoices already have SAP XML.")
-
             export_log.invoice_ids = [invoice.pk for invoice in invoices]
             export_log.exported_filename = _get_export_filename(export_log.pk)
-            sales_orders = get_sales_order_xmls(invoices)
+            sales_orders = [_get_invoice_sap_xml(invoice) for invoice in invoices]
             xml = render_sales_order_container(sales_orders)
 
             # Validate XML before continuing
             ElementTree.fromstring(xml.encode("utf-8"))
 
             export_log.exported_xml = xml
-            invoice_xmls = [
-                render_sales_order_container([order]) for order in sales_orders
-            ]
-
             logger.info(f"Sending {len(invoices)} land-use invoices to SAP")
             send_invoices_xml(export_log.pk, xml)
 
             sent_at = timezone.now()
-            for invoice, invoice_xml in zip(invoices, invoice_xmls):
-                invoice.mark_exported(xml=invoice_xml, sent_at=sent_at)
+            for invoice in invoices:
+                invoice.mark_exported(sent_at=sent_at)
     except ElementTree.ParseError:
         logger.error("Generated SAP XML is invalid.")
         raise
@@ -152,27 +150,3 @@ def export_landuse_compensation_invoices(export_log: LanduseInvoiceExportLog) ->
             )
         raise
     logger.info(f"Sent {len(invoices)} land-use invoices to SAP.")
-
-
-def get_sales_order_xmls(invoices: list[Invoice]) -> list[str]:
-    """
-    Generate and validate sales order XMLs for a list of invoices.
-
-    Raises:
-        ElementTree.ParseError: If any generated sales order XML is invalid.
-    """
-    sales_order_xmls = []
-    for invoice in invoices:
-        sales_order_xml = render_single_invoice_xml(invoice, include_container=False)
-
-        try:
-            ElementTree.fromstring(sales_order_xml.encode("utf-8"))
-        except ElementTree.ParseError:
-            logger.error(
-                "Generated sales order XML is invalid for invoice %s.", invoice.pk
-            )
-            raise
-
-        sales_order_xmls.append(sales_order_xml)
-
-    return sales_order_xmls

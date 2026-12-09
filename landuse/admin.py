@@ -44,7 +44,6 @@ from landuse.models.site import (
     SiteIntendedUse,
     SiteTenureType,
 )
-from laske_export.landuse.invoice_context import render_single_invoice_xml
 
 
 class AgreementAddressInline(admin.TabularInline[AgreementAddress, LandUseAgreement]):
@@ -91,25 +90,10 @@ class PaymentScheduleInline(admin.TabularInline[PaymentSchedule, LandUseAgreemen
 class SapXmlDisplayMixin:
     @admin.display(description="SAP XML")
     def formatted_sap_xml(self, invoice: Invoice) -> str:
-        if not invoice or not invoice.pk:
+        if not invoice or not invoice.pk or not invoice.sap_xml:
             return "-"
 
-        if invoice.sap_xml:
-            return format_html("<pre>{}</pre>", invoice.sap_xml)
-
-        return format_html(
-            "<p><strong>PREVIEW NOT YET GENERATED</strong></p><pre>{}</pre>",
-            self.get_sap_xml(invoice),
-        )
-
-    def get_sap_xml(self, invoice: Invoice) -> str:
-        if not invoice.pk:
-            raise ValueError("Invoice must be saved before generating SAP XML.")
-
-        if invoice.sap_xml:
-            return invoice.sap_xml
-
-        return render_single_invoice_xml(invoice)
+        return format_html("<pre>{}</pre>", invoice.sap_xml)
 
 
 class InvoiceInline(SapXmlDisplayMixin, admin.TabularInline[Invoice, LandUseAgreement]):
