@@ -444,7 +444,7 @@ LASKE_VALUES = {
 SAP_LANDUSE_VALUES: SapLanduseExportValues = {
     "sender_id": "ID340",
     "sales_org": "2800",
-    "sales_office": "2826",
+    "sales_office": "2826",  # In Finnish: Myyntitoimisto
     "distribution_channel": "10",
     "division": "10",
     "pmntterm": "Z100",

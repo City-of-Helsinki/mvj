@@ -180,6 +180,29 @@ def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
     assert sales_order.findtext("LineItem/LineTextL1") == description
     assert sales_order.findtext("LineItem/Quantity") == "1,00"
     assert sales_order.findtext("LineItem/NetPrice") == "1250,50"
+    assert sales_order.findtext("LineItem/Material") == "20002010"
+    assert sales_order.findtext("LineItem/MaterialDescription") == ""
+    assert sales_order.findtext("LineItem/WBS_Element") == "2810K00281300005"
+
+
+@pytest.mark.django_db
+def test_invoice_line_items_include_order_material_fields(invoice: Invoice):
+    for description in ("First item", "Second item"):
+        _seed_item(
+            invoice=invoice,
+            item_type=InvoiceItemType.LAND_USE_COMPENSATION,
+            description=description,
+            amount=Decimal("1.00"),
+        )
+
+    xml = render_single_invoice_xml(invoice)
+    line_items = ElementTree.fromstring(xml).findall("SBO_SalesOrder/LineItem")
+
+    assert len(line_items) == 2
+    for line_item in line_items:
+        assert line_item.findtext("Material") == "20002010"
+        assert line_item.findtext("MaterialDescription") == ""
+        assert line_item.findtext("WBS_Element") == "2810K00281300005"
 
 
 @pytest.mark.django_db
