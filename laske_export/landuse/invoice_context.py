@@ -71,7 +71,7 @@ class SapPartyContext(SapFieldValidation):
         "sap_customer_id": 10,
         "customer_id": 11,
         "customer_yid": 9,
-        "customer_ovt": 18,
+        "customer_ovt": 17,
         "name": 35 * NAME_FIELD_COUNT,
         "address": 35 * ADDRESS_FIELD_COUNT,
         "city": 35,
@@ -112,7 +112,7 @@ class SapLineItemContext(SapFieldValidation):
         "quantity": 13,
         "net_price": 14,
         "linetext": 70 * LINETEXT_COUNT,
-        "material": 18,
+        "material": 8,
         "material_description": 40,
         "wbs_element": 16,
     }

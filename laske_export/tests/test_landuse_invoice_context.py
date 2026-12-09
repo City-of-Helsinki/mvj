@@ -1,6 +1,7 @@
 import logging
 from datetime import date, datetime
 from decimal import Decimal
+from pathlib import Path
 from unittest.mock import patch
 from xml.etree import ElementTree
 
@@ -28,6 +29,79 @@ from laske_export.landuse.invoice_context import (
 from laske_export.models import LanduseInvoiceExportLog
 
 FIXED_TODAY = date(2026, 1, 31)
+
+
+@pytest.mark.parametrize(
+    ("context_type", "schema_group", "fields"),
+    [
+        (
+            invoice_context.SapSalesOrderContext,
+            None,
+            {
+                "sender_id": "SenderId",
+                "reference": "Reference",
+                "reference_text": "ReferenceText",
+                "payment_reference": "PaymentReference",
+                "order_type": "OrderType",
+                "sales_org": "SalesOrg",
+                "distribution_channel": "DistributionChannel",
+                "division": "Division",
+                "sales_office": "SalesOffice",
+                "po_number": "PONumber",
+                "pmntterm": "PMNTTERM",
+                "billing_date": "BillingDate",
+            },
+        ),
+        (
+            invoice_context.SapLineItemContext,
+            "LineItem",
+            {
+                "quantity": "Quantity",
+                "net_price": "NetPrice",
+                "material": "Material",
+                "material_description": "MaterialDescription",
+                "wbs_element": "WBS_Element",
+            },
+        ),
+        (
+            invoice_context.SapPartyContext,
+            "OrderParty",
+            {
+                "sap_customer_id": "SAPCustomerID",
+                "customer_id": "CustomerID",
+                "customer_yid": "CustomerYID",
+                "customer_ovt": "CustomerOVT",
+                "city": "PriorityCity",
+                "postal_code": "PriorityPostalcode",
+            },
+        ),
+    ],
+)
+def test_context_length_limits_match_xsd(context_type, schema_group, fields):
+    schema_path = (
+        Path(__file__).resolve().parents[1]
+        / "landuse"
+        / "S4_SBO_SalesOrderContainer.xsd"
+    )
+    schema = ElementTree.parse(schema_path)
+    namespaces = {"xs": "http://www.w3.org/2001/XMLSchema"}
+    sequence = schema.find(
+        './/xs:complexType[@name="SBO_SalesOrderType"]'
+        "/xs:complexContent/xs:extension/xs:sequence",
+        namespaces,
+    )
+    if schema_group:
+        sequence = sequence.find(
+            f'xs:element[@name="{schema_group}"]/xs:complexType/xs:sequence',
+            namespaces,
+        )
+    for field_name, element_name in fields.items():
+        max_length = sequence.find(
+            f'xs:element[@name="{element_name}"]/xs:simpleType/'
+            "xs:restriction/xs:maxLength",
+            namespaces,
+        )
+        assert context_type.MAX_LENGTHS[field_name] == int(max_length.attrib["value"])
 
 
 def test_wrap_sap_text_wraps_pads_and_warns_on_overflow(caplog):

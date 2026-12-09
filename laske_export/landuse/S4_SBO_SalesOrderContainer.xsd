@@ -1,0 +1,1723 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This schema is not authoritative. SAP does not fully follow it.
+  It is provided for reference regarding field lengths only.
+-->
+<xs:schema elementFormDefault="qualified" attributeFormDefault="unqualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+
+	<xs:element name="SBO_SalesOrderContainer" type="SBO_SalesOrderContainerType">
+		<xs:annotation>
+			<xs:documentation>Comment describing your root element</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="SBO_AccountsReceivableType"/>
+	<xs:complexType name="SBO_SalesOrderContainerType">
+		<xs:sequence>
+			<xs:element name="SBO_SalesOrder" type="SBO_SalesOrderType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SBO_SalesOrderType">
+		<xs:complexContent>
+			<xs:extension base="SBO_AccountsReceivableType">
+				<xs:sequence>
+					<xs:element name="SenderId">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="5"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="Reference">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="10"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="OriginalOrder">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="10"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="ContractNumber">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="11"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="OrderType">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SalesOrg">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="DistributionChannel">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="Division">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SalesOffice">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SalesGroup">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="3"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="PONumber">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="35"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillingBlock">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SalesDistrict">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL1">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL2">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL3">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL4">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL5">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HiddenTextL6">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL1">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL2">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL3">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL4">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL5">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillTextL6">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="ReferenceText">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="20"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="PMNTTERM">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="OrderReason">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="3"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="BillingDate">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="8"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="PricingDate">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="8"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="PaymentReference">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="30"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="AlreadyPrintedFlag">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="1"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SecurityClass" minOccurs="0">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="4"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="AccountingReference" minOccurs="0">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="35"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="SiteKey" minOccurs="0">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="35"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="HanselID" minOccurs="0">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="70"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="OrderParty">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="SAPCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="BillingParty1">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="SAPCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="BillingParty2">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="SAPCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="PayerParty">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="SAPCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="ShipToParty">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="SAPCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="CustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TemporaryPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="PriorityPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="11"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerYID">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCustomerOVT">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="17"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoName4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoAddress2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPOPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoCity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="InfoPostalcode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="9"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="LineItem" maxOccurs="unbounded">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="GroupingFactor">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="35"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="Material">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="8"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="MaterialDescription">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="40"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="Quantity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="13"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="Unit">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="3"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="NetPrice">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="14"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="TaxCode">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="2"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL1">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL2">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL3">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL4">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL5">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="LineTextL6">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="70"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="ProfitCenter">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="10"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="OrderItemNumber">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="12"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="WBS_Element">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="16"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="FunctionalArea">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="6"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="BusinessEntity">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="8"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="Building">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="8"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="Property">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="8"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="RentalObject">
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="8"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>
