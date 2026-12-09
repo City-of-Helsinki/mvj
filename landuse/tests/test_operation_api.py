@@ -105,7 +105,7 @@ def test_approve_payment_schedule_rejects_invalid_invoice_xml(
         ]
     )
     monkeypatch.setattr(
-        "landuse.models.payment_schedule.render_single_invoice_xml", render_xml
+        "laske_export.landuse.invoice_context.render_single_invoice_xml", render_xml
     )
     schedule, _ = create_agreement_financial_data()
     for sequence_number in range(1, 4):
@@ -131,8 +131,7 @@ def test_approve_payment_schedule_rejects_invalid_invoice_xml(
     log_messages = [
         record.getMessage()
         for record in caplog.records
-        if record.name == "landuse.models.payment_schedule"
-        and record.levelname == "ERROR"
+        if record.name == "landuse.models.invoice" and record.levelname == "ERROR"
     ]
     for message, log_message, due_date, invalid_character in zip(
         messages,
@@ -339,7 +338,7 @@ def test_return_to_draft_preserves_sent_installments_and_reapproves_only_editabl
     schedule.approve()
     installments = list(schedule.installments.order_by("installment_sequence_number"))
     sent_invoice = installments[0].invoice
-    sent_invoice.mark_exported(xml="<invoice/>", sent_at=timezone.now())
+    sent_invoice.mark_exported(sent_at=timezone.now())
     retained_invoice = installments[2].invoice
     models.QuerySet.update(
         Invoice.objects.filter(pk=retained_invoice.pk), status=InvoiceStatus.OPEN

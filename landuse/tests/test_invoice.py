@@ -21,7 +21,7 @@ from landuse.serializers.agreement import InvoiceSerializer
 
 
 @pytest.mark.django_db
-def test_invoice_construction_and_export_are_the_only_mutations():
+def test_invoice_construction_and_export_are_the_only_mutations(monkeypatch):
     agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
     party = AgreementParty.objects.create(agreement=agreement, name="Original")
     item = InvoiceItem(
@@ -85,9 +85,13 @@ def test_invoice_construction_and_export_are_the_only_mutations():
     with pytest.raises(ValidationError):
         snapshot.delete()
 
+    monkeypatch.setattr(Invoice, "generate_sap_xml", lambda self: "<invoice/>")
+    invoice.save_sap_xml()
     stale_invoice = Invoice.objects.get(pk=invoice.pk)
+    with pytest.raises(ValidationError, match="only be saved once"):
+        invoice.save_sap_xml()
     sent_at = timezone.now()
-    invoice.mark_exported(xml="<invoice/>", sent_at=sent_at)
+    invoice.mark_exported(sent_at=sent_at)
     invoice.refresh_from_db()
     item.refresh_from_db()
     snapshot.refresh_from_db()
@@ -99,7 +103,7 @@ def test_invoice_construction_and_export_are_the_only_mutations():
     assert invoice.total_amount == Decimal("3.25")
     assert snapshot.name == "Original"
     with pytest.raises(ValidationError, match="Only unsent"):
-        stale_invoice.mark_exported(xml="<other/>", sent_at=timezone.now())
+        stale_invoice.mark_exported(sent_at=timezone.now())
     invoice.refresh_from_db()
     assert invoice.sap_xml == "<invoice/>"
 
@@ -119,10 +123,8 @@ def test_invoice_construction_rejects_assigned_items_and_export_requires_waiting
     with pytest.raises(ValidationError, match="new and unassigned"):
         Invoice.create_with_items(items=[InvoiceItem(invoice=invoice)], **values)
     assert Invoice.objects.count() == 1
-    with pytest.raises(ValidationError, match="Only unsent"):
-        invoice.mark_exported(xml="<invoice/>", sent_at=timezone.now())
     with pytest.raises(ValidationError, match="requires XML"):
-        invoice.mark_exported(xml="", sent_at=timezone.now())
+        invoice.mark_exported(sent_at=timezone.now())
     with pytest.raises(IntegrityError):
         Invoice.create_with_items(
             items=[InvoiceItem(item_type=InvoiceItemType.INTEREST, amount=None)],

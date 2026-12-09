@@ -1,3 +1,5 @@
+from xml.etree import ElementTree
+
 import pytest
 from django.core.exceptions import ValidationError
 
@@ -123,7 +125,9 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
 
 
 @pytest.mark.django_db
-def test_schedule_item_description_is_calculated_and_saved_to_invoice(settings):
+def test_schedule_item_description_is_calculated_and_saved_to_invoice(
+    settings, monkeypatch
+):
     settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     detailed_plan = DetailedPlan.objects.create(plan_number="12345")
     agreement = LandUseAgreement.objects.create(
@@ -157,12 +161,28 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(settings):
         PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"] is None
     )
     schedule.approve()
+    approved_invoice = Invoice.objects.get(
+        source_payment_schedule_installment=installment
+    )
+    approved_xml = approved_invoice.sap_xml
+    root = ElementTree.fromstring(approved_xml)
+    assert root.tag == "SBO_SalesOrder"
+    assert root.findtext("OrderParty/PriorityName1") == "Original recipient"
+    assert (
+        "".join(
+            root.findtext(f"LineItem/LineTextL{number}") or "" for number in range(1, 7)
+        )
+        == description
+    )
+    assert approved_invoice.sent_at is None
     party.name = "Changed recipient"
     party.save()
     installment.due_date = "2026-12-31"
     installment.save()
     item.amount = "999.00"
     item.save()
+    approved_invoice.refresh_from_db()
+    assert approved_invoice.sap_xml == approved_xml
 
     invoice = PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"]
 
