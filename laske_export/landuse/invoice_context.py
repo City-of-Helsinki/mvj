@@ -16,7 +16,11 @@ if TYPE_CHECKING:
     from landuse.models.invoice import Invoice, InvoiceRecipientSnapshot
 
 logger = logging.getLogger(__name__)
+
 LANDUSE_PAYMENT_REFERENCE_PREFIX = "281"
+LANDUSE_MATERIAL = "20002010"  # In Finnish: Nimike
+LANDUSE_MATERIAL_DESCRIPTION = ""
+LANDUSE_WBS_ELEMENT = "2810K00281300005"  # Project number, In Finnish: Projektinumero
 
 
 def _wrap_sap_text(text: str, *, line_length: int, line_count: int) -> tuple[str, ...]:
@@ -109,12 +113,18 @@ class SapLineItemContext(SapFieldValidation):
         "quantity": 13,
         "net_price": 14,
         "linetext": 70 * LINETEXT_COUNT,
+        "material": 18,
+        "material_description": 40,
+        "wbs_element": 16,
     }
 
     quantity: str
     net_price: str
     linetext: str
     linetext_lines: tuple[str, ...] = field(init=False, default=())
+    material: str
+    material_description: str
+    wbs_element: str
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -226,6 +236,9 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
                 quantity="1,00",
                 net_price=_format_amount(item.amount),
                 linetext=item.description,
+                material=LANDUSE_MATERIAL,
+                material_description=LANDUSE_MATERIAL_DESCRIPTION,
+                wbs_element=LANDUSE_WBS_ELEMENT,
             )
             for item in invoice.items.all()
         ),
