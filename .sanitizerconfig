@@ -1122,6 +1122,7 @@ strategy:
     outstanding_amount: null
     payment_notification_catalog_date: null
     payment_notification_date: null
+    payment_reference: null
     postpone_date: null
     recipient_id: null
     sap_id: null
