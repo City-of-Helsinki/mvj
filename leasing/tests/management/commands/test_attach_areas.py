@@ -43,6 +43,12 @@ def test_attach_areas_to_lease_areas(
         if intersect_area.external_id == "1974"
     )
 
+    area_float_value_as_string = "1234.75"
+
+    for imported_area in (real_property_area, plan_unit_area):
+        imported_area.metadata["area"] = area_float_value_as_string
+        imported_area.save(update_fields=["metadata"])
+
     lease: Lease = lease_test_data["lease"]
 
     lease_area = lease_area_factory(
@@ -79,8 +85,10 @@ def test_attach_areas_to_lease_areas(
     assert plot.identifier == real_property_area.get_denormalized_identifier()
     assert plot.type == PlotType[real_property_area.type.value.upper()]
     assert plot.is_master is True
-    assert plot.area == int(float(real_property_area.metadata["area"]))
-    assert plot.section_area > 0
+    assert plot.area == int(float(area_float_value_as_string))
+    plot_intersection = real_property_area.geometry & area.geometry
+    plot_intersection.transform(3879)
+    assert plot.section_area == int(plot_intersection.area)
     assert plot.geometry == real_property_area.geometry
     assert (
         plot.registration_date.isoformat()
@@ -96,8 +104,10 @@ def test_attach_areas_to_lease_areas(
     plan_unit = derived_plan_units.get()
     assert plan_unit.identifier == plan_unit_area.get_denormalized_identifier()
     assert plan_unit.is_master is True
-    assert plan_unit.area == int(float(plan_unit_area.metadata["area"]))
-    assert plan_unit.section_area > 0
+    assert plan_unit.area == int(float(area_float_value_as_string))
+    plan_unit_intersection = plan_unit_area.geometry & area.geometry
+    plan_unit_intersection.transform(3879)
+    assert plan_unit.section_area == int(plan_unit_intersection.area)
     assert plan_unit.geometry == plan_unit_area.geometry
     assert plan_unit.plot_division_identifier == plot_division_area.identifier
     assert (

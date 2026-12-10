@@ -12,6 +12,7 @@ class FormatType(Enum):
     BOLD_MONEY = "bold_money"
     PERCENTAGE = "percentage"
     AREA = "area"
+    INTEGER_AREA = "integer_area"
     URL = "url"
     NUMBER = "number"
 

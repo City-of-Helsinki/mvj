@@ -115,7 +115,7 @@ class ExtraCityRentReport(ReportBase):
         "lease_identifier": {"label": _("Lease id"), "format": FormatType.URL.value},
         "tenant_name": {"label": _("Tenant name"), "width": 50},
         "area_identifier": {"label": _("Area identifier"), "width": 50},
-        "area": {"label": _("Area amount"), "format": FormatType.AREA.value},
+        "area": {"label": _("Area amount"), "format": FormatType.INTEGER_AREA.value},
         "area_address": {"label": _("Address"), "width": 50},
         "rent": {"label": _("Rent"), "format": FormatType.MONEY.value, "width": 13},
         "contract_number": {"label": _("Contract number"), "is_numeric": True},
@@ -125,7 +125,10 @@ class ExtraCityRentReport(ReportBase):
         "start_date": {"label": _("Start date"), "format": FormatType.DATE.value},
         "end_date": {"label": _("End date"), "format": FormatType.DATE.value},
         "intended_use": {"label": _("Intended use")},
-        "total_area": {"label": _("Total area"), "format": FormatType.AREA.value},
+        "total_area": {
+            "label": _("Total area"),
+            "format": FormatType.INTEGER_AREA.value,
+        },
     }
     automatic_excel_column_labels = False
 
@@ -298,7 +301,7 @@ class ExtraCityRentReport(ReportBase):
                         format_type=FormatType.BOLD,
                     ),
                     PreviousRowsSumCell(
-                        column=3, count=row_count, format_type=FormatType.AREA
+                        column=3, count=row_count, format_type=FormatType.INTEGER_AREA
                     ),
                     PreviousRowsSumCell(
                         column=5, count=row_count, format_type=FormatType.BOLD_MONEY
@@ -319,7 +322,7 @@ class ExtraCityRentReport(ReportBase):
             )
         )
 
-        total_area_sum_cell = SumCell(column=3, format_type=FormatType.AREA)
+        total_area_sum_cell = SumCell(column=3, format_type=FormatType.INTEGER_AREA)
         total_rent_sum_cell = SumCell(column=5, format_type=FormatType.BOLD_MONEY)
         for totals_row_num in totals_row_nums:
             total_area_sum_cell.add_target_range((totals_row_num, 3, totals_row_num, 3))

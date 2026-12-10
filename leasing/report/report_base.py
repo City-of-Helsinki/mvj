@@ -101,6 +101,7 @@ class ReportBase:
                     FormatType.BOLD_MONEY.value,
                     FormatType.PERCENTAGE.value,
                     FormatType.AREA.value,
+                    FormatType.INTEGER_AREA.value,
                 ]:
                     is_numeric = True
                 metadata[field_name]["is_numeric"] = is_numeric
@@ -198,6 +199,7 @@ class ReportBase:
             ),
             FormatType.PERCENTAGE: workbook.add_format({"num_format": "0.0 %"}),
             FormatType.AREA: workbook.add_format({"num_format": r"#,##0.00 \m\²"}),
+            FormatType.INTEGER_AREA: workbook.add_format({"num_format": r"#,##0 \m\²"}),
             FormatType.NUMBER: workbook.add_format({"num_format": "0.00"}),
         }
 
@@ -301,6 +303,8 @@ class ReportBase:
                         field_value = str(_("No"))
                 case FormatType.AREA.value:
                     field_format = formats[FormatType.AREA]
+                case FormatType.INTEGER_AREA.value:
+                    field_format = formats[FormatType.INTEGER_AREA]
                 case FormatType.URL.value:
                     field_value = (
                         field_value.get("name", "-")
