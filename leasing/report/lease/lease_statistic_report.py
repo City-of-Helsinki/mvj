@@ -504,7 +504,7 @@ class LeaseStatisticReport(AsyncReportBase):
         "total_area": {
             "label": _("Total area"),
             "source": get_total_area,
-            "format": "area",
+            "format": FormatType.INTEGER_AREA.value,
         },
         # Rakennus-oikeus m2 (asuminen)
         "permitted_building_volume_residential_m2": {
@@ -918,6 +918,7 @@ class LeaseStatisticReport(AsyncReportBase):
             ),
             FormatType.PERCENTAGE: workbook.add_format({"num_format": "0.0 %"}),
             FormatType.AREA: workbook.add_format({"num_format": r"#,##0.00 \m\²"}),
+            FormatType.INTEGER_AREA: workbook.add_format({"num_format": r"#,##0 \m\²"}),
             FormatType.NUMBER: workbook.add_format({"num_format": "0.00"}),
         }
 

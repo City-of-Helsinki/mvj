@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 from multiprocessing import Event, Value
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from django.contrib.auth.models import Permission
@@ -15,10 +15,37 @@ from django_q.queues import Queue
 from django_q.tasks import queue_size
 
 from leasing.enums import DueDatesType, InvoiceState
+from leasing.report.excel import FormatType
 from leasing.report.invoice.invoicing_review import EXCLUDED_RECEIVABLE_TYPE_NAMES
 from leasing.report.invoice.laske_invoice_count_report import LaskeInvoiceCountReport
+from leasing.report.lease.extra_city_rent import ExtraCityRentReport
 from leasing.report.lease.lease_statistic_report import LeaseStatisticReport
 from leasing.report.viewset import ENABLED_REPORTS
+
+
+@pytest.mark.parametrize(
+    ("report_class", "field_name"),
+    [
+        (LeaseStatisticReport, "total_area"),
+        (ExtraCityRentReport, "area"),
+        (ExtraCityRentReport, "total_area"),
+    ],
+)
+def test_land_area_report_fields_use_integer_format(report_class, field_name):
+    assert (
+        report_class.output_fields[field_name]["format"]
+        == FormatType.INTEGER_AREA.value
+    )
+    if report_class is ExtraCityRentReport:
+        metadata = report_class.get_output_fields_metadata()[field_name]
+        assert metadata["is_numeric"] is True
+
+    worksheet = Mock()
+    area_format = object()
+    report_class().write_dict_row_to_worksheet(
+        worksheet, {FormatType.INTEGER_AREA: area_format}, 0, {field_name: 1234}
+    )
+    worksheet.write.assert_called_once_with(0, 0, 1234, area_format)
 
 
 def _add_report_permission(user, reports):

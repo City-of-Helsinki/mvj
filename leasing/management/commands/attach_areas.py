@@ -252,8 +252,8 @@ def save_plot(
         "is_master": True,
     }
     imported_data = {
-        "area": float(imported_area.metadata.get("area")),
-        "section_area": intersection.area,
+        "area": int(float(imported_area.metadata.get("area"))),
+        "section_area": int(intersection.area),
         "registration_date": imported_area.metadata.get("registration_date"),
         "repeal_date": imported_area.metadata.get("repeal_date"),
         "geometry": imported_area.geometry,
@@ -305,8 +305,8 @@ def save_plan_unit(
         "is_master": True,
     }
     imported_data = {
-        "area": float(imported_area.metadata.get("area")),
-        "section_area": intersection.area,
+        "area": int(float(imported_area.metadata.get("area"))),
+        "section_area": int(intersection.area),
         "geometry": imported_area.geometry,
         "plot_division_identifier": plot_division_area.identifier,
         "plot_division_date_of_approval": plot_division_area.metadata.get(

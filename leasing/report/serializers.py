@@ -49,6 +49,7 @@ class ReportOutputSerializer(serializers.Serializer):
                 FormatType.NUMBER.value,
                 FormatType.PERCENTAGE.value,
                 FormatType.AREA.value,
+                FormatType.INTEGER_AREA.value,
             ]:
                 if callable(field_source):
                     setattr(self, "get_{}".format(field_name), field_source)
