@@ -1172,6 +1172,30 @@ msgctxt "Decision type kind"
 msgid "Lease service unit transfer"
 msgstr "Vuokrauksen siirto palvelukokonaisuuteen"
 
+msgctxt "Decision type kind"
+msgid "Risk of rescission"
+msgstr "Purku-uhkainen"
+
+msgctxt "Decision type kind"
+msgid "Risk of rescission and litigation"
+msgstr "Purku- ja oikeudenkäyntiuhkainen"
+
+msgctxt "Decision type kind"
+msgid "Risk of litigation"
+msgstr "Oikeudenkäyntiuhkainen"
+
+msgctxt "Decision type kind"
+msgid "Risk of termination and litigation"
+msgstr "Irtisanomis- ja oikeudenkäyntiuhkainen"
+
+msgctxt "Decision type kind"
+msgid "Simple payment reminder"
+msgstr "Yksinkertainen maksukehotus"
+
+msgctxt "Decision type kind"
+msgid "Transfer to legal services"
+msgstr "Siirto oikeuspalvelulle"
+
 msgctxt "Detailed plan class"
 msgid "Pending"
 msgstr ""
@@ -1233,11 +1257,11 @@ msgid "Periodic Rent Adjustment 20y/10y"
 msgstr "Tasotarkistus 20v/10v"
 
 msgctxt "Collection stage"
-msgid "Risk of demolition"
+msgid "Risk of rescission"
 msgstr "Purku-uhkainen"
 
 msgctxt "Collection stage"
-msgid "Risk of demolition and litigation"
+msgid "Risk of rescission and litigation"
 msgstr "Purku- ja oikeudenkäyntiuhkainen"
 
 msgctxt "Collection stage"
@@ -1283,6 +1307,22 @@ msgstr "Huomautus"
 msgctxt "Collection stage"
 msgid "Complaint or other obstruction"
 msgstr "Reklamaatio tai muu este"
+
+msgctxt "Collection stage"
+msgid "Transfer to legal services"
+msgstr "Siirto oikeuspalvelulle"
+
+msgctxt "Collection stage"
+msgid "Contract penalty payment demand"
+msgstr "Sopimussakon maksuvaatimus"
+
+msgctxt "Collection stage"
+msgid "Administrative penalty payment demand"
+msgstr "Hallintakorvauksen maksuvaatimus"
+
+msgctxt "Collection stage"
+msgid "Purchase price payment demand"
+msgstr "Kauppahinnan maksuvaatimus"
 
 msgctxt "Preparation state"
 msgid "Missing lease property"
@@ -1773,6 +1813,9 @@ msgstr "Lykkäyspvm"
 
 msgid "Entire lease"
 msgstr "Koko vuokraus"
+
+msgid "Generated decision"
+msgstr "Luotu päätös"
 
 msgctxt "Model name"
 msgid "Collection letter note"

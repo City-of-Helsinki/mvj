@@ -283,8 +283,8 @@
     "model": "leasing.DecisionType",
     "pk": 36,
     "fields": {
-      "name": "Kirjallinen maksukehotus",
-      "kind": null
+      "name": "Yksinkertainen maksukehotus",
+      "kind": "simple_payment_reminder"
     }
   },
   {
@@ -444,7 +444,7 @@
     "pk": 56,
     "fields": {
       "name": "Maanvuokrien maksukehotus purku-uhalla",
-      "kind": null
+      "kind": "risk_of_rescission"
     }
   },
   {
@@ -565,6 +565,38 @@
     "fields": {
       "name": "Alennuksen myöntäminen",
       "kind": null
+    }
+  },
+  {
+    "model": "leasing.DecisionType",
+    "pk": 72,
+    "fields": {
+      "name": "Maanvuokrien maksuvaatimus purku- ja oikeudenkäyntiuhalla",
+      "kind": "rescission_and_litigation"
+    }
+  },
+  {
+    "model": "leasing.DecisionType",
+    "pk": 73,
+    "fields": {
+      "name": "Maanvuokrien maksuvaatimus irtisanomis- ja oikeudenkäyntiuhalla",
+      "kind": "termination_and_litigation"
+    }
+  },
+  {
+    "model": "leasing.DecisionType",
+    "pk": 74,
+    "fields": {
+      "name": "Maanvuokrien maksuvaatimus oikeudenkäyntiuhalla",
+      "kind": "risk_of_litigation"
+    }
+  },
+  {
+    "model": "leasing.DecisionType",
+    "pk": 75,
+    "fields": {
+      "name": "Siirto oikeuspalveluille",
+      "kind": "transfer_to_legal_services"
     }
   }
 ]

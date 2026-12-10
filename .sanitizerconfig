@@ -778,6 +778,7 @@ strategy:
     postpone_date: null
     entire_lease: null
     user_id: null
+    generated_decision_id: null
   leasing_comment:
     created_at: null
     deleted: null
