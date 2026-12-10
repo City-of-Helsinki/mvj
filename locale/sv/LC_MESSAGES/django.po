@@ -1168,6 +1168,30 @@ msgctxt "Decision type kind"
 msgid "Lease service unit transfer"
 msgstr ""
 
+msgctxt "Decision type kind"
+msgid "Risk of rescission"
+msgstr ""
+
+msgctxt "Decision type kind"
+msgid "Risk of rescission and litigation"
+msgstr ""
+
+msgctxt "Decision type kind"
+msgid "Risk of litigation"
+msgstr ""
+
+msgctxt "Decision type kind"
+msgid "Risk of termination and litigation"
+msgstr ""
+
+msgctxt "Decision type kind"
+msgid "Simple payment reminder"
+msgstr ""
+
+msgctxt "Decision type kind"
+msgid "Transfer to legal services"
+msgstr ""
+
 msgctxt "Detailed plan class"
 msgid "Pending"
 msgstr "Öppen"
@@ -1229,11 +1253,11 @@ msgid "Periodic Rent Adjustment 20y/10y"
 msgstr ""
 
 msgctxt "Collection stage"
-msgid "Risk of demolition"
+msgid "Risk of rescission"
 msgstr ""
 
 msgctxt "Collection stage"
-msgid "Risk of demolition and litigation"
+msgid "Risk of rescission and litigation"
 msgstr ""
 
 msgctxt "Collection stage"
@@ -1278,6 +1302,22 @@ msgstr ""
 
 msgctxt "Collection stage"
 msgid "Complaint or other obstruction"
+msgstr ""
+
+msgctxt "Collection stage"
+msgid "Transfer to legal services"
+msgstr ""
+
+msgctxt "Collection stage"
+msgid "Contract penalty payment demand"
+msgstr ""
+
+msgctxt "Collection stage"
+msgid "Administrative penalty payment demand"
+msgstr ""
+
+msgctxt "Collection stage"
+msgid "Purchase price payment demand"
 msgstr ""
 
 msgctxt "Preparation state"
@@ -1766,6 +1806,9 @@ msgid "Postpone date"
 msgstr "Uppskovsdatum"
 
 msgid "Entire lease"
+msgstr ""
+
+msgid "Generated decision"
 msgstr ""
 
 msgctxt "Model name"

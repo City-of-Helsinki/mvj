@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from rest_framework.exceptions import ValidationError
 
-from leasing.enums import CollectionStage
+from leasing.enums import CollectionStage, DecisionTypeKind
 from leasing.models.decision import Decision
 from leasing.serializers.debt_collection import (
     CollectionCourtDecisionCreateUpdateSerializer,
@@ -311,34 +311,32 @@ def test_collection_note_entire_lease_and_inspection_date_validation(
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(
-    "collection_stage,should_create_decision",
-    [
-        (
-            stage,
-            stage
-            in {
-                CollectionStage.RISK_OF_DEMOLITION,
-                CollectionStage.RISK_OF_DEMOLITION_AND_LITIGATION,
-                CollectionStage.RISK_OF_LITIGATION,
-                CollectionStage.RISK_OF_TERMINATION_AND_LITIGATION,
-                CollectionStage.SIMPLE_PAYMENT_REMINDER,
-            },
-        )
-        for stage in CollectionStage
-    ],
-)
+@pytest.mark.parametrize("collection_stage", CollectionStage)
 def test_create_decision_on_collection_note_creation(
     lease_test_data,
     user_factory,
     invoice_factory,
     collection_stage,
-    should_create_decision,
 ):
     """
-    Collection notes with stages in STAGES_CREATING_DECISION should create a decision upon creation
+    Collection notes with stages in expected_kind should create a decision upon creation
     with a type, decision maker, date, and description. Other types should not create a decision.
     """
+    expected_kind = {
+        CollectionStage.RISK_OF_RESCISSION: DecisionTypeKind.RISK_OF_RESCISSION,
+        CollectionStage.RISK_OF_RESCISSION_AND_LITIGATION: (
+            DecisionTypeKind.RISK_OF_RESCISSION_AND_LITIGATION
+        ),
+        CollectionStage.RISK_OF_LITIGATION: DecisionTypeKind.RISK_OF_LITIGATION,
+        CollectionStage.RISK_OF_TERMINATION_AND_LITIGATION: (
+            DecisionTypeKind.RISK_OF_TERMINATION_AND_LITIGATION
+        ),
+        CollectionStage.SIMPLE_PAYMENT_REMINDER: DecisionTypeKind.SIMPLE_PAYMENT_REMINDER,
+        CollectionStage.TRANSFER_TO_LEGAL_SERVICES: (
+            DecisionTypeKind.TRANSFER_TO_LEGAL_SERVICES
+        ),
+    }.get(collection_stage)
+
     lease = lease_test_data["lease"]
     user = user_factory(service_units=[lease.service_unit])
     request = MagicMock()
@@ -370,16 +368,19 @@ def test_create_decision_on_collection_note_creation(
     }
 
     validated_data = serializer.validate(data)
-    serializer.create(validated_data)
+    collection_note = serializer.create(validated_data)
 
     decisions = Decision.objects.filter(lease=lease)
-    decision = decisions.first()
-    if should_create_decision:
+    decision: Decision = decisions.first()
+    if expected_kind is not None:
         assert decisions.count() == 1
         assert decision is not None
+        assert collection_note.generated_decision_id == decision.pk
         assert decision.decision_date == collection_note_sent_date
         assert decision.description == collection_note_note
         assert decision.type is not None
         assert decision.decision_maker is not None
+        assert decision.type.kind == expected_kind
     else:
         assert decisions.count() == 0
+        assert collection_note.generated_decision_id is None

@@ -5,7 +5,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from field_permissions.serializers import FieldPermissionsSerializerMixin
 from file_operations.serializers.mixins import FileSerializerMixin
-from leasing.enums import CollectionStage
+from leasing.enums import CollectionStage, DecisionTypeKind
 from leasing.models import Invoice, Lease, Tenant
 from leasing.models.decision import Decision, DecisionMaker, DecisionType
 from users.serializers import UserSerializer
@@ -144,7 +144,7 @@ class CollectionNoteSerializer(
 
     class Meta:
         model = CollectionNote
-        fields = "__all__"
+        exclude = ("generated_decision",)
 
 
 class CollectionNoteCreateUpdateSerializer(
@@ -157,14 +157,15 @@ class CollectionNoteCreateUpdateSerializer(
 
     class Meta:
         model = CollectionNote
-        fields = "__all__"
+        exclude = ("generated_decision",)
 
     def create(self, validated_data):
         collection_note: CollectionNote = super().create(validated_data)
 
         self._handle_payment_deferral_creation(collection_note)
-        self._handle_decision_creation(collection_note)
+        self._handle_create_plots_department_decision_letter(collection_note)
 
+        collection_note.save()
         return collection_note
 
     def _handle_payment_deferral_creation(self, collection_note: CollectionNote):
@@ -176,29 +177,35 @@ class CollectionNoteCreateUpdateSerializer(
             invoice.postpone_date = collection_note.postpone_date
             invoice.save()
 
-    def _handle_decision_creation(self, collection_note: CollectionNote):
-        stages_creating_decision = {
-            CollectionStage.RISK_OF_DEMOLITION,
-            CollectionStage.RISK_OF_DEMOLITION_AND_LITIGATION,
-            CollectionStage.RISK_OF_LITIGATION,
-            CollectionStage.RISK_OF_TERMINATION_AND_LITIGATION,
-            CollectionStage.SIMPLE_PAYMENT_REMINDER,
+    def _handle_create_plots_department_decision_letter(
+        self, collection_note: CollectionNote
+    ):
+        decision_kind_by_collection_stage = {
+            CollectionStage.SIMPLE_PAYMENT_REMINDER: DecisionTypeKind.SIMPLE_PAYMENT_REMINDER,
+            CollectionStage.RISK_OF_RESCISSION: DecisionTypeKind.RISK_OF_RESCISSION,
+            CollectionStage.RISK_OF_RESCISSION_AND_LITIGATION: (
+                DecisionTypeKind.RISK_OF_RESCISSION_AND_LITIGATION
+            ),
+            CollectionStage.RISK_OF_LITIGATION: DecisionTypeKind.RISK_OF_LITIGATION,
+            CollectionStage.RISK_OF_TERMINATION_AND_LITIGATION: (
+                DecisionTypeKind.RISK_OF_TERMINATION_AND_LITIGATION
+            ),
+            CollectionStage.TRANSFER_TO_LEGAL_SERVICES: (
+                DecisionTypeKind.TRANSFER_TO_LEGAL_SERVICES
+            ),
         }
-        if collection_note.collection_stage in stages_creating_decision:
-            # Currently always selects fixed decision maker and type
-            decision_maker = DecisionMaker.objects.filter(
-                name="Tontit-yksikön kirje"
-            ).first()
-            decision_type = DecisionType.objects.filter(
-                name="Maanvuokrien maksukehotus purku-uhalla"
-            ).first()
 
-            Decision.objects.create(
+        decision_kind = decision_kind_by_collection_stage.get(
+            collection_note.collection_stage
+        )
+
+        if decision_kind is not None:
+            collection_note.generated_decision = Decision.objects.create(
                 lease=collection_note.lease,
                 decision_date=collection_note.sent_date,
                 description=collection_note.note,
-                type=decision_type,
-                decision_maker=decision_maker,
+                type=DecisionType.objects.get(kind=decision_kind),
+                decision_maker=DecisionMaker.objects.get(name="Tontit-yksikön kirje"),
             )
 
     def validate(self, data):

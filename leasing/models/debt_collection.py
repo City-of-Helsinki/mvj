@@ -135,6 +135,16 @@ class CollectionNote(TimeStampedSafeDeleteModel):
         default=False,
     )
 
+    generated_decision = models.OneToOneField(
+        "leasing.Decision",
+        verbose_name=_("Generated decision"),
+        related_name="source_collection_note",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+    )
+
     recursive_get_related_skip_relations = ["lease"]
 
     class Meta:

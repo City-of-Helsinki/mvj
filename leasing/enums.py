@@ -560,6 +560,16 @@ class DecisionTypeKind(Enum):
     LEASE_SERVICE_UNIT_TRANSFER = (
         "lease_service_unit_transfer"  # Vuokrauksen siirto palvelukokonaisuudelle
     )
+    RISK_OF_RESCISSION = "risk_of_rescission"  # Purku-uhkainen
+    RISK_OF_RESCISSION_AND_LITIGATION = (
+        "rescission_and_litigation"  # Purku- ja oikeudenkäyntiuhkainen
+    )
+    RISK_OF_LITIGATION = "risk_of_litigation"  # Oikeudenkäyntiuhkainen
+    RISK_OF_TERMINATION_AND_LITIGATION = (
+        "termination_and_litigation"  # Irtisanomis- ja oikeudenkäyntiuhkainen
+    )
+    SIMPLE_PAYMENT_REMINDER = "simple_payment_reminder"  # Yksinkertainen maksukehotus
+    TRANSFER_TO_LEGAL_SERVICES = "transfer_to_legal_services"  # Siirto oikeuspalvelulle
 
     @member
     class Labels:
@@ -567,6 +577,20 @@ class DecisionTypeKind(Enum):
         BASIS_OF_RENT = pgettext_lazy("Decision type kind", "Basis of Rent")
         LEASE_SERVICE_UNIT_TRANSFER = pgettext_lazy(
             "Decision type kind", "Lease service unit transfer"
+        )
+        RISK_OF_RESCISSION = pgettext_lazy("Decision type kind", "Risk of rescission")
+        RISK_OF_RESCISSION_AND_LITIGATION = pgettext_lazy(
+            "Decision type kind", "Risk of rescission and litigation"
+        )
+        RISK_OF_LITIGATION = pgettext_lazy("Decision type kind", "Risk of litigation")
+        RISK_OF_TERMINATION_AND_LITIGATION = pgettext_lazy(
+            "Decision type kind", "Risk of termination and litigation"
+        )
+        SIMPLE_PAYMENT_REMINDER = pgettext_lazy(
+            "Decision type kind", "Simple payment reminder"
+        )
+        TRANSFER_TO_LEGAL_SERVICES = pgettext_lazy(
+            "Decision type kind", "Transfer to legal services"
         )
 
 
@@ -726,25 +750,46 @@ class CollectionStage(Enum):
     In Finnish: Perintävaiheen tyyppi
     """
 
-    RISK_OF_DEMOLITION = "risk_of_demolition"
-    RISK_OF_DEMOLITION_AND_LITIGATION = "risk_of_demolition_and_litigation"
+    # In Finnish: Purku-uhkainen
+    RISK_OF_RESCISSION = "risk_of_rescission"
+    # In Finnish: Purku- ja oikeudenkäyntiuhkainen
+    RISK_OF_RESCISSION_AND_LITIGATION = "risk_of_rescission_and_litigation"
+    # In Finnish: Oikeudenkäyntiuhkainen
     RISK_OF_LITIGATION = "risk_of_litigation"
+    # In Finnish: Irtisanomis- ja oikeudenkäyntiuhkainen
     RISK_OF_TERMINATION_AND_LITIGATION = "risk_of_termination_and_litigation"
+    # In Finnish: Yksinkertainen maksukehotus
     SIMPLE_PAYMENT_REMINDER = "simple_payment_reminder"
+    # In Finnish: Svean maksuvaatimus
     PAYMENT_DEMAND = "payment_demand"
+    # In Finnish: Maksulykkäys
     PAYMENT_DEFERRAL = "payment_deferral"
+    # In Finnish: Sopimusmuutos
     CONTRACT_CHANGE = "contract_change"
+    # In Finnish: Konkurssi, saneeraus tmv
     BANKRUPTCY_OR_REORGANIZATION = "bankruptcy_or_reorganization"
+    # In Finnish: Ulosotto (estää Svea perintään siirron)
     DISTRAINT = "distraint"
+    # In Finnish: Ulosotto (huomautus)
     DISTRAINT_NOTICE = "distraint_notice"
+    # In Finnish: Huomautus
     NOTICE = "notice"
+    # In Finnish: Reklamaatio tai muu este
     COMPLAINT_OR_OTHER_OBSTRUCTION = "complaint_or_other_obstruction"
+    # In Finnish: Siirto oikeuspalvelulle
+    TRANSFER_TO_LEGAL_SERVICES = "transfer_to_legal_services"
+    # In Finnish: Sopimussakon maksuvaatimus
+    CONTRACT_PENALTY_PAYMENT_DEMAND = "contract_penalty_payment_demand"
+    # In Finnish: Hallintakorvauksen maksuvaatimus
+    ADMINISTRATIVE_PENALTY_PAYMENT_DEMAND = "administrative_penalty_payment_demand"
+    # In Finnish: Kauppahinnan maksuvaatimus
+    PURCHASE_PRICE_PAYMENT_DEMAND = "purchase_price_payment_demand"
 
     @member
     class Labels:
-        RISK_OF_DEMOLITION = pgettext_lazy("Collection stage", "Risk of demolition")
-        RISK_OF_DEMOLITION_AND_LITIGATION = pgettext_lazy(
-            "Collection stage", "Risk of demolition and litigation"
+        RISK_OF_RESCISSION = pgettext_lazy("Collection stage", "Risk of rescission")
+        RISK_OF_RESCISSION_AND_LITIGATION = pgettext_lazy(
+            "Collection stage", "Risk of rescission and litigation"
         )
         RISK_OF_LITIGATION = pgettext_lazy("Collection stage", "Risk of litigation")
         RISK_OF_TERMINATION_AND_LITIGATION = pgettext_lazy(
@@ -764,6 +809,18 @@ class CollectionStage(Enum):
         NOTICE = pgettext_lazy("Collection stage", "Notice")
         COMPLAINT_OR_OTHER_OBSTRUCTION = pgettext_lazy(
             "Collection stage", "Complaint or other obstruction"
+        )
+        TRANSFER_TO_LEGAL_SERVICES = pgettext_lazy(
+            "Collection stage", "Transfer to legal services"
+        )
+        CONTRACT_PENALTY_PAYMENT_DEMAND = pgettext_lazy(
+            "Collection stage", "Contract penalty payment demand"
+        )
+        ADMINISTRATIVE_PENALTY_PAYMENT_DEMAND = pgettext_lazy(
+            "Collection stage", "Administrative penalty payment demand"
+        )
+        PURCHASE_PRICE_PAYMENT_DEMAND = pgettext_lazy(
+            "Collection stage", "Purchase price payment demand"
         )
 
 
