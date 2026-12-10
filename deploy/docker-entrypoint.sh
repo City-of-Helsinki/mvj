@@ -17,6 +17,11 @@ start_api() {
         ./manage.py set_group_model_permissions
         echo "Run: set_report_permissions"
         ./manage.py set_report_permissions
+        # Opt-in per environment; must never be enabled in production.
+        if [[ "$COPY_TEST_GROUPS" == "true" ]]; then
+            echo "Run: copy_groups_and_service_unit_mappings"
+            ./manage.py copy_groups_and_service_unit_mappings
+        fi
         echo "Finished setting permissions"
         # Exit to allow main container to start, and in order to not start uwsgi in initContainer
         exit 0
