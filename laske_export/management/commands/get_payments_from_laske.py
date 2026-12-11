@@ -13,7 +13,6 @@ from typing import Any, Optional
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from sentry_sdk import capture_exception
 
 from laske_export import sftp_manager
 from laske_export.models import LaskePaymentsLog
@@ -34,6 +33,7 @@ class Command(BaseCommand):
     help = "Get payments from Laske"
 
     def download_payments(self) -> None:
+        logger.info("Connecting to the Laske payments server and downloading files...")
         try:
             with sftp_manager.SFTPManager(profile="payments") as sftp:
                 lpath = get_import_dir()
@@ -53,9 +53,9 @@ class Command(BaseCommand):
                             os.path.join(rpath, item.filename),
                             os.path.join(rpath, "arch", item.filename),
                         )
-        except Exception as e:
-            logger.error(f"Error with the Laske payments server: {str(e)}")
-            capture_exception(e)
+            logger.info("Finished downloading Laske payment files.")
+        except Exception:
+            logger.exception("Error with the Laske payments server")
 
     def check_import_directory(self) -> None:
         if not os.path.isdir(get_import_dir()):
@@ -77,6 +77,7 @@ class Command(BaseCommand):
         return {su.laske_import_id for su in ServiceUnit.objects.all()}
 
     def find_unimported_files(self) -> list[str]:
+        logger.info("Finding payment files...")
         all_files = []
         import_id_regexp = f"MR_OUT_({'|'.join(self._get_service_unit_import_ids())})_"
         for filename in glob.glob(f"{get_import_dir()}/MR_OUT_*"):
@@ -87,11 +88,16 @@ class Command(BaseCommand):
             is_finished=True
         ).values_list("filename", flat=True)
 
-        return [
+        unimported_files = [
             filename
             for filename in all_files
             if Path(filename).name not in already_imported_filenames
         ]
+        if unimported_files:
+            logger.info(f"{len(unimported_files)} new file(s) found.")
+        else:
+            logger.info("No new files found.")
+        return unimported_files
 
     def get_payment_lines_from_file(self, filename: str) -> list[str]:
         result = []
@@ -149,37 +155,24 @@ class Command(BaseCommand):
 
     def handle(self, *args: Any, **options: Any) -> None:
         self.check_import_directory()
-
-        logger.info("Connecting to the Laske payments server and downloading files...")
         self.download_payments()
-        logger.info("Done.")
 
-        logger.info("Finding files...")
         filenames = self.find_unimported_files()
-        if not filenames:
-            logger.info("No new files found. Exiting.")
-            return
-
-        logger.info(f"{len(filenames)} new file(s) found.")
-
-        logger.info("Reading files...")
-
         for filename in filenames:
             self.process_file(filename)
 
-        logger.info("Done.")
+        logger.info("Finished processing payment files.")
 
     def process_file(self, filename: str) -> None:
-        logger.info(f"Filename: {filename}")
+        logger.info(f"Processing payment file: {filename}")
         laske_payments_log_entry, created = LaskePaymentsLog.objects.get_or_create(
             filename=Path(filename).name, defaults={"started_at": timezone.now()}
         )
 
         try:
             lines = self.get_payment_lines_from_file(filename)
-        except UnicodeDecodeError as e:
-            logger.error(f"Error: failed to read file {filename}! {str(e)}")
-            capture_exception(e)
+        except UnicodeDecodeError:
+            logger.exception("Error: failed to read file %s", filename)
             return
 
         for line in lines:
@@ -188,8 +181,9 @@ class Command(BaseCommand):
         laske_payments_log_entry.ended_at = timezone.now()
         laske_payments_log_entry.is_finished = True
         laske_payments_log_entry.save()
+        logger.info(f"Finished processing payment file: {filename}")
 
-    def process_payment_line(  # NOQA C901
+    def process_payment_line(
         self, line: str, laske_payments_log_entry: LaskePaymentsLog
     ) -> None:
         filing_code = line[27:43].strip()

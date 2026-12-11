@@ -1,8 +1,9 @@
 import datetime
+import logging
 import os
 import tempfile
 from decimal import Decimal
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 from django.conf import settings
@@ -141,20 +142,47 @@ def test_process_file_payments(tmp_path, monkeypatch, subject_to_vat, duplicate)
 
 
 @pytest.mark.django_db
-def test_process_file_read_error_leaves_log_unfinished(tmp_path, monkeypatch):
+def test_process_file_read_error_leaves_log_unfinished(tmp_path, monkeypatch, caplog):
     command = get_payments_from_laske.Command()
     filename = tmp_path / "MR_OUT_payments.txt"
     error = UnicodeDecodeError("latin-1", b"", 0, 1, "test error")
     monkeypatch.setattr(command, "get_payment_lines_from_file", Mock(side_effect=error))
-    capture_exception = Mock()
-    monkeypatch.setattr(get_payments_from_laske, "capture_exception", capture_exception)
 
     command.process_file(str(filename))
 
     log_entry = LaskePaymentsLog.objects.get(filename=filename.name)
     assert not log_entry.is_finished
     assert log_entry.ended_at is None
-    capture_exception.assert_called_once_with(error)
+    assert any(
+        record.exc_info and record.exc_info[1] is error for record in caplog.records
+    )
+
+
+@pytest.mark.parametrize("download_fails", [False, True])
+def test_download_payments_logs_result(monkeypatch, caplog, download_fails):
+    manager = MagicMock()
+    error = RuntimeError("connection failed")
+    if download_fails:
+        manager.__enter__.side_effect = error
+    else:
+        manager.__enter__.return_value.listdir_attr.return_value = []
+    monkeypatch.setattr(
+        get_payments_from_laske.sftp_manager, "SFTPManager", Mock(return_value=manager)
+    )
+    monkeypatch.setattr(settings, "LASKE_SERVERS", {"payments": {"directory": "/"}})
+
+    with caplog.at_level(logging.INFO, logger=get_payments_from_laske.__name__):
+        get_payments_from_laske.Command().download_payments()
+
+    assert "Connecting to the Laske payments server" in caplog.text
+    if download_fails:
+        assert "Error with the Laske payments server" in caplog.text
+        assert "Finished downloading Laske payment files." not in caplog.text
+        assert any(
+            record.exc_info and record.exc_info[1] is error for record in caplog.records
+        )
+    else:
+        assert "Finished downloading Laske payment files." in caplog.text
 
 
 def test_import_sftp(monkeypatch, mock_sftp):
