@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db.models import Q, QuerySet
 
 from laske_export.utils import calculate_payment_reference_checksum
@@ -247,18 +248,10 @@ class InvoiceSalesOrderAdapter:
         self.sales_order.reference = str(self.invoice.number)
         self.sales_order.reference_text = self.invoice.lease.get_identifier_string()
 
-    def set_payment_reference(self) -> None:
-        """
-        Set the payment reference for the sales order.
-        """
-        if not self.invoice.number:
-            logger.error(
-                "Invoice number is not set, cannot set payment reference for sales order."
-            )
-            self.sales_order.payment_reference = ""
+    def set_payment_reference(self, recipient: Contact | None = None) -> None:
+        if self.invoice.payment_reference:
+            self.sales_order.payment_reference = self.invoice.payment_reference
             return
-
-        payment_reference = ""
 
         service_unit_prefix = ""
         if self.service_unit.id in [ServiceUnitId.MAKE, ServiceUnitId.KAMA]:
@@ -270,7 +263,29 @@ class InvoiceSalesOrderAdapter:
         ]:
             service_unit_prefix = "297"
 
-        payment_reference = service_unit_prefix + str(self.invoice.number)
+        if self.invoice.sent_to_sap_at and self.invoice.number:
+            payment_reference = service_unit_prefix + str(self.invoice.number)
+        else:
+            recipient_id = (
+                recipient.pk if recipient is not None else self.invoice.recipient_id
+            )
+            lease_id = self.invoice.lease_id
+            id_width = 10
+            if not all(
+                identifier is not None and 0 < identifier < 10**id_width
+                for identifier in (recipient_id, lease_id)
+            ):
+                raise ValidationError(
+                    {
+                        "payment_reference": f"Recipient and lease IDs must fit in {id_width} digits."
+                    }
+                )
+
+            payment_reference = (
+                f"{service_unit_prefix or '000'}"
+                f"{str(recipient_id).zfill(id_width)}"
+                f"{str(lease_id).zfill(id_width)}"
+            )
 
         checksum = calculate_payment_reference_checksum(payment_reference)
 
@@ -542,7 +557,7 @@ class InvoiceSalesOrderAdapter:
         self.set_dates()
         self.invoice.generate_number()  # Ensure the invoice number is set
         self.set_references()
-        self.set_payment_reference()
+        self.set_payment_reference(contact_to_be_billed)
 
         self.sales_order.line_items = self.get_line_items()
 

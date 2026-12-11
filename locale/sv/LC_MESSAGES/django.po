@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:49+0200\n"
+"POT-Creation-Date: 2026-12-11 15:11+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2031,6 +2031,9 @@ msgstr "Fakturagrupp"
 
 msgid "Invoice set"
 msgstr "Fakturagrupper"
+
+msgid "Payment reference"
+msgstr ""
 
 msgid "Recipient"
 msgstr "Fakturamottagare"

@@ -8,12 +8,11 @@ import sys
 import tempfile
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, Optional
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from sentry_sdk import capture_exception
 
 from laske_export import sftp_manager
 from laske_export.models import LaskePaymentsLog
@@ -33,7 +32,34 @@ def get_import_dir() -> str:
 class Command(BaseCommand):
     help = "Get payments from Laske"
 
+    def handle(self, *args: Any, **options: Any) -> None:
+        self.check_import_directory()
+        self.download_payments()
+
+        filenames = self.find_unimported_files()
+        for filename in filenames:
+            self.process_file(filename)
+
+        logger.info("Finished processing payment files.")
+
+    def check_import_directory(self) -> None:
+        if not os.path.isdir(get_import_dir()):
+            logger.error(
+                f'Directory "{get_import_dir()}" does not exist. Please create it.'
+            )
+            sys.exit(-1)
+
+        logger.info(f"Local target directory {get_import_dir()} found.")
+        try:
+            fp = tempfile.TemporaryFile(dir=get_import_dir())
+            fp.close()
+            logger.info("Directory is writable, can proceed.")
+        except PermissionError:
+            logger.error(f'Can not create file in directory "{get_import_dir()}".')
+            sys.exit(-1)
+
     def download_payments(self) -> None:
+        logger.info("Connecting to the Laske payments server and downloading files...")
         try:
             with sftp_manager.SFTPManager(profile="payments") as sftp:
                 lpath = get_import_dir()
@@ -53,30 +79,12 @@ class Command(BaseCommand):
                             os.path.join(rpath, item.filename),
                             os.path.join(rpath, "arch", item.filename),
                         )
-        except Exception as e:
-            logger.error(f"Error with the Laske payments server: {str(e)}")
-            capture_exception(e)
-
-    def check_import_directory(self) -> None:
-        if not os.path.isdir(get_import_dir()):
-            logger.error(
-                f'Directory "{get_import_dir()}" does not exist. Please create it.'
-            )
-            sys.exit(-1)
-
-        logger.info(f"Local target directory {get_import_dir()} found.")
-        try:
-            fp = tempfile.TemporaryFile(dir=get_import_dir())
-            fp.close()
-            logger.info("Directory is writable, can proceed.")
-        except PermissionError:
-            logger.error(f'Can not create file in directory "{get_import_dir()}".')
-            sys.exit(-1)
-
-    def _get_service_unit_import_ids(self) -> set[str]:
-        return {su.laske_import_id for su in ServiceUnit.objects.all()}
+            logger.info("Finished downloading Laske payment files.")
+        except Exception:
+            logger.exception("Error with the Laske payments server")
 
     def find_unimported_files(self) -> list[str]:
+        logger.info("Finding payment files...")
         all_files = []
         import_id_regexp = f"MR_OUT_({'|'.join(self._get_service_unit_import_ids())})_"
         for filename in glob.glob(f"{get_import_dir()}/MR_OUT_*"):
@@ -87,11 +95,39 @@ class Command(BaseCommand):
             is_finished=True
         ).values_list("filename", flat=True)
 
-        return [
+        unimported_files = [
             filename
             for filename in all_files
             if Path(filename).name not in already_imported_filenames
         ]
+        if unimported_files:
+            logger.info(f"{len(unimported_files)} new file(s) found.")
+        else:
+            logger.info("No new files found.")
+        return unimported_files
+
+    def _get_service_unit_import_ids(self) -> set[str]:
+        return {su.laske_import_id for su in ServiceUnit.objects.all()}
+
+    def process_file(self, filename: str) -> None:
+        logger.info(f"Processing payment file: {filename}")
+        laske_payments_log_entry, created = LaskePaymentsLog.objects.get_or_create(
+            filename=Path(filename).name, defaults={"started_at": timezone.now()}
+        )
+
+        try:
+            lines = self.get_payment_lines_from_file(filename)
+        except UnicodeDecodeError:
+            logger.exception("Error: failed to read file %s", filename)
+            return
+
+        for line in lines:
+            self.process_payment_line(line, laske_payments_log_entry)
+
+        laske_payments_log_entry.ended_at = timezone.now()
+        laske_payments_log_entry.is_finished = True
+        laske_payments_log_entry.save()
+        logger.info(f"Finished processing payment file: {filename}")
 
     def get_payment_lines_from_file(self, filename: str) -> list[str]:
         result = []
@@ -110,23 +146,92 @@ class Command(BaseCommand):
 
         return result
 
-    def parse_date(self, date_str: str) -> Optional[datetime.date]:
-        """
-        Parameters:
-        date_str: A date in the format 'YYMMDD'
-        """
-        if len(date_str) != 6:
-            # Format expects 6 characters long strings
-            return None
-        try:
-            return datetime.date(
-                # Laske uses 2-digit years
-                year=2000 + int(date_str[0:2]),
-                month=int(date_str[2:4]),
-                day=int(date_str[4:6]),
+    def process_payment_line(
+        self, line: str, laske_payments_log_entry: LaskePaymentsLog
+    ) -> None:
+        filing_code = line[27:43].strip()
+        # Filing code series 288 = KYMP, 297 = KuVa
+        if filing_code[:3] not in ["288", "297"]:
+            logger.info(
+                f"  Skipped row: filing code ({filing_code}) should start with 288 or 297"
             )
+            return
+
+        try:
+            invoice_number = int(line[43:63])
         except ValueError:
-            return None
+            logger.info("  Skipped row: no invoice number provided in payment row")
+            return
+
+        whole_number_part = line[77:85]
+        fractional_part = line[85:87]
+        amount = Decimal(f"{whole_number_part}.{fractional_part}")
+
+        # Arvopäivä
+        value_date_str = line[21:27]
+        # Kirjauspäivä
+        date_of_entry_str = line[15:21]
+        payment_date = self.get_payment_date(
+            value_date_str, date_of_entry_str, str(invoice_number)
+        )
+        if payment_date is None:
+            logger.error(
+                f"  Skipped row: malformed value_date and date_of_entry in payment row: "
+                f"Invoice #{invoice_number}, value_date {value_date_str}, "
+                f"date_of_entry {date_of_entry_str}."
+            )
+            return
+
+        logger.info(
+            f" Invoice #{invoice_number} amount: {amount}, date: {payment_date}, filing code: {filing_code}"
+        )
+
+        try:
+            invoice = Invoice.objects.get(number=invoice_number)
+        except Invoice.DoesNotExist:
+            logger.error(
+                f'  Skipped row: invoice number "{invoice_number}" does not exist.'
+            )
+            return
+
+        lease: Lease = invoice.lease
+        if lease.is_subject_to_vat:
+            vat: Optional[Vat] = invoice.get_vat_if_subject_to_vat(payment_date, amount)
+
+            if not vat:
+                logger.info(
+                    f"  Lease is not subject to VAT, or no VAT percent found for payment date "
+                    f"{payment_date} or billing_period_end_date {invoice.billing_period_end_date}"
+                )
+                return
+
+            amount_without_vat = vat.calculate_amount_without_vat(amount)
+
+            logger.info(
+                f"  Lease is subject to VAT. Amount: amount - VAT {vat.percent}% = {amount_without_vat}"
+            )
+
+            amount = amount_without_vat
+
+        # If the invoice is paid in parts, the different payments will have the same filing_code.
+        # Avoiding duplicate payments by checking only the filing_code will skip legit payments
+        # so we'll only the skip adding the payments which match on date and amount as well.
+        # NB! It's still possible that someone pays e.g. a 40€ invoice with two separate 20€ payments
+        # ...but that situation is so rare that we'll handle it manually.
+        if invoice.payments.filter(paid_amount=amount, paid_date=payment_date).exists():
+            logger.info(
+                "  Skipped row: payment with same paid_date and paid_amount exists!"
+            )
+            return
+
+        invoice_payment = InvoicePayment.objects.create(
+            invoice=invoice,
+            paid_amount=amount,
+            paid_date=payment_date,
+            filing_code=filing_code,
+        )
+        laske_payments_log_entry.payments.add(invoice_payment)
+        invoice.update_amounts()
 
     def get_payment_date(
         self, value_date_str: str, date_of_entry_str: str, invoice_number: str
@@ -147,136 +252,20 @@ class Command(BaseCommand):
             )
         return payment_date
 
-    def handle(  # NOQA C901 'Command.handle' is too complex
-        self, *args: Any, **options: Any
-    ) -> None:
-        self.check_import_directory()
-
-        logger.info("Connecting to the Laske payments server and downloading files...")
-        self.download_payments()
-        logger.info("Done.")
-
-        logger.info("Finding files...")
-        filenames = self.find_unimported_files()
-        if not filenames:
-            logger.info("No new files found. Exiting.")
-            return
-
-        logger.info(f"{len(filenames)} new file(s) found.")
-
-        logger.info("Reading files...")
-
-        for filename in filenames:
-            filepath = Path(filename)
-
-            logger.info(f"Filename: {filename}")
-            (
-                laske_payments_log_entry,
-                created,
-            ) = LaskePaymentsLog.objects.get_or_create(
-                filename=filepath.name, defaults={"started_at": timezone.now()}
+    def parse_date(self, date_str: str) -> Optional[datetime.date]:
+        """
+        Parameters:
+        date_str: A date in the format 'YYMMDD'
+        """
+        if len(date_str) != 6:
+            # Format expects 6 characters long strings
+            return None
+        try:
+            return datetime.date(
+                # Laske uses 2-digit years
+                year=2000 + int(date_str[0:2]),
+                month=int(date_str[2:4]),
+                day=int(date_str[4:6]),
             )
-
-            try:
-                lines: List[str] = self.get_payment_lines_from_file(filename)
-            except UnicodeDecodeError as e:
-                logger.error(f"Error: failed to read file {filename}! {str(e)}")
-                capture_exception(e)
-                continue
-
-            for line in lines:
-                filing_code = line[27:43].strip()
-                # Filing code series 288 = KYMP, 297 = KuVa
-                if filing_code[:3] not in ["288", "297"]:
-                    logger.info(
-                        f"  Skipped row: filing code ({filing_code}) should start with 288 or 297"
-                    )
-                    continue
-
-                try:
-                    invoice_number = int(line[43:63])
-                except ValueError:
-                    logger.info(
-                        "  Skipped row: no invoice number provided in payment row"
-                    )
-                    continue
-
-                whole_number_part = line[77:85]
-                fractional_part = line[85:87]
-                amount = Decimal(f"{whole_number_part}.{fractional_part}")
-
-                # Arvopäivä
-                value_date_str = line[21:27]
-                # Kirjauspäivä
-                date_of_entry_str = line[15:21]
-                payment_date = self.get_payment_date(
-                    value_date_str, date_of_entry_str, str(invoice_number)
-                )
-                if payment_date is None:
-                    logger.error(
-                        f"  Skipped row: malformed value_date and date_of_entry in payment row: "
-                        f"Invoice #{invoice_number}, value_date {value_date_str}, "
-                        f"date_of_entry {date_of_entry_str}."
-                    )
-                    continue
-
-                logger.info(
-                    f" Invoice #{invoice_number} amount: {amount}, date: {payment_date}, filing code: {filing_code}"
-                )
-
-                try:
-                    invoice = Invoice.objects.get(number=invoice_number)
-                except Invoice.DoesNotExist:
-                    logger.error(
-                        f'  Skipped row: invoice number "{invoice_number}" does not exist.'
-                    )
-                    continue
-
-                lease: Lease = invoice.lease
-                if lease.is_subject_to_vat:
-                    vat: Optional[Vat] = invoice.get_vat_if_subject_to_vat(
-                        payment_date, amount
-                    )
-
-                    if not vat:
-                        logger.info(
-                            f"  Lease is not subject to VAT, or no VAT percent found for payment date "
-                            f"{payment_date} or billing_period_end_date {invoice.billing_period_end_date}"
-                        )
-                        continue
-
-                    amount_without_vat = vat.calculate_amount_without_vat(amount)
-
-                    logger.info(
-                        f"  Lease is subject to VAT. Amount: amount - VAT {vat.percent}% = {amount_without_vat}"
-                    )
-
-                    amount = amount_without_vat
-
-                # If the invoice is paid in parts, the different payments will have the same filing_code.
-                # Avoiding duplicate payments by checking only the filing_code will skip legit payments
-                # so we'll only the skip adding the payments which match on date and amount as well.
-                # NB! It's still possible that someone pays e.g. a 40€ invoice with two separate 20€ payments
-                # ...but that situation is so rare that we'll handle it manually.
-                if invoice.payments.filter(
-                    paid_amount=amount, paid_date=payment_date
-                ).exists():
-                    logger.info(
-                        "  Skipped row: payment with same paid_date and paid_amount exists!"
-                    )
-                    continue
-
-                invoice_payment = InvoicePayment.objects.create(
-                    invoice=invoice,
-                    paid_amount=amount,
-                    paid_date=payment_date,
-                    filing_code=filing_code,
-                )
-                laske_payments_log_entry.payments.add(invoice_payment)
-                invoice.update_amounts()
-
-            laske_payments_log_entry.ended_at = timezone.now()
-            laske_payments_log_entry.is_finished = True
-            laske_payments_log_entry.save()
-
-        logger.info("Done.")
+        except ValueError:
+            return None

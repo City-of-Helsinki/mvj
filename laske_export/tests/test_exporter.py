@@ -16,6 +16,7 @@ from django.test import override_settings
 from laske_export.enums import LaskeExportLogInvoiceStatus
 from laske_export.exporter import LaskeExporter
 from laske_export.models import LaskeExportLog
+from laske_export.utils import calculate_payment_reference_checksum
 from leasing.enums import ServiceUnitId, TenantContactType
 from leasing.models.contact import Contact, ContactType
 from leasing.models.invoice import Invoice, InvoiceRow
@@ -164,8 +165,16 @@ def test_export_invalid_invoice_not_marked_sent(
     exporter.export_invoices([valid_invoice, invalid_invoice])
     valid_invoice.refresh_from_db()
     assert valid_invoice.sent_to_sap_at is not None
+    base_reference = (
+        f"000{str(valid_invoice.recipient_id).zfill(10)}"
+        f"{str(valid_invoice.lease_id).zfill(10)}"
+    )
+    assert valid_invoice.payment_reference == (
+        base_reference + calculate_payment_reference_checksum(base_reference)
+    )
     invalid_invoice.refresh_from_db()
     assert invalid_invoice.sent_to_sap_at is None
+    assert invalid_invoice.payment_reference == ""
     assert len(caplog.messages) == 1
     assert str(invalid_invoice.id) in caplog.messages[0]
 

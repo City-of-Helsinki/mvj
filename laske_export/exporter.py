@@ -100,10 +100,8 @@ class LaskeExporter:
             started_at=now, filename="", service_unit=self.service_unit
         )
 
-        sales_orders = []
+        validated_orders: list[tuple[Invoice, SalesOrder]] = []
         log_invoices = []
-        invoice_count = 0
-        valid_invoice_ids = []
 
         self.write_to_output("Going through {} invoices".format(len(invoices)))
 
@@ -150,15 +148,11 @@ class LaskeExporter:
                 service_unit=self.service_unit,
                 fill_priority_and_info=self.service_unit.laske_fill_priority_and_info,
             )
-            adapter.set_values(update_invoice_recipient=True)
-
             try:
+                adapter.set_values(update_invoice_recipient=True)
                 sales_order.validate()
 
-                sales_orders.append(sales_order)
-                valid_invoice_ids.append(invoice.id)
-
-                invoice_count += 1
+                validated_orders.append((invoice, sales_order))
 
                 self.write_to_output(
                     " Added invoice id {} as invoice number {}".format(
@@ -183,13 +177,15 @@ class LaskeExporter:
             finally:
                 invoice_log_item.save()
 
-        if invoice_count > 0:
+        if validated_orders:
             self.write_to_output(
-                "Added {} invoices to the export".format(invoice_count)
+                "Added {} invoices to the export".format(len(validated_orders))
             )
 
             sales_order_container = SalesOrderContainer()
-            sales_order_container.sales_orders = sales_orders
+            sales_order_container.sales_orders = [
+                sales_order for _, sales_order in validated_orders
+            ]
 
             export_filename = "MTIL_IN_{}_{}_{:08}.xml".format(
                 self.service_unit.laske_sender_id,
@@ -210,8 +206,13 @@ class LaskeExporter:
 
             self.write_to_output("Done.")
 
-            # Mark only valid invoices `sent_to_sap_at`
-            Invoice.objects.filter(id__in=valid_invoice_ids).update(sent_to_sap_at=now)
+            for invoice, sales_order in validated_orders:
+                invoice.sent_to_sap_at = now
+                invoice.payment_reference = sales_order.payment_reference
+            Invoice.objects.bulk_update(
+                [invoice for invoice, _ in validated_orders],
+                ["sent_to_sap_at", "payment_reference"],
+            )
 
         # TODO: Log errors
         laske_export_log_entry.ended_at = timezone.now()
