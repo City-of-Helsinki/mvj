@@ -32,6 +32,32 @@ def get_import_dir() -> str:
 class Command(BaseCommand):
     help = "Get payments from Laske"
 
+    def handle(self, *args: Any, **options: Any) -> None:
+        self.check_import_directory()
+        self.download_payments()
+
+        filenames = self.find_unimported_files()
+        for filename in filenames:
+            self.process_file(filename)
+
+        logger.info("Finished processing payment files.")
+
+    def check_import_directory(self) -> None:
+        if not os.path.isdir(get_import_dir()):
+            logger.error(
+                f'Directory "{get_import_dir()}" does not exist. Please create it.'
+            )
+            sys.exit(-1)
+
+        logger.info(f"Local target directory {get_import_dir()} found.")
+        try:
+            fp = tempfile.TemporaryFile(dir=get_import_dir())
+            fp.close()
+            logger.info("Directory is writable, can proceed.")
+        except PermissionError:
+            logger.error(f'Can not create file in directory "{get_import_dir()}".')
+            sys.exit(-1)
+
     def download_payments(self) -> None:
         logger.info("Connecting to the Laske payments server and downloading files...")
         try:
@@ -57,25 +83,6 @@ class Command(BaseCommand):
         except Exception:
             logger.exception("Error with the Laske payments server")
 
-    def check_import_directory(self) -> None:
-        if not os.path.isdir(get_import_dir()):
-            logger.error(
-                f'Directory "{get_import_dir()}" does not exist. Please create it.'
-            )
-            sys.exit(-1)
-
-        logger.info(f"Local target directory {get_import_dir()} found.")
-        try:
-            fp = tempfile.TemporaryFile(dir=get_import_dir())
-            fp.close()
-            logger.info("Directory is writable, can proceed.")
-        except PermissionError:
-            logger.error(f'Can not create file in directory "{get_import_dir()}".')
-            sys.exit(-1)
-
-    def _get_service_unit_import_ids(self) -> set[str]:
-        return {su.laske_import_id for su in ServiceUnit.objects.all()}
-
     def find_unimported_files(self) -> list[str]:
         logger.info("Finding payment files...")
         all_files = []
@@ -99,69 +106,8 @@ class Command(BaseCommand):
             logger.info("No new files found.")
         return unimported_files
 
-    def get_payment_lines_from_file(self, filename: str) -> list[str]:
-        result = []
-
-        with open(filename, "rt", encoding="latin-1") as fp:
-            lines = fp.readlines()
-
-        for line in lines:
-            line = line.strip("\n")
-            if len(line) != 90:
-                continue
-            if line[0] not in ["3", "5", "7"]:
-                continue
-
-            result.append(line)
-
-        return result
-
-    def parse_date(self, date_str: str) -> Optional[datetime.date]:
-        """
-        Parameters:
-        date_str: A date in the format 'YYMMDD'
-        """
-        if len(date_str) != 6:
-            # Format expects 6 characters long strings
-            return None
-        try:
-            return datetime.date(
-                # Laske uses 2-digit years
-                year=2000 + int(date_str[0:2]),
-                month=int(date_str[2:4]),
-                day=int(date_str[4:6]),
-            )
-        except ValueError:
-            return None
-
-    def get_payment_date(
-        self, value_date_str: str, date_of_entry_str: str, invoice_number: str
-    ) -> Optional[datetime.date]:
-        """
-        Use either `value date` or `date of entry` as the payment date.
-        `value date` is set to be "000000" when the payment is acknowledged some other way.
-        """
-        # Arvopäivä
-        value_date = self.parse_date(value_date_str)
-        # Kirjauspäivä
-        date_of_entry = self.parse_date(date_of_entry_str)
-        payment_date = value_date or date_of_entry
-        if value_date is None and date_of_entry is not None:
-            logger.info(
-                f"  Using date_of_entry as payment_date, malformed value_date in payment row: "
-                f"{invoice_number} {value_date_str}."
-            )
-        return payment_date
-
-    def handle(self, *args: Any, **options: Any) -> None:
-        self.check_import_directory()
-        self.download_payments()
-
-        filenames = self.find_unimported_files()
-        for filename in filenames:
-            self.process_file(filename)
-
-        logger.info("Finished processing payment files.")
+    def _get_service_unit_import_ids(self) -> set[str]:
+        return {su.laske_import_id for su in ServiceUnit.objects.all()}
 
     def process_file(self, filename: str) -> None:
         logger.info(f"Processing payment file: {filename}")
@@ -182,6 +128,23 @@ class Command(BaseCommand):
         laske_payments_log_entry.is_finished = True
         laske_payments_log_entry.save()
         logger.info(f"Finished processing payment file: {filename}")
+
+    def get_payment_lines_from_file(self, filename: str) -> list[str]:
+        result = []
+
+        with open(filename, "rt", encoding="latin-1") as fp:
+            lines = fp.readlines()
+
+        for line in lines:
+            line = line.strip("\n")
+            if len(line) != 90:
+                continue
+            if line[0] not in ["3", "5", "7"]:
+                continue
+
+            result.append(line)
+
+        return result
 
     def process_payment_line(
         self, line: str, laske_payments_log_entry: LaskePaymentsLog
@@ -269,3 +232,40 @@ class Command(BaseCommand):
         )
         laske_payments_log_entry.payments.add(invoice_payment)
         invoice.update_amounts()
+
+    def get_payment_date(
+        self, value_date_str: str, date_of_entry_str: str, invoice_number: str
+    ) -> Optional[datetime.date]:
+        """
+        Use either `value date` or `date of entry` as the payment date.
+        `value date` is set to be "000000" when the payment is acknowledged some other way.
+        """
+        # Arvopäivä
+        value_date = self.parse_date(value_date_str)
+        # Kirjauspäivä
+        date_of_entry = self.parse_date(date_of_entry_str)
+        payment_date = value_date or date_of_entry
+        if value_date is None and date_of_entry is not None:
+            logger.info(
+                f"  Using date_of_entry as payment_date, malformed value_date in payment row: "
+                f"{invoice_number} {value_date_str}."
+            )
+        return payment_date
+
+    def parse_date(self, date_str: str) -> Optional[datetime.date]:
+        """
+        Parameters:
+        date_str: A date in the format 'YYMMDD'
+        """
+        if len(date_str) != 6:
+            # Format expects 6 characters long strings
+            return None
+        try:
+            return datetime.date(
+                # Laske uses 2-digit years
+                year=2000 + int(date_str[0:2]),
+                month=int(date_str[2:4]),
+                day=int(date_str[4:6]),
+            )
+        except ValueError:
+            return None
