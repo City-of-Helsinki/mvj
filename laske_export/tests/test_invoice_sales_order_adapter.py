@@ -4,6 +4,7 @@ from typing import Any, Callable
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.test import override_settings
 
 from laske_export.document.invoice_sales_order_adapter import (
     InvoiceSalesOrderAdapter,
@@ -23,6 +24,7 @@ from leasing.models.tenant import Tenant, TenantContact
 
 
 @pytest.mark.django_db
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=True)
 @pytest.mark.parametrize(
     ("exporter_lacking_test_setup", "prefix"),
     [(ServiceUnitId.MAKE, "288"), (ServiceUnitId.KUVA_LIPA, "297")],
@@ -56,6 +58,7 @@ def test_payment_reference_uses_resolved_recipient(
 
 
 @pytest.mark.django_db
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=True)
 @pytest.mark.parametrize(
     "exporter_lacking_test_setup", [ServiceUnitId.MAKE], indirect=True
 )
@@ -73,6 +76,7 @@ def test_payment_reference_fits_max_serial4_ids(exporter_lacking_test_setup):
 
 
 @pytest.mark.django_db
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=True)
 @pytest.mark.parametrize(
     "exporter_lacking_test_setup", [ServiceUnitId.MAKE], indirect=True
 )
@@ -83,6 +87,46 @@ def test_payment_reference_rejects_oversized_ids(exporter_lacking_test_setup, id
 
     with pytest.raises(ValidationError, match="must fit in 10 digits"):
         adapter.set_payment_reference()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "exporter_lacking_test_setup", [ServiceUnitId.MAKE], indirect=True
+)
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=False)
+def test_payment_reference_disabled_uses_invoice_number(exporter_lacking_test_setup):
+    adapter = exporter_lacking_test_setup["adapter"]
+    invoice = adapter.invoice
+    base_reference = f"288{invoice.number}"
+
+    adapter.set_payment_reference()
+    assert adapter.sales_order.payment_reference == (
+        base_reference + calculate_payment_reference_checksum(base_reference)
+    )
+
+    invoice.number = None
+    adapter.set_payment_reference()
+    assert adapter.sales_order.payment_reference == ""
+
+    invoice.payment_reference = "12344"
+    adapter.set_payment_reference()
+    assert adapter.sales_order.payment_reference == "12344"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "exporter_lacking_test_setup", [ServiceUnitId.MAKE], indirect=True
+)
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=True)
+def test_payment_reference_for_previously_sent_invoice(exporter_lacking_test_setup):
+    adapter = exporter_lacking_test_setup["adapter"]
+    adapter.invoice.sent_to_sap_at = datetime.datetime.now(datetime.timezone.utc)
+    base_reference = f"288{adapter.invoice.number}"
+
+    adapter.set_payment_reference()
+    assert adapter.sales_order.payment_reference == (
+        base_reference + calculate_payment_reference_checksum(base_reference)
+    )
 
 
 @pytest.mark.parametrize(

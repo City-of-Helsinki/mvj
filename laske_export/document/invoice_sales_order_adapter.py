@@ -263,7 +263,16 @@ class InvoiceSalesOrderAdapter:
         ]:
             service_unit_prefix = "297"
 
-        if self.invoice.sent_to_sap_at and self.invoice.number:
+        if (
+            not getattr(settings, "FLAG_REUSABLE_PAYMENT_REFERENCES", False)
+            or self.invoice.sent_to_sap_at
+        ):
+            if not self.invoice.number:
+                logger.error(
+                    "Invoice number is not set, cannot set payment reference for sales order."
+                )
+                self.sales_order.payment_reference = ""
+                return
             payment_reference = service_unit_prefix + str(self.invoice.number)
         else:
             recipient_id = (
