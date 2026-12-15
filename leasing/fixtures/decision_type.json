@@ -443,7 +443,7 @@
     "model": "leasing.DecisionType",
     "pk": 56,
     "fields": {
-      "name": "Maanvuokrien maksukehotus purku-uhalla",
+      "name": "Maanvuokrien maksuvaatimus purku-uhalla",
       "kind": "risk_of_rescission"
     }
   },
@@ -459,8 +459,8 @@
     "model": "leasing.DecisionType",
     "pk": 59,
     "fields": {
-      "name": "Maanvuokrien maksukeh. oikeudenkäyntiuh.",
-      "kind": null
+      "name": "Maanvuokrien maksuvaatimus oikeudenkäyntiuhalla",
+      "kind": "risk_of_litigation"
     }
   },
   {
@@ -581,14 +581,6 @@
     "fields": {
       "name": "Maanvuokrien maksuvaatimus irtisanomis- ja oikeudenkäyntiuhalla",
       "kind": "termination_and_litigation"
-    }
-  },
-  {
-    "model": "leasing.DecisionType",
-    "pk": 74,
-    "fields": {
-      "name": "Maanvuokrien maksuvaatimus oikeudenkäyntiuhalla",
-      "kind": "risk_of_litigation"
     }
   },
   {
