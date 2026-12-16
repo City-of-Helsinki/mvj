@@ -22,7 +22,7 @@ from landuse.serializers.agreement import InvoiceSerializer
 
 @pytest.mark.django_db
 def test_invoice_construction_and_export_are_the_only_mutations(monkeypatch):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement, name="Original")
     item = InvoiceItem(
         item_type=InvoiceItemType.INTEREST,
@@ -110,7 +110,7 @@ def test_invoice_construction_and_export_are_the_only_mutations(monkeypatch):
 
 @pytest.mark.django_db
 def test_invoice_construction_rejects_assigned_items_and_export_requires_waiting():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     values = {
         "agreement": agreement,
@@ -137,7 +137,7 @@ def test_invoice_construction_rejects_assigned_items_and_export_requires_waiting
 def test_invoice_total_and_remaining_amount_derive_from_items_and_payments(
     django_assert_num_queries,
 ):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     empty_invoice = Invoice.objects.create(
         agreement=agreement,

@@ -1028,9 +1028,7 @@ def test_site_preservation_selection_and_clearing(admin_client, designation):
 
 def test_agreement_list_uses_compact_representation(admin_client):
     district = District.objects.create(name="Kallio", identifier="11")
-    agreement = LandUseAgreement.objects.create(
-        identifier="M-2026-1", district=district
-    )
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1", district=district)
 
     response = admin_client.get(reverse("v1:landuse:agreement-list"))
 
@@ -1058,7 +1056,7 @@ def test_detailed_plan_list_is_paginated(admin_client):
 
 def test_agreement_and_parties_are_separate_documents(admin_client):
     agreement = LandUseAgreement.objects.create(
-        identifier="M-2026-1", detailed_plan_sites=["91-10-100-1"]
+        identifier="MA123-1", detailed_plan_sites=["91-10-100-1"]
     )
     AgreementAddress.objects.create(
         agreement=agreement,
@@ -1089,7 +1087,7 @@ def test_agreement_and_parties_are_separate_documents(admin_client):
 
 
 def test_agreement_updates_detailed_plan_sites(admin_client):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
 
     response = admin_client.put(
         reverse("v1:landuse:agreement-summary", args=(agreement.pk,)),
@@ -1103,7 +1101,7 @@ def test_agreement_updates_detailed_plan_sites(admin_client):
 
 
 def test_agreement_updates_summary_relations(admin_client, django_user_model):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     signatory = AuthorizedSignatory.objects.create(name="Signatory")
     preparer = django_user_model.objects.create(username="summary-preparer")
     AgreementAddress.objects.create(
@@ -1267,7 +1265,7 @@ def test_agreement_detail_route_is_not_exposed(admin_client):
 
 
 def test_compensation_and_sites_accept_related_object_ids(admin_client):
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     land_policy_program = LandPolicyProgram.objects.create(name="MAPO2")
     intended_use = SiteIntendedUse.objects.create(name="Residential")
     tenure_type = SiteTenureType.objects.create(name="Rental")

@@ -34,7 +34,7 @@ def invoice(db, settings) -> Invoice:
         "division": "90",
         "pmntterm": "Z900",
     }
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     recipient = AgreementParty.objects.create(
         agreement=agreement,
         name="Example & Sons",
