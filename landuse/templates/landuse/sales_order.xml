@@ -18,12 +18,12 @@
     <HiddenTextL4></HiddenTextL4>
     <HiddenTextL5></HiddenTextL5>
     <HiddenTextL6></HiddenTextL6>
-    <BillTextL1></BillTextL1>
-    <BillTextL2></BillTextL2>
-    <BillTextL3></BillTextL3>
-    <BillTextL4></BillTextL4>
-    <BillTextL5></BillTextL5>
-    <BillTextL6></BillTextL6>
+    <BillTextL1>{{ order.bill_text_lines.0 }}</BillTextL1>
+    <BillTextL2>{{ order.bill_text_lines.1 }}</BillTextL2>
+    <BillTextL3>{{ order.bill_text_lines.2 }}</BillTextL3>
+    <BillTextL4>{{ order.bill_text_lines.3 }}</BillTextL4>
+    <BillTextL5>{{ order.bill_text_lines.4 }}</BillTextL5>
+    <BillTextL6>{{ order.bill_text_lines.5 }}</BillTextL6>
     <ReferenceText>{{ order.reference_text }}</ReferenceText>
     <PMNTTERM>{{ order.pmntterm }}</PMNTTERM>
     <OrderReason></OrderReason>
