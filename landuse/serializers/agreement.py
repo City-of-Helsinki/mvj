@@ -206,10 +206,11 @@ class AgreementPreparerSerializer(serializers.ModelSerializer[AgreementPreparer]
     preparer_name = serializers.CharField(
         source="preparer.get_full_name", read_only=True
     )
+    preparer_email = serializers.EmailField(source="preparer.email", read_only=True)
 
     class Meta:
         model = AgreementPreparer
-        fields = ("id", "preparer", "preparer_name")
+        fields = ("id", "preparer", "preparer_name", "preparer_email")
 
 
 class LandUseAgreementListSerializer(serializers.ModelSerializer[LandUseAgreement]):
@@ -1293,6 +1294,7 @@ class PaymentScheduleInstallmentItemSerializer(
             "modified_at",
             "item_type",
             "description",
+            "line_text",
             "amount",
         )
 
@@ -1328,6 +1330,12 @@ class PaymentScheduleInstallmentSerializer(
 
 class PaymentScheduleSerializer(serializers.ModelSerializer[PaymentSchedule]):
     installments = PaymentScheduleInstallmentSerializer(many=True, read_only=True)
+    bill_text_preview = serializers.SerializerMethodField()
+
+    def get_bill_text_preview(self, instance: PaymentSchedule) -> str:
+        from laske_export.landuse.invoice_context import build_bill_text
+
+        return build_bill_text(instance.agreement)
 
     class Meta:
         model = PaymentSchedule
@@ -1343,6 +1351,7 @@ class PaymentScheduleSerializer(serializers.ModelSerializer[PaymentSchedule]):
             "increase_percentage",
             "base_interest_rate",
             "interest_margin",
+            "bill_text_preview",
             "installments",
         )
         read_only_fields = ("status", "rejected_reason")
@@ -1566,8 +1575,10 @@ class InvoiceItemSerializer(serializers.ModelSerializer[InvoiceItem]):
             "modified_at",
             "item_type",
             "description",
+            "line_text",
             "amount",
         )
+        read_only_fields = ("line_text",)
 
 
 class ShadowSalesLedgerEntrySerializer(
@@ -1640,6 +1651,7 @@ class InvoiceSerializer(serializers.ModelSerializer[Invoice]):
             "sent_at",
             "total_amount",
             "sap_xml",
+            "bill_text",
             "created_at",
             "modified_at",
             "remaining_amount",
