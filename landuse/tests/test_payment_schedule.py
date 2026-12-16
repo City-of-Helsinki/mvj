@@ -125,8 +125,16 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("item_type", "description"),
+    [
+        (PaymentScheduleItemType.LAND_USE_COMPENSATION, "Maankäyttökorvaus, erä 1/2"),
+        (PaymentScheduleItemType.INCREASE, "Korotus, erä 1/2"),
+        (PaymentScheduleItemType.INTEREST, "Korko, erä 1/2"),
+    ],
+)
 def test_schedule_item_description_is_calculated_and_saved_to_invoice(
-    settings, monkeypatch
+    settings, item_type, description
 ):
     settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     detailed_plan = DetailedPlan.objects.create(plan_number="12345")
@@ -148,12 +156,16 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
         installment_sequence_number=1,
         due_date="2026-12-01",
     )
+    PaymentScheduleInstallment.objects.create(
+        payment_schedule=schedule,
+        installment_sequence_number=2,
+        due_date="2027-01-01",
+    )
     item = PaymentScheduleInstallmentItem.objects.create(
         installment=installment,
-        item_type=PaymentScheduleItemType.INCREASE,
+        item_type=item_type,
         amount="100.00",
     )
-    description = "Maankäyttökorvaus M-2026-1, 12345, 1/1, Original recipient, Korotus"
     assert item.description == description
     assert (
         PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"] is None
@@ -166,11 +178,9 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
     root = ElementTree.fromstring(approved_xml)
     assert root.tag == "SBO_SalesOrder"
     assert root.findtext("OrderParty/PriorityName1") == "Original recipient"
-    assert (
-        "".join(
-            root.findtext(f"LineItem/LineTextL{number}") or "" for number in range(1, 7)
-        )
-        == description
+    assert root.findtext("LineItem/MaterialDescription") == description
+    assert all(
+        root.findtext(f"LineItem/LineTextL{number}") == "" for number in range(1, 7)
     )
     assert approved_invoice.sent_at is None
     party.name = "Changed recipient"
