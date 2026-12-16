@@ -44,9 +44,10 @@ class SapFieldValidation:
 
     def __post_init__(self) -> None:
         for context_field in fields(cast(Any, self)):
-            max_length = self.MAX_LENGTHS.get(context_field.name)
             if not hasattr(self, context_field.name):
                 continue
+
+            max_length = self.MAX_LENGTHS.get(context_field.name)
             value = getattr(self, context_field.name)
             if max_length is None or len(value) <= max_length:
                 continue
@@ -142,6 +143,7 @@ class SapSalesOrderContext(SapFieldValidation):
         "reference": 10,
         "reference_text": 20,
         "payment_reference": 30,
+        "contract_number": 11,
         "order_type": 4,
         "sales_org": 4,
         "distribution_channel": 2,
@@ -157,6 +159,7 @@ class SapSalesOrderContext(SapFieldValidation):
     reference: str
     reference_text: str
     payment_reference: str  # The reference that customer uses when paying.
+    contract_number: str
     order_type: str
     sales_org: str
     distribution_channel: str
@@ -213,11 +216,16 @@ def _format_date_to_str_YYYYMMDD(date: datetime.date | None) -> str:
 def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
     recipient = invoice.recipient_snapshot
     party = _party_context(recipient)
+    installment = invoice.source_payment_schedule_installment
+    contract_number = (
+        installment.payment_schedule.contract.contract_number if installment else ""
+    )
     return SapSalesOrderContext(
         sender_id=_sap_value("sender_id"),
         reference=str(invoice.invoice_identifier),
         reference_text=invoice.agreement.identifier,
         payment_reference=get_payment_reference(invoice.invoice_identifier),
+        contract_number=contract_number,
         order_type=get_order_type(invoice.invoice_type),
         sales_org=_sap_value("sales_org"),
         distribution_channel=_sap_value("distribution_channel"),
