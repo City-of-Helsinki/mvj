@@ -171,8 +171,19 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
         amount="100.00",
     )
     assert item.description == description
+    assert item.line_text == line_text
     assert (
         PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"] is None
+    )
+    assert (
+        PaymentScheduleSerializer(schedule).data["installments"][0]["items"][0][
+            "line_text"
+        ]
+        == line_text
+    )
+    assert (
+        PaymentScheduleSerializer(schedule).data["bill_text_preview"]
+        == "Maankäyttösopimus: MA123-1\nAsemakaava: 12345"
     )
     schedule.approve()
     approved_invoice = Invoice.objects.get(
@@ -182,8 +193,12 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
     root = ElementTree.fromstring(approved_xml)
     assert root.tag == "SBO_SalesOrder"
     assert root.findtext("OrderParty/PriorityName1") == "Original recipient"
+    assert approved_invoice.bill_text == "Maankäyttösopimus: MA123-1\nAsemakaava: 12345"
+    assert root.findtext("BillTextL1") == "Maankäyttösopimus: MA123-1"
+    assert root.findtext("BillTextL2") == "Asemakaava: 12345"
     assert root.findtext("LineItem/MaterialDescription") == description
     assert root.findtext("LineItem/LineTextL1") == line_text
+    assert approved_invoice.items.get().line_text == line_text
     assert all(
         root.findtext(f"LineItem/LineTextL{number}") == "" for number in range(2, 7)
     )
@@ -194,15 +209,30 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
     installment.save()
     item.amount = "999.00"
     item.save()
+    PaymentScheduleInstallment.objects.create(
+        payment_schedule=schedule,
+        installment_sequence_number=3,
+        due_date="2027-02-01",
+    )
+    assert item.line_text == line_text.replace("1/2", "1/3")
     approved_invoice.refresh_from_db()
     assert approved_invoice.sap_xml == approved_xml
+    assert approved_invoice.items.get().line_text == line_text
+    assert (
+        ElementTree.fromstring(approved_invoice.generate_sap_xml()).findtext(
+            "LineItem/LineTextL1"
+        )
+        == line_text
+    )
 
     invoice = PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"]
 
     assert invoice["recipient_snapshot"]["name"] == "Original recipient"
     assert invoice["due_date"] == "2026-12-01"
     assert invoice["items"][0]["amount"] == "100.00"
+    assert invoice["items"][0]["line_text"] == line_text
     assert invoice["total_amount"] == "100.00"
+    assert invoice["bill_text"] == approved_invoice.bill_text
     assert invoice["remaining_amount"] == "100.00"
     assert InvoiceItem.objects.get(
         invoice__source_payment_schedule_installment=installment

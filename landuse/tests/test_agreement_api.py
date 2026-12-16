@@ -1103,7 +1103,9 @@ def test_agreement_updates_detailed_plan_sites(admin_client):
 def test_agreement_updates_summary_relations(admin_client, django_user_model):
     agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     signatory = AuthorizedSignatory.objects.create(name="Signatory")
-    preparer = django_user_model.objects.create(username="summary-preparer")
+    preparer = django_user_model.objects.create(
+        username="summary-preparer", first_name="Anna", email="anna@example.com"
+    )
     AgreementAddress.objects.create(
         agreement=agreement, street_address="Old", postal_code="00100", city="Helsinki"
     )
@@ -1135,6 +1137,8 @@ def test_agreement_updates_summary_relations(admin_client, django_user_model):
     assert result["authorized_signatory"]["id"] == signatory.pk
     assert result["addresses"][0]["street_address"] == "New"
     assert result["preparers"][0]["preparer"] == preparer.pk
+    assert result["preparers"][0]["preparer_name"] == "Anna"
+    assert result["preparers"][0]["preparer_email"] == "anna@example.com"
 
     response = admin_client.put(
         url,

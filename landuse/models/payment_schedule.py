@@ -164,6 +164,7 @@ class PaymentSchedule(TimeStampedModel):
                     InvoiceItem(
                         item_type=item.item_type,
                         description=item.description,
+                        line_text=item.line_text,
                         amount=item.amount,
                     )
                     for item in installment.items.all()
@@ -282,6 +283,15 @@ class PaymentScheduleInstallmentItem(TimeStampedModel):
             PaymentScheduleItemType.INCREASE.value: "Korotus",
             PaymentScheduleItemType.INTEREST.value: "Korko",
         }[self.item_type]
+
+    @property
+    def line_text(self) -> str:
+        if self.item_type != PaymentScheduleItemType.LAND_USE_COMPENSATION:
+            return ""
+        return (
+            f"Maankäyttökorvaus, erä {self.installment.installment_sequence_number}/"
+            f"{self.installment.installment_count_total}"
+        )
 
     class Meta:
         # Compensation items should globally be listed first, before other kinds of items.

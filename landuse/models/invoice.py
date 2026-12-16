@@ -127,6 +127,9 @@ class Invoice(TimeStampedModel):
     # In Finnish: SAP-integraation XML-dokumentin sisältö
     sap_xml = models.TextField(null=True, blank=True)
 
+    # In Finnish: Laskun otsikkotiedot
+    bill_text = models.TextField(blank=True, editable=False)
+
     objects = ImmutableInvoiceQuerySet.as_manager()
 
     if TYPE_CHECKING:
@@ -167,6 +170,9 @@ class Invoice(TimeStampedModel):
             "landuse_invoice_identifiers", initial_value=1_000_000_000
         )
 
+        from laske_export.landuse.invoice_context import build_bill_text
+
+        self.bill_text = build_bill_text(self.agreement)
         super().save(*args, **kwargs)
 
         InvoiceRecipientSnapshot._create_for_invoice(self)
@@ -375,6 +381,9 @@ class InvoiceItem(TimeStampedModel):
 
     # In Finnish: Selite
     description = models.TextField(blank=True)
+
+    # In Finnish: Laskurivin teksti
+    line_text = models.CharField(max_length=70, blank=True, editable=False)
 
     # In Finnish: Summa
     amount = models.DecimalField(max_digits=20, decimal_places=2)
