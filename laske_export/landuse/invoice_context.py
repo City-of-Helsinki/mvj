@@ -251,8 +251,9 @@ def get_billing_date(due_date: datetime.date) -> str:
 
 def get_value_date(due_date: datetime.date) -> str:
     """
-    Follows old leasing logic in which value date is derived
-    from due date by offsetting a certain number of days.
+    ValueDate is an additional field (i.e. not part of SAP XML schema).
+    It was added along with the "sopimuksen mukaan" payment term ("maksuehto"),
+    to calculate the due date by offsetting the value date an agreed number of days.
     """
 
     value_date = due_date - relativedelta(
