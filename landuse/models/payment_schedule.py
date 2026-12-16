@@ -291,8 +291,7 @@ class PaymentScheduleInstallmentItem(TimeStampedModel):
             "Korotus" if self.item_type == PaymentScheduleItemType.INCREASE else "Korko"
         )
         return (
-            f"Maankäyttökorvaus {schedule.agreement.identifier}, "
-            f"{schedule.contract.contract_number}, {plan_number}, "
+            f"Maankäyttökorvaus {schedule.agreement.identifier}, {plan_number}, "
             f"{installment.installment_sequence_number}/"
             f"{installment.installment_count_total}, "
             f"{schedule.recipient_party.name}, {item_type}"

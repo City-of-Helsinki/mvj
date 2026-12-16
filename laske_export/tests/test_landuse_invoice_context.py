@@ -13,6 +13,7 @@ from django.db import models
 from django.utils import timezone
 
 from landuse.models.agreement import LandUseAgreement
+from landuse.models.contract import Contract
 from landuse.models.invoice import (
     Invoice,
     InvoiceItem,
@@ -21,6 +22,7 @@ from landuse.models.invoice import (
     InvoiceType,
 )
 from landuse.models.party import AgreementParty, BillingDetails
+from landuse.models.payment_schedule import PaymentSchedule, PaymentScheduleInstallment
 from laske_export.landuse import invoice_context
 from laske_export.landuse.invoice_context import (
     render_invoices_xml,
@@ -42,6 +44,7 @@ FIXED_TODAY = date(2026, 1, 31)
                 "reference": "Reference",
                 "reference_text": "ReferenceText",
                 "payment_reference": "PaymentReference",
+                "contract_number": "ContractNumber",
                 "order_type": "OrderType",
                 "sales_org": "SalesOrg",
                 "distribution_channel": "DistributionChannel",
@@ -178,6 +181,31 @@ def _seed_item(**values):
     item = InvoiceItem(**values)
     models.QuerySet.bulk_create(InvoiceItem.objects.all(), [item])
     return item
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("has_installment", [False, True])
+def test_invoice_xml_contract_number(invoice: Invoice, has_installment):
+    if has_installment:
+        contract = Contract.objects.create(
+            agreement=invoice.agreement, contract_number="ED12345"
+        )
+        schedule = PaymentSchedule.objects.create(
+            agreement=invoice.agreement,
+            recipient_party=invoice.recipient_party,
+            contract=contract,
+        )
+        installment = PaymentScheduleInstallment.objects.create(
+            payment_schedule=schedule,
+            installment_sequence_number=1,
+            due_date=invoice.due_date,
+        )
+        _seed_invoice(invoice, source_payment_schedule_installment=installment)
+
+    root = ElementTree.fromstring(render_single_invoice_xml(invoice))
+    assert root.findtext("SBO_SalesOrder/ContractNumber") == (
+        "ED12345" if has_installment else ""
+    )
 
 
 @pytest.mark.django_db
