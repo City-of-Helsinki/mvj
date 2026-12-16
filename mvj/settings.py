@@ -438,7 +438,7 @@ GDPR_API_DELETER = env("GDPR_API_DELETER")
 LASKE_VALUES = {
     "distribution_channel": "10",
     "division": "10",
-    "pmntterm": "Z100",
+    "pmntterm": "Z100",  # In Finnish: Maksuehto
 }
 
 SAP_LANDUSE_VALUES: SapLanduseExportValues = {
@@ -447,7 +447,7 @@ SAP_LANDUSE_VALUES: SapLanduseExportValues = {
     "sales_office": "2826",  # In Finnish: Myyntitoimisto
     "distribution_channel": "10",
     "division": "10",
-    "pmntterm": "Z100",
+    "pmntterm": "Z100",  # In Finnish: Maksuehto
 }
 
 # Directory where SAP export files are stored on the MVJ system.
@@ -463,7 +463,8 @@ LASKE_PAYMENTS_IMPORT_LOCATION = env.str(
     "LASKE_PAYMENTS_IMPORT_LOCATION", default=project_root("sap_payment_imports")
 )
 
-# Used to derive `value date` from `due date`, probably to match what SAP does.
+# Used to derive `value date` from `due date` for SAP invoice export, to support
+# the "sopimuksen mukaan" payment term (`PMNTTERM`, "maksuehto" with value z100) in SAP.
 LASKE_DUE_DATE_OFFSET_DAYS = 17
 
 LASKE_SERVERS = {
