@@ -257,6 +257,7 @@ def test_invoice_xml_is_saved_before_and_preserved_when_sent(
         "Land-use compensation",
         'Compensation & interest <2026> "quoted"',
         "Korvaus \u00e4\u00f6\u00e5",
+        "A" * 41,
     ],
 )
 def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
@@ -280,11 +281,14 @@ def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
     assert sales_order.findtext("Reference") == str(invoice.invoice_identifier)
     assert sales_order.findtext("OrderParty/PriorityName1") == "Example & Sons"
     assert len(sales_order.findall("LineItem")) == 1
-    assert sales_order.findtext("LineItem/LineTextL1") == description
+    assert all(
+        sales_order.findtext(f"LineItem/LineTextL{number}") == ""
+        for number in range(1, 7)
+    )
     assert sales_order.findtext("LineItem/Quantity") == "1,00"
     assert sales_order.findtext("LineItem/NetPrice") == "1250,50"
     assert sales_order.findtext("LineItem/Material") == "20002010"
-    assert sales_order.findtext("LineItem/MaterialDescription") == ""
+    assert sales_order.findtext("LineItem/MaterialDescription") == description[:40]
     assert sales_order.findtext("LineItem/WBS_Element") == "2810K00281300005"
 
 
@@ -302,9 +306,12 @@ def test_invoice_line_items_include_order_material_fields(invoice: Invoice):
     line_items = ElementTree.fromstring(xml).findall("SBO_SalesOrder/LineItem")
 
     assert len(line_items) == 2
-    for line_item in line_items:
+    for line_item, description in zip(line_items, ("First item", "Second item")):
         assert line_item.findtext("Material") == "20002010"
-        assert line_item.findtext("MaterialDescription") == ""
+        assert line_item.findtext("MaterialDescription") == description
+        assert all(
+            line_item.findtext(f"LineTextL{number}") == "" for number in range(1, 7)
+        )
         assert line_item.findtext("WBS_Element") == "2810K00281300005"
 
 
@@ -363,10 +370,10 @@ def test_party_address_is_wrapped_into_priority_and_info_address_lines(
 
 
 @pytest.mark.django_db
-def test_invoice_linetext_is_wrapped_into_at_most_six_sap_lines(
+def test_invoice_linetext_is_empty_for_long_material_description(
     invoice: Invoice, caplog
 ):
-    description = "x" * 500
+    description = "x" * 50
     _seed_item(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
@@ -383,10 +390,11 @@ def test_invoice_linetext_is_wrapped_into_at_most_six_sap_lines(
     assert [element.tag for element in linetext_elements] == [
         f"LineTextL{number}" for number in range(1, 7)
     ]
-    assert all(len(element.text or "") <= 70 for element in linetext_elements)
+    assert all(element.text is None for element in linetext_elements)
+    assert line_item.findtext("MaterialDescription") == description[:40]
     assert (
-        "Truncated SAP field SapLineItemContext.linetext from 500 to 420 characters; "
-        "80 characters discarded."
+        "Truncated SAP field SapLineItemContext.material_description from 50 to 40 characters; "
+        "10 characters discarded."
     ) in caplog.text
 
 
@@ -403,7 +411,7 @@ def test_render_single_invoice_xml_does_not_save(invoice: Invoice):
 
     assert (
         ElementTree.fromstring(preview_xml).findtext(
-            "SBO_SalesOrder/LineItem/LineTextL1"
+            "SBO_SalesOrder/LineItem/MaterialDescription"
         )
         == "Preview item"
     )

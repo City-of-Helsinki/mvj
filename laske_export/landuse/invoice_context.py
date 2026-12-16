@@ -108,11 +108,9 @@ class SapPartyContext(SapFieldValidation):
 
 @dataclass(frozen=True)
 class SapLineItemContext(SapFieldValidation):
-    LINETEXT_COUNT = 6
     MAX_LENGTHS: ClassVar[dict[str, int]] = {
         "quantity": 13,
         "net_price": 14,
-        "linetext": 70 * LINETEXT_COUNT,
         "material": 8,
         "material_description": 40,
         "wbs_element": 16,
@@ -120,20 +118,9 @@ class SapLineItemContext(SapFieldValidation):
 
     quantity: str
     net_price: str
-    linetext: str
-    linetext_lines: tuple[str, ...] = field(init=False, default=())
     material: str
+    material_description: str
     wbs_element: str
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        object.__setattr__(
-            self,
-            "linetext_lines",
-            _wrap_sap_text(
-                self.linetext, line_length=70, line_count=self.LINETEXT_COUNT
-            ),
-        )
 
 
 @dataclass(frozen=True)
@@ -241,8 +228,8 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
             SapLineItemContext(
                 quantity="1,00",
                 net_price=_format_amount(item.amount),
-                linetext=item.description,
                 material=LANDUSE_MATERIAL,
+                material_description=item.description,
                 wbs_element=LANDUSE_WBS_ELEMENT,
             )
             for item in invoice.items.all()
