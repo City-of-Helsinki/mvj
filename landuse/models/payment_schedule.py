@@ -277,25 +277,13 @@ class PaymentScheduleInstallmentItem(TimeStampedModel):
     @property
     def description(self) -> str:
         """Generates invoice item description."""
-        if self.item_type == PaymentScheduleItemType.LAND_USE_COMPENSATION:
-            return "Maksutuotot maankäyttösopimuksista"
-
         installment = self.installment
-        schedule = installment.payment_schedule
-        plan_number = (
-            schedule.agreement.detailed_plan.plan_number
-            if schedule.agreement.detailed_plan
-            else ""
-        )
-        item_type = (
-            "Korotus" if self.item_type == PaymentScheduleItemType.INCREASE else "Korko"
-        )
-        return (
-            f"Maankäyttökorvaus {schedule.agreement.identifier}, {plan_number}, "
-            f"{installment.installment_sequence_number}/"
-            f"{installment.installment_count_total}, "
-            f"{schedule.recipient_party.name}, {item_type}"
-        )
+        item_type = {
+            PaymentScheduleItemType.LAND_USE_COMPENSATION.value: "Maankäyttökorvaus",
+            PaymentScheduleItemType.INCREASE.value: "Korotus",
+            PaymentScheduleItemType.INTEREST.value: "Korko",
+        }[self.item_type]
+        return f"{item_type}, erä {installment.installment_sequence_number}/{installment.installment_count_total}"
 
     class Meta:
         # Compensation items should globally be listed first, before other kinds of items.
