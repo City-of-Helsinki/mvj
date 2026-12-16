@@ -125,6 +125,7 @@ class SapLineItemContext(SapFieldValidation):
 
 @dataclass(frozen=True)
 class SapSalesOrderContext(SapFieldValidation):
+    BILL_TEXT_FIELD_COUNT = 6
     MAX_LENGTHS: ClassVar[dict[str, int]] = {
         "sender_id": 5,
         "reference": 10,
@@ -159,6 +160,7 @@ class SapSalesOrderContext(SapFieldValidation):
     order_party: SapPartyContext
     billing_party1: SapPartyContext
     line_items: tuple[SapLineItemContext, ...]
+    bill_text_lines: tuple[str, ...]
 
 
 def _sap_value(name: str) -> str:
@@ -200,6 +202,37 @@ def _format_date_to_str_YYYYMMDD(date: datetime.date | None) -> str:
     return date.strftime("%Y%m%d")
 
 
+def _bill_text_lines(invoice: "Invoice", contract_number: str) -> tuple[str, ...]:
+    agreement = invoice.agreement
+    entries = [f"Maankäyttösopimus: {agreement.identifier}"]
+    if contract_number:
+        entries.append(f"Sopimusnumero: {contract_number}")
+
+    if agreement.detailed_plan and agreement.detailed_plan.plan_number:
+        entries.append(f"Asemakaava: {agreement.detailed_plan.plan_number}")
+
+    for agreement_preparer in agreement.preparers.select_related("preparer").order_by(
+        "pk"
+    ):
+        preparer = agreement_preparer.preparer
+        contact = f"{preparer.get_full_name()}, {preparer.email}"
+        entries.append(f"Lisätiedot: {contact}")
+
+    lines = [
+        line
+        for entry in entries
+        for line in textwrap.wrap(entry, width=70, drop_whitespace=False)
+    ]
+    line_count = SapSalesOrderContext.BILL_TEXT_FIELD_COUNT
+    if len(lines) > line_count:
+        logger.warning(
+            "SAP bill text exceeds the %d-line limit; omitting %d wrapped lines.",
+            line_count,
+            len(lines) - line_count,
+        )
+    return tuple((lines + [""] * line_count)[:line_count])
+
+
 def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
     recipient = invoice.recipient_snapshot
     party = _party_context(recipient)
@@ -224,6 +257,7 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
         value_date=get_value_date(invoice.due_date),
         order_party=party,
         billing_party1=party,
+        bill_text_lines=_bill_text_lines(invoice, contract_number),
         line_items=tuple(
             SapLineItemContext(
                 quantity="1,00",

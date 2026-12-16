@@ -12,7 +12,7 @@ from django.core.management import call_command
 from django.db import models
 from django.utils import timezone
 
-from landuse.models.agreement import LandUseAgreement
+from landuse.models.agreement import AgreementPreparer, DetailedPlan, LandUseAgreement
 from landuse.models.contract import Contract
 from landuse.models.invoice import (
     Invoice,
@@ -206,6 +206,73 @@ def test_invoice_xml_contract_number(invoice: Invoice, has_installment):
     assert root.findtext("SBO_SalesOrder/ContractNumber") == (
         "ED12345" if has_installment else ""
     )
+    expected_bill_text = ["Maankäyttösopimus: M-2026-1"]
+    if has_installment:
+        expected_bill_text.append("Sopimusnumero: ED12345")
+    expected_bill_text.extend([""] * (6 - len(expected_bill_text)))
+    assert [
+        root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
+    ] == expected_bill_text
+
+
+@pytest.mark.django_db
+def test_invoice_bill_text_includes_agreement_and_preparer_details(
+    invoice: Invoice, django_user_model
+):
+    invoice.agreement.detailed_plan = DetailedPlan.objects.create(plan_number="12345")
+    invoice.agreement.save()
+    contract = Contract.objects.create(
+        agreement=invoice.agreement, contract_number="ED12345"
+    )
+    schedule = PaymentSchedule.objects.create(
+        agreement=invoice.agreement,
+        recipient_party=invoice.recipient_party,
+        contract=contract,
+    )
+    installment = PaymentScheduleInstallment.objects.create(
+        payment_schedule=schedule,
+        installment_sequence_number=1,
+        due_date=invoice.due_date,
+    )
+    _seed_invoice(invoice, source_payment_schedule_installment=installment)
+    for username, first_name, last_name, email in (
+        ("first", "Anna", "Example", "anna@example.com"),
+        ("second", "Matti", "Meikäläinen", "matti@example.com"),
+    ):
+        user = django_user_model.objects.create(
+            username=username, first_name=first_name, last_name=last_name, email=email
+        )
+        AgreementPreparer.objects.create(agreement=invoice.agreement, preparer=user)
+
+    root = ElementTree.fromstring(render_single_invoice_xml(invoice))
+    assert [
+        root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
+    ] == [
+        "Maankäyttösopimus: M-2026-1",
+        "Sopimusnumero: ED12345",
+        "Asemakaava: 12345",
+        "Lisätiedot: Anna Example, anna@example.com",
+        "Lisätiedot: Matti Meikäläinen, matti@example.com",
+        "",
+    ]
+
+
+@pytest.mark.django_db
+def test_invoice_bill_text_wraps_and_warns_on_overflow(
+    invoice: Invoice, django_user_model, caplog
+):
+    user = django_user_model.objects.create(
+        username="long", first_name="X" * 150, last_name="Y" * 150, email="z" * 100
+    )
+    AgreementPreparer.objects.create(agreement=invoice.agreement, preparer=user)
+
+    root = ElementTree.fromstring(render_single_invoice_xml(invoice))
+    lines = [
+        root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
+    ]
+    assert lines[0] == "Maankäyttösopimus: M-2026-1"
+    assert all(line is not None and len(line) <= 70 for line in lines)
+    assert "SAP bill text exceeds the 6-line limit" in caplog.text
 
 
 @pytest.mark.django_db
