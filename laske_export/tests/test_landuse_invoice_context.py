@@ -63,6 +63,7 @@ FIXED_TODAY = date(2026, 1, 31)
                 "net_price": "NetPrice",
                 "material": "Material",
                 "material_description": "MaterialDescription",
+                "line_text": "LineTextL1",
                 "wbs_element": "WBS_Element",
             },
         ),
@@ -348,9 +349,10 @@ def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
     assert sales_order.findtext("Reference") == str(invoice.invoice_identifier)
     assert sales_order.findtext("OrderParty/PriorityName1") == "Example & Sons"
     assert len(sales_order.findall("LineItem")) == 1
+    assert sales_order.findtext("LineItem/LineTextL1") == "Maankäyttökorvaus, erä 1/1"
     assert all(
         sales_order.findtext(f"LineItem/LineTextL{number}") == ""
-        for number in range(1, 7)
+        for number in range(2, 7)
     )
     assert sales_order.findtext("LineItem/Quantity") == "1,00"
     assert sales_order.findtext("LineItem/NetPrice") == "1250,50"
@@ -376,8 +378,9 @@ def test_invoice_line_items_include_order_material_fields(invoice: Invoice):
     for line_item, description in zip(line_items, ("First item", "Second item")):
         assert line_item.findtext("Material") == "20002010"
         assert line_item.findtext("MaterialDescription") == description
+        assert line_item.findtext("LineTextL1") == "Maankäyttökorvaus, erä 1/1"
         assert all(
-            line_item.findtext(f"LineTextL{number}") == "" for number in range(1, 7)
+            line_item.findtext(f"LineTextL{number}") == "" for number in range(2, 7)
         )
         assert line_item.findtext("WBS_Element") == "2810K00281300005"
 
@@ -437,7 +440,7 @@ def test_party_address_is_wrapped_into_priority_and_info_address_lines(
 
 
 @pytest.mark.django_db
-def test_invoice_linetext_is_empty_for_long_material_description(
+def test_invoice_linetext_is_independent_of_long_material_description(
     invoice: Invoice, caplog
 ):
     description = "x" * 50
@@ -457,7 +460,8 @@ def test_invoice_linetext_is_empty_for_long_material_description(
     assert [element.tag for element in linetext_elements] == [
         f"LineTextL{number}" for number in range(1, 7)
     ]
-    assert all(element.text is None for element in linetext_elements)
+    assert linetext_elements[0].text == "Maankäyttökorvaus, erä 1/1"
+    assert all(element.text is None for element in linetext_elements[1:])
     assert line_item.findtext("MaterialDescription") == description[:40]
     assert (
         "Truncated SAP field SapLineItemContext.material_description from 50 to 40 characters; "

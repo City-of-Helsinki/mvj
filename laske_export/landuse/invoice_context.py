@@ -9,7 +9,7 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.template.loader import render_to_string
 
-from landuse.models.invoice import InvoiceType
+from landuse.models.invoice import InvoiceItemType, InvoiceType
 from landuse.models.party import PartyType
 
 if TYPE_CHECKING:
@@ -113,6 +113,7 @@ class SapLineItemContext(SapFieldValidation):
         "net_price": 14,
         "material": 8,
         "material_description": 40,
+        "line_text": 70,
         "wbs_element": 16,
     }
 
@@ -120,6 +121,7 @@ class SapLineItemContext(SapFieldValidation):
     net_price: str
     material: str
     material_description: str
+    line_text: str
     wbs_element: str
 
 
@@ -264,6 +266,12 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
                 net_price=_format_amount(item.amount),
                 material=LANDUSE_MATERIAL,
                 material_description=item.description,
+                line_text=(
+                    f"Maankäyttökorvaus, erä {invoice.installment_sequence_number}/"
+                    f"{invoice.installment_count_total}"
+                    if item.item_type == InvoiceItemType.LAND_USE_COMPENSATION
+                    else ""
+                ),
                 wbs_element=LANDUSE_WBS_ELEMENT,
             )
             for item in invoice.items.all()
