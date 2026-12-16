@@ -41,7 +41,7 @@ def enable_landuse_api(settings):
 
 
 def create_agreement_financial_data():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     contract = Contract.objects.create(agreement=agreement)
     schedule = PaymentSchedule.objects.create(

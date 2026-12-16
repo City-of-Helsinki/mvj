@@ -146,7 +146,7 @@ def invoice(db, settings) -> Invoice:
         "division": "90",
         "pmntterm": "Z900",
     }
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     recipient = AgreementParty.objects.create(
         agreement=agreement,
         name="Example & Sons",
@@ -206,7 +206,7 @@ def test_invoice_xml_contract_number(invoice: Invoice, has_installment):
     assert root.findtext("SBO_SalesOrder/ContractNumber") == (
         "ED12345" if has_installment else ""
     )
-    expected_bill_text = ["Maankäyttösopimus: M-2026-1"]
+    expected_bill_text = ["Maankäyttösopimus: MA123-1"]
     if has_installment:
         expected_bill_text.append("Sopimusnumero: ED12345")
     expected_bill_text.extend([""] * (6 - len(expected_bill_text)))
@@ -248,7 +248,7 @@ def test_invoice_bill_text_includes_agreement_and_preparer_details(
     assert [
         root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
     ] == [
-        "Maankäyttösopimus: M-2026-1",
+        "Maankäyttösopimus: MA123-1",
         "Sopimusnumero: ED12345",
         "Asemakaava: 12345",
         "Lisätiedot: Anna Example, anna@example.com",
@@ -270,7 +270,7 @@ def test_invoice_bill_text_wraps_and_warns_on_overflow(
     lines = [
         root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
     ]
-    assert lines[0] == "Maankäyttösopimus: M-2026-1"
+    assert lines[0] == "Maankäyttösopimus: MA123-1"
     assert all(line is not None and len(line) <= 70 for line in lines)
     assert "SAP bill text exceeds the 6-line limit" in caplog.text
 

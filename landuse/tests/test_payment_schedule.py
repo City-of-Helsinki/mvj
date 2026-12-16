@@ -22,7 +22,7 @@ from landuse.serializers.agreement import PaymentScheduleSerializer
 
 @pytest.mark.django_db
 def test_installment_counts_are_derived_for_schedule_and_invoice():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     contract = Contract.objects.create(agreement=agreement)
     schedule = PaymentSchedule.objects.create(
@@ -64,7 +64,7 @@ def test_installment_counts_are_derived_for_schedule_and_invoice():
 
 @pytest.mark.django_db
 def test_payment_schedule_validates_related_agreement():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     other_agreement = LandUseAgreement.objects.create(identifier="M-2026-2")
     party = AgreementParty.objects.create(agreement=other_agreement)
     contract = Contract.objects.create(agreement=agreement)
@@ -80,7 +80,7 @@ def test_payment_schedule_validates_related_agreement():
 
 @pytest.mark.django_db
 def test_payment_schedule_transition_rules():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     contract = Contract.objects.create(agreement=agreement)
     schedule = PaymentSchedule.objects.create(
@@ -106,7 +106,7 @@ def test_payment_schedule_transition_rules():
 
 @pytest.mark.django_db
 def test_payment_schedule_cannot_approve_installment_without_due_date():
-    agreement = LandUseAgreement.objects.create(identifier="M-2026-1")
+    agreement = LandUseAgreement.objects.create(identifier="MA123-1")
     party = AgreementParty.objects.create(agreement=agreement)
     contract = Contract.objects.create(agreement=agreement)
     schedule = PaymentSchedule.objects.create(
@@ -139,7 +139,7 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
     settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     detailed_plan = DetailedPlan.objects.create(plan_number="12345")
     agreement = LandUseAgreement.objects.create(
-        identifier="M-2026-1", detailed_plan=detailed_plan
+        identifier="MA123-1", detailed_plan=detailed_plan
     )
     party = AgreementParty.objects.create(
         agreement=agreement, name="Original recipient"
