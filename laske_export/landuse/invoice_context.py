@@ -9,10 +9,11 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.template.loader import render_to_string
 
-from landuse.models.invoice import InvoiceItemType, InvoiceType
+from landuse.models.invoice import InvoiceType
 from landuse.models.party import PartyType
 
 if TYPE_CHECKING:
+    from landuse.models.agreement import LandUseAgreement
     from landuse.models.invoice import Invoice, InvoiceRecipientSnapshot
 
 logger = logging.getLogger(__name__)
@@ -204,11 +205,8 @@ def _format_date_to_str_YYYYMMDD(date: datetime.date | None) -> str:
     return date.strftime("%Y%m%d")
 
 
-def _bill_text_lines(invoice: "Invoice", contract_number: str) -> tuple[str, ...]:
-    agreement = invoice.agreement
+def build_bill_text(agreement: "LandUseAgreement") -> str:
     entries = [f"Maankäyttösopimus: {agreement.identifier}"]
-    if contract_number:
-        entries.append(f"Sopimusnumero: {contract_number}")
 
     if agreement.detailed_plan and agreement.detailed_plan.plan_number:
         entries.append(f"Asemakaava: {agreement.detailed_plan.plan_number}")
@@ -232,7 +230,7 @@ def _bill_text_lines(invoice: "Invoice", contract_number: str) -> tuple[str, ...
             line_count,
             len(lines) - line_count,
         )
-    return tuple((lines + [""] * line_count)[:line_count])
+    return "\n".join(lines[:line_count])
 
 
 def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
@@ -259,19 +257,19 @@ def _sales_order_context(invoice: "Invoice") -> SapSalesOrderContext:
         value_date=get_value_date(invoice.due_date),
         order_party=party,
         billing_party1=party,
-        bill_text_lines=_bill_text_lines(invoice, contract_number),
+        bill_text_lines=tuple(
+            (
+                invoice.bill_text.split("\n")
+                + [""] * SapSalesOrderContext.BILL_TEXT_FIELD_COUNT
+            )[: SapSalesOrderContext.BILL_TEXT_FIELD_COUNT]
+        ),
         line_items=tuple(
             SapLineItemContext(
                 quantity="1,00",
                 net_price=_format_amount(item.amount),
                 material=LANDUSE_MATERIAL,
                 material_description=item.description,
-                line_text=(
-                    f"Maankäyttökorvaus, erä {invoice.installment_sequence_number}/"
-                    f"{invoice.installment_count_total}"
-                    if item.item_type == InvoiceItemType.LAND_USE_COMPENSATION
-                    else ""
-                ),
+                line_text=item.line_text,
                 wbs_element=LANDUSE_WBS_ELEMENT,
             )
             for item in invoice.items.all()

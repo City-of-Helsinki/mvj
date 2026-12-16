@@ -208,8 +208,6 @@ def test_invoice_xml_contract_number(invoice: Invoice, has_installment):
         "ED12345" if has_installment else ""
     )
     expected_bill_text = ["Maankäyttösopimus: MA123-1"]
-    if has_installment:
-        expected_bill_text.append("Sopimusnumero: ED12345")
     expected_bill_text.extend([""] * (6 - len(expected_bill_text)))
     assert [
         root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
@@ -235,7 +233,6 @@ def test_invoice_bill_text_includes_agreement_and_preparer_details(
         installment_sequence_number=1,
         due_date=invoice.due_date,
     )
-    _seed_invoice(invoice, source_payment_schedule_installment=installment)
     for username, first_name, last_name, email in (
         ("first", "Anna", "Example", "anna@example.com"),
         ("second", "Matti", "Meikäläinen", "matti@example.com"),
@@ -245,15 +242,35 @@ def test_invoice_bill_text_includes_agreement_and_preparer_details(
         )
         AgreementPreparer.objects.create(agreement=invoice.agreement, preparer=user)
 
+    invoice = Invoice.objects.create(
+        agreement=invoice.agreement,
+        recipient_party=invoice.recipient_party,
+        source_payment_schedule_installment=installment,
+        installment_sequence_number=1,
+        due_date=invoice.due_date,
+        invoice_type=invoice.invoice_type,
+    )
+    expected = (
+        "Maankäyttösopimus: MA123-1\n"
+        "Asemakaava: 12345\n"
+        "Lisätiedot: Anna Example, anna@example.com\n"
+        "Lisätiedot: Matti Meikäläinen, matti@example.com"
+    )
+    assert invoice.bill_text == expected
+    invoice.agreement.preparers.all().delete()
+    invoice.agreement.detailed_plan.plan_number = "changed"
+    invoice.agreement.detailed_plan.save()
+    invoice.refresh_from_db()
+    assert invoice.bill_text == expected
     root = ElementTree.fromstring(render_single_invoice_xml(invoice))
     assert [
         root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
     ] == [
         "Maankäyttösopimus: MA123-1",
-        "Sopimusnumero: ED12345",
         "Asemakaava: 12345",
         "Lisätiedot: Anna Example, anna@example.com",
         "Lisätiedot: Matti Meikäläinen, matti@example.com",
+        "",
         "",
     ]
 
@@ -267,12 +284,20 @@ def test_invoice_bill_text_wraps_and_warns_on_overflow(
     )
     AgreementPreparer.objects.create(agreement=invoice.agreement, preparer=user)
 
+    invoice = Invoice.objects.create(
+        agreement=invoice.agreement,
+        recipient_party=invoice.recipient_party,
+        installment_sequence_number=1,
+        due_date=invoice.due_date,
+        invoice_type=invoice.invoice_type,
+    )
     root = ElementTree.fromstring(render_single_invoice_xml(invoice))
     lines = [
         root.findtext(f"SBO_SalesOrder/BillTextL{number}") for number in range(1, 7)
     ]
     assert lines[0] == "Maankäyttösopimus: MA123-1"
     assert all(line is not None and len(line) <= 70 for line in lines)
+    assert invoice.bill_text.split("\n") == lines
     assert "SAP bill text exceeds the 6-line limit" in caplog.text
 
 
@@ -333,6 +358,7 @@ def test_invoice_generation_creates_valid_xml(invoice: Invoice, description):
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description=description,
+        line_text="Maankäyttökorvaus, erä 1/1",
         amount=Decimal("1250.50"),
     )
 
@@ -368,6 +394,7 @@ def test_invoice_line_items_include_order_material_fields(invoice: Invoice):
             invoice=invoice,
             item_type=InvoiceItemType.LAND_USE_COMPENSATION,
             description=description,
+            line_text="Maankäyttökorvaus, erä 1/1",
             amount=Decimal("1.00"),
         )
 
@@ -448,6 +475,7 @@ def test_invoice_linetext_is_independent_of_long_material_description(
         invoice=invoice,
         item_type=InvoiceItemType.LAND_USE_COMPENSATION,
         description=description,
+        line_text="Maankäyttökorvaus, erä 1/1",
         amount=Decimal("1250.50"),
     )
 

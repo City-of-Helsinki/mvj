@@ -20,6 +20,13 @@ from landuse.models.party import AgreementParty
 from landuse.serializers.agreement import InvoiceSerializer
 
 
+def test_invoice_item_line_text_length_limit():
+    field = InvoiceItem._meta.get_field("line_text")
+    assert field.clean("x" * 70, None) == "x" * 70
+    with pytest.raises(ValidationError):
+        field.clean("x" * 71, None)
+
+
 @pytest.mark.django_db
 def test_invoice_construction_and_export_are_the_only_mutations(monkeypatch):
     agreement = LandUseAgreement.objects.create(identifier="MA123-1")
@@ -155,6 +162,7 @@ def test_invoice_total_and_remaining_amount_derive_from_items_and_payments(
         items=[
             InvoiceItem(
                 item_type=InvoiceItemType.LAND_USE_COMPENSATION,
+                line_text="Maankäyttökorvaus, erä 1/1",
                 amount=Decimal("1000.25"),
             ),
             InvoiceItem(
@@ -180,4 +188,6 @@ def test_invoice_total_and_remaining_amount_derive_from_items_and_payments(
         data = InvoiceSerializer(invoice).data
     assert data["total_amount"] == "974.75"
     assert data["remaining_amount"] == "864.65"
+    assert data["items"][0]["line_text"] == "Maankäyttökorvaus, erä 1/1"
+    assert data["items"][1]["line_text"] == ""
     assert "billed_amount" not in data
