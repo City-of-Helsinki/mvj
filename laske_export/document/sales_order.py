@@ -285,6 +285,9 @@ class SalesOrder(FieldGroup):
     order_reason = Field(name="OrderReason", validators=[MaxLengthValidator(3)])
     billing_date = Field(name="BillingDate", validators=[MaxLengthValidator(8)])
     pricing_date = Field(name="PricingDate", validators=[MaxLengthValidator(8)])
+    # ValueDate is an additional field (i.e. not part of SAP XML schema).
+    # It was added along with the "sopimuksen mukaan" payment term ("maksuehto"),
+    # to calculate the due date by offsetting the value date an agreed number of days.
     value_date = Field(name="ValueDate", validators=[MaxLengthValidator(8)])
     payment_reference = Field(
         name="PaymentReference",
