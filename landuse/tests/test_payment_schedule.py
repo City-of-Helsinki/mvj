@@ -153,9 +153,7 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
         item_type=PaymentScheduleItemType.INCREASE,
         amount="100.00",
     )
-    description = (
-        "Maankäyttökorvaus M-2026-1, 1234, 12345, 1/1, Original recipient, Korotus"
-    )
+    description = "Maankäyttökorvaus M-2026-1, 12345, 1/1, Original recipient, Korotus"
     assert item.description == description
     assert (
         PaymentScheduleSerializer(schedule).data["installments"][0]["invoice"] is None

@@ -2,7 +2,7 @@
     <SenderId>{{ order.sender_id }}</SenderId>
     <Reference>{{ order.reference }}</Reference>
     <OriginalOrder></OriginalOrder>
-    <ContractNumber></ContractNumber>
+    <ContractNumber>{{ order.contract_number }}</ContractNumber>
     <OrderType>{{ order.order_type }}</OrderType>
     <SalesOrg>{{ order.sales_org }}</SalesOrg>
     <DistributionChannel>{{ order.distribution_channel }}</DistributionChannel>
