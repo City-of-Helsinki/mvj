@@ -44,7 +44,7 @@
       <Unit></Unit>
       <NetPrice>{{ item.net_price }}</NetPrice>
       <TaxCode></TaxCode>
-      <LineTextL1></LineTextL1>
+      <LineTextL1>{{ item.line_text }}</LineTextL1>
       <LineTextL2></LineTextL2>
       <LineTextL3></LineTextL3>
       <LineTextL4></LineTextL4>

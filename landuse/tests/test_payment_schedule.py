@@ -126,15 +126,19 @@ def test_payment_schedule_cannot_approve_installment_without_due_date():
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    ("item_type", "description"),
+    ("item_type", "description", "line_text"),
     [
-        (PaymentScheduleItemType.LAND_USE_COMPENSATION, "Maankäyttökorvaus, erä 1/2"),
-        (PaymentScheduleItemType.INCREASE, "Korotus, erä 1/2"),
-        (PaymentScheduleItemType.INTEREST, "Korko, erä 1/2"),
+        (
+            PaymentScheduleItemType.LAND_USE_COMPENSATION,
+            "Maksutuotot maankäyttösopimuksista",
+            "Maankäyttökorvaus, erä 1/2",
+        ),
+        (PaymentScheduleItemType.INCREASE, "Korotus", ""),
+        (PaymentScheduleItemType.INTEREST, "Korko", ""),
     ],
 )
 def test_schedule_item_description_is_calculated_and_saved_to_invoice(
-    settings, item_type, description
+    settings, item_type, description, line_text
 ):
     settings.SAP_LANDUSE_VALUES = {"sender_id": "1111", "sales_org": "2222"}
     detailed_plan = DetailedPlan.objects.create(plan_number="12345")
@@ -179,8 +183,9 @@ def test_schedule_item_description_is_calculated_and_saved_to_invoice(
     assert root.tag == "SBO_SalesOrder"
     assert root.findtext("OrderParty/PriorityName1") == "Original recipient"
     assert root.findtext("LineItem/MaterialDescription") == description
+    assert root.findtext("LineItem/LineTextL1") == line_text
     assert all(
-        root.findtext(f"LineItem/LineTextL{number}") == "" for number in range(1, 7)
+        root.findtext(f"LineItem/LineTextL{number}") == "" for number in range(2, 7)
     )
     assert approved_invoice.sent_at is None
     party.name = "Changed recipient"
