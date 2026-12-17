@@ -35,10 +35,19 @@ jobs:
 
       - name: Comment on MVJ-1518
         env:
-          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-          JIRA_USER: kimmo.lehtonen@hel.fi
-          JIRA_INSTANCE: https://helsinkisolutionoffice.atlassian.net
           REPORT_FILE: backlog_report.md
           ASSIGNEE_ID: 61960ffa657a050070371a62
         run: |
-          python .github/scripts/post_comment.py
+          # Read report and add mention
+          REPORT=$(cat ${{ env.REPORT_FILE }})
+          BODY="[~${{ env.ASSIGNEE_ID }}] $(echo '$REPORT')"
+          
+          # Use TWG to post comment (requires twg CLI and auth)
+          # For now, save to artifact
+          echo "$BODY" > comment.txt
+      
+      - name: Upload report as artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: backlog-report
+          path: backlog_report.md

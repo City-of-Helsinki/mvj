@@ -22,8 +22,11 @@ if not JIRA_API_TOKEN:
 
 def get_jira_headers():
     """Return headers for Jira API calls."""
+    import base64
+    # Use Basic Auth: base64(email:token)
+    auth_str = base64.b64encode(f"{JIRA_USER}:{JIRA_API_TOKEN}".encode()).decode()
     return {
-        'Authorization': f'Bearer {JIRA_API_TOKEN}',
+        'Authorization': f'Basic {auth_str}',
         'Accept': 'application/json',
         'Content-Type': 'application/json'
     }
@@ -39,15 +42,13 @@ def read_report(filename: str) -> str:
 
 def post_comment(issue_key: str, body: str, mention_account_id: str = None) -> bool:
     """Post comment to Jira issue."""
-    url = f"{JIRA_INSTANCE}/rest/api/3/issue/{issue_key}/comments"
+    url = f"{JIRA_INSTANCE}/rest/api/2/issue/{issue_key}/comments"
     
     # Build mention prefix if assignee ID provided
     mention_prefix = ""
     if mention_account_id:
         mention_prefix = f"[~{mention_account_id}] "
     
-    # Jira API expects "content" in ADF (Atlassian Document Format)
-    # For markdown, we use the body directly with format: markdown
     payload = {
         "body": mention_prefix + body
     }
