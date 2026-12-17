@@ -27,3 +27,4 @@
 /tmp_backups_for_db_restore/
 .mypy_cache
 coverage.xml
+twg_temp/
