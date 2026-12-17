@@ -1,0 +1,44 @@
+name: Backlog Intelligence Report
+
+on:
+  schedule:
+    # Every Tuesday at 8:00 AM UTC (10:00 AM Helsinki time in winter, 11:00 AM in summer)
+    - cron: '0 8 * * 2'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  backlog-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Generate Backlog Intelligence Report
+        id: report
+        env:
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_USER: kimmo.lehtonen@hel.fi
+          JIRA_INSTANCE: https://helsinkisolutionoffice.atlassian.net
+          SPRINT_ID: 70
+          ASSIGNEE_ID: 61960ffa657a050070371a62
+        run: |
+          python .github/scripts/backlog_intelligence.py
+
+      - name: Comment on MVJ-1518
+        env:
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_USER: kimmo.lehtonen@hel.fi
+          JIRA_INSTANCE: https://helsinkisolutionoffice.atlassian.net
+          REPORT_FILE: backlog_report.md
+          ASSIGNEE_ID: 61960ffa657a050070371a62
+        run: |
+          python .github/scripts/post_comment.py
