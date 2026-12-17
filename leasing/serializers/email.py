@@ -22,7 +22,8 @@ class EmailLogSerializer(EnumSupportSerializerMixin, serializers.ModelSerializer
 class SendEmailSerializer(EnumSupportSerializerMixin, serializers.Serializer):
     type = EnumField(enum=EmailLogType, required=True)
     recipients = PrimaryKeyRelatedField(many=True, queryset=User.objects.all())
-    text = serializers.CharField()
+    text = serializers.CharField(allow_null=True, allow_blank=True)
+    scheduled_date = serializers.DateTimeField(required=False, allow_null=True)
     lease = InstanceDictPrimaryKeyRelatedField(
         instance_class=Lease,
         queryset=Lease.objects.all(),
