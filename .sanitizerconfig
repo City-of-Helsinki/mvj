@@ -417,6 +417,7 @@ strategy:
     name: null
   landuse_invoice:
     agreement_id: null
+    bill_text: mvj.paragraph_if_exist
     billed_amount: null
     created_at: null
     due_date: null
@@ -438,6 +439,7 @@ strategy:
     id: null
     invoice_id: null
     item_type: null
+    line_text: null
     modified_at: null
   landuse_invoicerecipient:
     agreement_party_id: null
