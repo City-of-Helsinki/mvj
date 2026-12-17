@@ -28,3 +28,7 @@
 .mypy_cache
 coverage.xml
 twg_temp/
+
+# Workspace configs
+*.code-workspace
+mvj-multi-root.code-workspace
