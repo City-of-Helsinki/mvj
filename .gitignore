@@ -32,3 +32,9 @@ twg_temp/
 # Workspace configs
 *.code-workspace
 mvj-multi-root.code-workspace
+
+# Agent configurations (session-specific, not versioned)
+*.agent.conf*
+*-agent.conf*
+.claude/
+.github/agents/
