@@ -1,9 +1,13 @@
 import json
+from datetime import datetime
+from datetime import timezone as datetime_timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import reverse
 from django.utils import timezone
@@ -11,8 +15,51 @@ from rest_framework import status
 
 from leasing.enums import EmailLogType, PollutedLandRentConditionState
 from leasing.models import EmailLog
-from leasing.viewsets.email import send_constructability_reminder_email
+from leasing.viewsets.email import (
+    get_constructability_email_context,
+    send_constructability_reminder_email,
+)
+from users.models import User
 from utils.email import EmailMessageInput
+
+
+@pytest.mark.django_db
+def test_constructability_email_content(
+    lease_factory, lease_area_factory, lease_area_address_factory
+):
+    lease = lease_factory()
+    first_area = lease_area_factory(lease=lease, identifier="12345")
+    lease_area_address_factory(lease_area=first_area, address="Address 1")
+    lease_area_address_factory(lease_area=first_area, address="Address 2")
+    lease_area_address_factory(
+        lease_area=first_area, address="", postal_code="00000", city="Helsinki"
+    )
+
+    second_area = lease_area_factory(lease=lease, identifier="67890")
+    lease_area_address_factory(
+        lease_area=second_area,
+        address="Address 3",
+        postal_code="00000",
+        city="Helsinki",
+    )
+
+    user = User(first_name="User", last_name="Tester")
+
+    comment = "test comment"
+    context = get_constructability_email_context(lease, user, comment)
+
+    assert context == {
+        "lease_identifier": str(lease.identifier),
+        "lease_areas": [
+            {"identifier": "12345", "addresses": "Address 1 - Address 2"},
+            {
+                "identifier": "67890",
+                "addresses": "Address 3, 00000 Helsinki",
+            },
+        ],
+        "comment": comment,
+        "sender_name": "User Tester",
+    }
 
 
 @pytest.mark.django_db
@@ -65,15 +112,91 @@ def test_send_email(django_db_setup, client, lease_test_data, user_factory):
             response.data,
         )
 
+    sent_email = mock_send_email.call_args.args[0]
+    assert sent_email["from_email"] == settings.DEFAULT_NO_REPLY_FROM_EMAIL
+    assert mock_send_email.call_args.kwargs["body_is_html"] is True
+    assert sent_email["cc"] == [user.email]
+
     # Details are logged to EmailLog
     email_log = EmailLog.objects.get(object_id=lease.id, user_id=user.id)
     assert email_log.content_object == lease
     assert email_log.type == EmailLogType.CONSTRUCTABILITY
     assert email_log.user == user
-    assert email_log.text == email_body
+    assert email_log.text == sent_email["body"]
 
     # Email was only sent to users with an email address (user2)
     assert email_log.recipients.count() == 1
+
+
+@pytest.mark.django_db
+def test_send_email_with_attachments(client, lease_factory, user_factory):
+    user = user_factory(email="sender@example.com")
+    user.user_permissions.add(
+        Permission.objects.get(codename="view_lease", content_type__app_label="leasing")
+    )
+    recipient = user_factory(email="recipient@example.com")
+    lease = lease_factory()
+    data = {
+        "type": EmailLogType.CONSTRUCTABILITY,
+        "lease": lease.id,
+        "recipients": [recipient.id],
+        "text": "Test email text",
+    }
+    uploaded_file = SimpleUploadedFile(
+        "supporting-document.txt", b"file contents", content_type="text/plain"
+    )
+    client.force_login(user)
+
+    with patch("leasing.viewsets.email.send_email") as mock_send_email:
+        response = client.post(
+            reverse("v1:send-email"),
+            data={"data": json.dumps(data), "attachments": uploaded_file},
+        )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert mock_send_email.call_args.args[0]["attachments"] == [
+        ("supporting-document.txt", b"file contents", "text/plain")
+    ]
+
+
+@pytest.mark.django_db
+def test_send_email_scheduled(admin_client, user_factory, lease_factory):
+    """
+    Test sending a scheduled email. Ensures that a reminder email is also following the schedule.
+    """
+    recipient = user_factory(email="recipient@example.com")
+    lease = lease_factory()
+    scheduled_date = "2030-01-02T12:00:00Z"
+    data = {
+        "type": EmailLogType.CONSTRUCTABILITY,
+        "lease": lease.id,
+        "recipients": [recipient.id],
+        "text": "Test email text",
+        "scheduled_date": scheduled_date,
+    }
+
+    with patch("leasing.viewsets.email.schedule") as mock_schedule:
+        admin_client.post(
+            reverse("v1:send-email"),
+            data=json.dumps(data, cls=DjangoJSONEncoder),
+            content_type="application/json",
+        )
+
+    initial_schedule, reminder_schedule = mock_schedule.call_args_list
+    assert initial_schedule.args[0] == "leasing.viewsets.email.send_scheduled_email"
+    assert initial_schedule.kwargs == {
+        "next_run": datetime(2030, 1, 2, 12, tzinfo=datetime_timezone.utc),
+        "schedule_type": "O",
+    }
+    assert initial_schedule.args[1]["to"] == [recipient.email]
+    assert reminder_schedule.args[0] == (
+        "leasing.viewsets.email.send_constructability_reminder_email"
+    )
+    assert reminder_schedule.kwargs == {
+        "next_run": datetime(2030, 1, 16, 12, tzinfo=datetime_timezone.utc),
+        "schedule_type": "O",
+    }
+    assert reminder_schedule.args[1]["to"] == [recipient.email]
 
 
 @pytest.mark.django_db
@@ -188,7 +311,7 @@ def test_constructability_reminder_email_conditions(
     nonready_area.save()
     with patch("leasing.viewsets.email.send_email") as mock_send_email:
         send_constructability_reminder_email(email_input_dummy, lease.id)
-        mock_send_email.assert_called_once_with(email_input_dummy)
+        mock_send_email.assert_called_once_with(email_input_dummy, body_is_html=True)
 
     # Case 3: Archived areas are ignored, even if they have non-READY state
     lease.lease_areas.all().update(

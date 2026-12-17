@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MVJ 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:54+0200\n"
+"POT-Creation-Date: 2026-12-15 16:10+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fi\n"
@@ -3879,11 +3879,18 @@ msgstr "Kopioi valitun päätöksen valittuihin vuokrauksiin"
 msgid "Send email"
 msgstr "Lähetä sähköposti"
 
+msgid "Invalid JSON"
+msgstr "Virheellinen JSON"
+
 msgid "MVJ lease {} {}"
 msgstr "MVJ vuokraus {} {}"
 
 msgid "Reminder: {}"
 msgstr "Muistutus: {}"
+
+#, python-brace-format
+msgid "No email template is configured for type {email_type}."
+msgstr "Sähköpostityyppiä {email_type} ei ole määritelty."
 
 msgid "Can't create invoices if invoicing is not enabled."
 msgstr "Ei voi luoda laskuja jos laskutusta ei ole käynnistetty"
