@@ -56,6 +56,7 @@ env = environ.Env(
     EMAIL_BACKEND=(str, "anymail.backends.mailgun.EmailBackend"),
     EMAIL_FILE_PATH=(str, ""),
     DEFAULT_FROM_EMAIL=(str, "mvj@hel.fi"),
+    DEFAULT_NO_REPLY_FROM_EMAIL=(str, "mvj-no-reply@hel.fi"),
     FROM_EMAIL_PLOT_SEARCH=(str, ""),
     FROM_EMAIL_AREA_SEARCH=(str, ""),
     MAILGUN_API_KEY=(str, ""),
@@ -315,6 +316,7 @@ REST_FRAMEWORK = {
 }
 
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
+DEFAULT_NO_REPLY_FROM_EMAIL = env.str("DEFAULT_NO_REPLY_FROM_EMAIL")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 MVJ_EMAIL_FROM = DEFAULT_FROM_EMAIL
 FROM_EMAIL_PLOT_SEARCH = env.str("FROM_EMAIL_PLOT_SEARCH")
