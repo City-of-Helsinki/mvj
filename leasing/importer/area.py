@@ -319,10 +319,11 @@ AREA_IMPORT_TYPES: Dict[str, AreaImport] = {
         "metadata_columns": [
             "kaavayksikkotunnus",
             "kaavatunnus",
-            "tyyppi",
-            "luokka",
+            "tyyppi",  # area_source_enums.PlanUnitSourceType
+            "luokka",  # area_source_enums.PlanUnitSourceState
             "kayttotarkoitus",
             "rekisteriala",
+            "tonttijakotunnus",
         ],
         "query": """
         SELECT *, ST_AsText(ST_CollectionExtract(ST_MakeValid(ST_Transform(ST_CurveToLine(a.geom), 4326)), 3))
@@ -343,9 +344,9 @@ AREA_IMPORT_TYPES: Dict[str, AreaImport] = {
             "hyvaksymispvm",
             "voimaantulopvm",
             "laji_tunnus",
-            "laji_selite",
+            "laji_selite",  # area_source_enums.PlotDivisionSourceType
             "vaihe_tunnus",
-            "vaihe_selite",
+            "vaihe_selite",  # area_source_enums.PlotDivisionSourceState
         ],
         "query": """
         SELECT *, ST_AsText(ST_CollectionExtract(ST_MakeValid(ST_Transform(ST_CurveToLine(a.geom), 4326)), 3))
