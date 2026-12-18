@@ -1,3 +1,4 @@
+import logging
 from io import StringIO
 from typing import Callable
 
@@ -6,6 +7,11 @@ from django.core.management import call_command
 from django.utils import timezone
 
 from leasing.enums import AreaState, AreaType, PlanUnitStatus, PlotType
+from leasing.importer.area_source_enums import (
+    PlanUnitSourceState,
+    PlanUnitSourceType,
+    PlotDivisionSourceState,
+)
 from leasing.management.commands.attach_areas import get_lease_areas_by_identifier
 from leasing.models import LeaseArea, PlanUnit, Plot
 from leasing.models.area import Area
@@ -45,6 +51,7 @@ def test_attach_areas_to_lease_areas(
 
     area_float_value_as_string = "1234.75"
 
+    plan_unit_area.metadata["plot_division_identifier"] = plot_division_area.identifier
     for imported_area in (real_property_area, plan_unit_area):
         imported_area.metadata["area"] = area_float_value_as_string
         imported_area.save(update_fields=["metadata"])
@@ -127,6 +134,11 @@ def test_attach_areas_to_lease_areas(
     )
     assert plan_unit.plan_unit_type.name == plan_unit_area.metadata["type_name"]
     assert plan_unit.plan_unit_state.name == plan_unit_area.metadata["state_name"]
+    assert plan_unit.plan_unit_type.name == PlanUnitSourceType.PLOT_REGISTER_PLOT
+    assert plan_unit.plan_unit_state.name == PlanUnitSourceState.EFFECTIVE
+    assert (
+        plan_unit.plot_division_state.name == PlotDivisionSourceState.PARTIALLY_REPEALED
+    )
     assert plan_unit.plan_unit_status == PlanUnitStatus.PRESENT
     assert (
         plan_unit.plan_unit_intended_use.name
@@ -137,6 +149,130 @@ def test_attach_areas_to_lease_areas(
     assert PlanUnit.objects.filter(pk=contract_plan_unit.pk, in_contract=True).exists()
     assert not Plot.objects.filter(pk=extra_plot.pk).exists()
     assert not PlanUnit.objects.filter(pk=extra_plan_unit.pk).exists()
+
+
+@pytest.mark.django_db
+def test_attach_plan_unit_preserves_unknown_source_values(
+    lease_area_factory: Callable[..., LeaseArea],
+    area_with_intersects_test_data,
+    lease_test_data,
+):
+    area: Area = area_with_intersects_test_data["area"]
+    lease_area = lease_area_factory(
+        lease=lease_test_data["lease"],
+        identifier=area.get_land_identifier(),
+        area=1000,
+        section_area=1000,
+    )
+    imported_plan_unit = next(
+        candidate
+        for candidate in area_with_intersects_test_data["intersect_areas"]
+        if candidate.type == AreaType.PLAN_UNIT
+    )
+    plot_division = next(
+        candidate
+        for candidate in area_with_intersects_test_data["intersect_areas"]
+        if candidate.type == AreaType.PLOT_DIVISION
+    )
+    imported_plan_unit.metadata.update(
+        type_name="Future plan unit type",
+        state_name="Future plan unit state",
+        plot_division_identifier=plot_division.identifier,
+    )
+    imported_plan_unit.save(update_fields=["metadata"])
+    plot_division.metadata["state_name"] = "Future division state"
+    plot_division.save(update_fields=["metadata"])
+
+    call_command("attach_areas", stdout=StringIO())
+
+    plan_unit = lease_area.plan_units.get(in_contract=False)
+    assert plan_unit.plan_unit_type.name == "Future plan unit type"
+    assert plan_unit.plan_unit_state.name == "Future plan unit state"
+    assert plan_unit.plot_division_state.name == "Future division state"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("identifier", [None, "", "missing"])
+def test_attach_plan_unit_without_plot_division_identifier(
+    identifier,
+    lease_area_factory: Callable[..., LeaseArea],
+    area_with_intersects_test_data,
+    lease_test_data,
+    monkeypatch,
+):
+    lease: Lease = lease_test_data["lease"]
+    area: Area = area_with_intersects_test_data["area"]
+    imported_plan_unit = next(
+        candidate
+        for candidate in area_with_intersects_test_data["intersect_areas"]
+        if candidate.type == AreaType.PLAN_UNIT
+    )
+    lease_area = lease_area_factory(
+        lease=lease, identifier=area.get_land_identifier(), area=1000, section_area=1000
+    )
+
+    imported_plan_unit.metadata["plot_division_identifier"] = "2009"
+    imported_plan_unit.save(update_fields=["metadata"])
+    call_command("attach_areas", stdout=StringIO())
+    plan_unit = lease_area.plan_units.get(in_contract=False)
+    assert plan_unit.plot_division_identifier is not None
+
+    if identifier == "missing":
+        del imported_plan_unit.metadata["plot_division_identifier"]
+    else:
+        imported_plan_unit.metadata["plot_division_identifier"] = identifier
+    imported_plan_unit.save(update_fields=["metadata"])
+    with monkeypatch.context() as lookup:
+        lookup.setattr(
+            "leasing.management.commands.attach_areas.get_most_overlapping_plot_division",
+            lambda _: pytest.fail("Unexpected plot division geometry lookup"),
+        )
+        call_command("attach_areas", stdout=StringIO())
+        call_command("attach_areas", stdout=StringIO())
+
+    updated = lease_area.plan_units.get(in_contract=False)
+    assert updated.pk == plan_unit.pk
+    assert updated.geometry == imported_plan_unit.geometry
+    assert updated.plot_division_identifier is None
+    assert updated.plot_division_date_of_approval is None
+    assert updated.plot_division_effective_date is None
+    assert updated.plot_division_state is None
+
+
+@pytest.mark.django_db
+def test_attach_plan_unit_without_overlapping_plot_division(
+    lease_area_factory: Callable[..., LeaseArea],
+    area_with_intersects_test_data,
+    lease_test_data,
+    caplog,
+):
+    lease: Lease = lease_test_data["lease"]
+    area: Area = area_with_intersects_test_data["area"]
+    lease_area = lease_area_factory(
+        lease=lease, identifier=area.get_land_identifier(), area=1000, section_area=1000
+    )
+    imported_plan_unit = next(
+        candidate
+        for candidate in area_with_intersects_test_data["intersect_areas"]
+        if candidate.type == AreaType.PLAN_UNIT
+    )
+    imported_plan_unit.metadata["plot_division_identifier"] = "2009"
+    imported_plan_unit.save(update_fields=["metadata"])
+    Area.objects.filter(type=AreaType.PLOT_DIVISION).delete()
+
+    with caplog.at_level(
+        logging.DEBUG, logger="leasing.management.commands.attach_areas"
+    ):
+        call_command("attach_areas", stdout=StringIO(), verbosity=2)
+
+    plan_unit = lease_area.plan_units.get(in_contract=False)
+    assert plan_unit.plot_division_identifier is None
+    assert plan_unit.plot_division_state is None
+    assert (
+        "leasing.management.commands.attach_areas",
+        logging.DEBUG,
+        f"No overlapping plot division found for imported plan unit #{imported_plan_unit.pk}",
+    ) in caplog.record_tuples
 
 
 @pytest.mark.django_db
