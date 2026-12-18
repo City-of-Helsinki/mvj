@@ -480,13 +480,13 @@ class PlanUnitIntendedUse(NameModel):
 
 
 class PlanUnit(Land, MasterLandItemMixin):
-    """Plan plots are like the atoms of city plans.
+    """Plan units are like the atoms of city detailed plans (asemakaava).
 
-    Plan plots are the plan specialization of land areas. While one
+    Plan units are the plan specialization of land areas. While one
     could say that they come before the parcel specializations of land
     areas, they may be planned according to preexisting land areas.
-    Plan plots differ from parcels in that they cannot be physically
-    owned. Plan plots can be divided (tonttijako).
+    Plan units differ from parcels in that they cannot be physically
+    owned. Plan units can be divided with plot division (tonttijako).
 
     In Finnish: Kaavayksikkö
     """

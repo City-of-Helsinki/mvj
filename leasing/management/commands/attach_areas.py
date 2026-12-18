@@ -139,14 +139,13 @@ def process_imported_lease_area(
         return
 
     lease_area.geometry = imported_lease_area.geometry
-
     imported_state = LEASE_AREA_STATE_BY_METADATA_NAME.get(
         imported_lease_area.metadata.get("state_name", "").upper()
     )
     if imported_state is not None:
         lease_area.state = imported_state
-    lease_area.save()
 
+    lease_area.save()
     try:
         intersected_areas = get_intersected_areas(imported_lease_area)
     except InternalError:
@@ -208,12 +207,14 @@ def process_intersected_area(
         AreaType.REAL_PROPERTY,
         AreaType.UNSEPARATED_PARCEL,
     ):
-        return save_plot(lease, lease_area, imported_area, intersection), None
+        plot_id = save_plot(lease, lease_area, imported_area, intersection)
+        return (plot_id, None)
 
     if imported_area.type == AreaType.PLAN_UNIT:
-        return None, save_plan_unit(lease, lease_area, imported_area, intersection)
+        plan_unit_id = save_plan_unit(lease, lease_area, imported_area, intersection)
+        return (None, plan_unit_id)
 
-    return None, None
+    return (None, None)
 
 
 def get_significant_intersection(
@@ -284,14 +285,22 @@ def save_plan_unit(
     imported_area: Area,
     intersection: GEOSGeometry,
 ) -> int | None:
-    """Synchronize an imported plan unit when plot-division context is available."""
-    plot_division_area = get_most_overlapping_plot_division(imported_area)
-    if not plot_division_area or plot_division_area.interarea <= 0:
-        return None
+    """Synchronize a plan unit and optional plot-division context."""
+    plot_division_area = None
+    plot_division_state = None
+    if imported_area.metadata.get("plot_division_identifier"):
+        plot_division_area = get_most_overlapping_plot_division(imported_area)
+        if plot_division_area and plot_division_area.interarea > 0:
+            plot_division_state, _ = PlotDivisionState.objects.get_or_create(
+                name=plot_division_area.metadata.get("state_name")
+            )
+        else:
+            LOG.debug(
+                "No overlapping plot division found for imported plan unit #%s",
+                imported_area.pk,
+            )
+            plot_division_area = None
 
-    plot_division_state, _ = PlotDivisionState.objects.get_or_create(
-        name=plot_division_area.metadata.get("state_name")
-    )
     plan_unit_type, _ = PlanUnitType.objects.get_or_create(
         name=imported_area.metadata.get("type_name")
     )
@@ -308,12 +317,18 @@ def save_plan_unit(
         "area": int(float(imported_area.metadata.get("area"))),
         "section_area": int(intersection.area),
         "geometry": imported_area.geometry,
-        "plot_division_identifier": plot_division_area.identifier,
-        "plot_division_date_of_approval": plot_division_area.metadata.get(
-            "date_of_approval"
+        "plot_division_identifier": (
+            plot_division_area.identifier if plot_division_area else None
         ),
-        "plot_division_effective_date": plot_division_area.metadata.get(
-            "effective_date"
+        "plot_division_date_of_approval": (
+            plot_division_area.metadata.get("date_of_approval")
+            if plot_division_area
+            else None
+        ),
+        "plot_division_effective_date": (
+            plot_division_area.metadata.get("effective_date")
+            if plot_division_area
+            else None
         ),
         "plot_division_state": plot_division_state,
         "detailed_plan_identifier": get_detailed_plan_identifier(imported_area),

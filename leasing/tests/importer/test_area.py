@@ -8,7 +8,13 @@ import pytest
 from django.contrib.gis import geos
 
 from leasing.enums import AreaType
-from leasing.importer.area import AreaImporter
+from leasing.importer.area import AREA_IMPORT_TYPES, AreaImporter
+from leasing.importer.area_source_enums import (
+    PlanUnitSourceState,
+    PlanUnitSourceType,
+    PlotDivisionSourceState,
+    PlotDivisionSourceType,
+)
 from leasing.models.area import Area, AreaSource
 
 AREA_IMPORT = {
@@ -206,6 +212,80 @@ def test_get_plan_unit_areas_filters_by_detailed_plan_identifier(
     )
     assert result is areas.filter.return_value
     areas.filter.assert_called_once_with(metadata__detailed_plan_identifier="12345")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("source_type", "source_state"),
+    [
+        (
+            PlanUnitSourceType.PLOT_REGISTER_PLOT.value,
+            PlanUnitSourceState.EFFECTIVE.value,
+        ),
+        (
+            # ensure that unknown source values are handled correctly
+            "Future plan unit type",
+            "Future plan unit state",
+        ),
+    ],
+)
+def test_process_rows_imports_plan_unit_without_plot_division_identifier(
+    area_importer, area_source_factory, source_type, source_state
+):
+    source = area_source_factory()
+    row = SimpleNamespace(
+        id=1,
+        kaavayksikkotunnus="12345678912345",
+        kaavatunnus="12345",
+        tyyppi=source_type,
+        luokka=source_state,
+        kayttotarkoitus="Asuminen",
+        rekisteriala="100",
+        tonttijakotunnus=None,
+        geom_text="MULTIPOLYGON (((24.9 60.2, 24.9 60.21, 24.91 60.21, 24.9 60.2)))",
+    )
+
+    for _ in range(2):
+        assert area_importer.process_rows(
+            [row], AREA_IMPORT_TYPES["plan_unit"], source, []
+        ) == [row.kaavayksikkotunnus]
+
+    imported_area = Area.objects.get(type=AreaType.PLAN_UNIT, source=source)
+    assert imported_area.metadata["plot_division_identifier"] is None
+    assert imported_area.metadata["detailed_plan_identifier"] == "12345"
+    assert imported_area.metadata["type_name"] == source_type
+    assert imported_area.metadata["state_name"] == source_state
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("source_type", "source_state"),
+    [
+        (PlotDivisionSourceType.EMPTY.value, PlotDivisionSourceState.PENDING.value),
+        ("Future division type", "Future division state"),
+    ],
+)
+def test_process_rows_preserves_plot_division_source_values(
+    area_importer, area_source_factory, source_type, source_state
+):
+    source = area_source_factory()
+    row = SimpleNamespace(
+        id=1,
+        tonttijakotunnus="division-1",
+        hyvaksymispvm=None,
+        voimaantulopvm=None,
+        laji_tunnus="1",
+        laji_selite=source_type,
+        vaihe_tunnus="1",
+        vaihe_selite=source_state,
+        geom_text="MULTIPOLYGON (((24.9 60.2, 24.9 60.21, 24.91 60.21, 24.9 60.2)))",
+    )
+
+    area_importer.process_rows([row], AREA_IMPORT_TYPES["plot_division"], source, [])
+
+    imported_area = Area.objects.get(type=AreaType.PLOT_DIVISION, source=source)
+    assert imported_area.metadata["type_name"] == source_type
+    assert imported_area.metadata["state_name"] == source_state
 
 
 def test_update_or_create_areas_persists_valid_area(area_importer):
