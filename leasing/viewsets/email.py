@@ -84,6 +84,7 @@ class SendEmailView(APIView):
             user=request.user,
             text=email_body,
             content_object=lease,
+            scheduled_date=scheduled_date,
         )
 
         recipient: User
