@@ -20,6 +20,9 @@ class EmailLog(TimeStampedSafeDeleteModel):
         User, related_name="emaillogs", verbose_name=_("User"), on_delete=models.PROTECT
     )
     text = models.TextField(verbose_name=_("Text"), null=True, blank=True)
+    scheduled_date = models.DateTimeField(
+        verbose_name=_("Scheduled date"), null=True, blank=True
+    )
     sent_at = models.DateTimeField(
         verbose_name=_("Time created"), null=True, blank=True
     )
