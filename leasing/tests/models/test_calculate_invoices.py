@@ -107,7 +107,11 @@ def test_calculate_invoices_one_tenant(
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize(
+    "shared_billing_contact", [False, True], ids=["separate-contacts", "shared-contact"]
+)
 def test_calculate_invoices_two_tenants(
+    shared_billing_contact,
     django_db_setup,
     lease_factory,
     tenant_factory,
@@ -153,6 +157,16 @@ def test_calculate_invoices_two_tenants(
         start_date=date(year=2000, month=1, day=1),
     )
 
+    if shared_billing_contact:
+        billing_contact = contact_factory(type=ContactType.PERSON)
+        for tenant in (tenant1, tenant2):
+            tenant_contact_factory(
+                type=TenantContactType.BILLING,
+                tenant=tenant,
+                contact=billing_contact,
+                start_date=date(year=2000, month=1, day=1),
+            )
+
     rent = rent_factory(
         lease=lease,
         type=RentType.FIXED,
@@ -197,6 +211,21 @@ def test_calculate_invoices_two_tenants(
     invoice_data = lease.calculate_invoices(period_rents)
 
     assert len(invoice_data) == 1
+    if shared_billing_contact:
+        # Rent invoices are intentionally grouped by billing contact, not by
+        # tenant. The shared contact receives one invoice for the combined amount
+        # and handles its payment. Each row still records which tenant was charged,
+        # but payments are tracked against the invoice, not individual tenant rows.
+        (invoice,) = invoice_data[0]
+        assert invoice["recipient"] == billing_contact
+        assert invoice["billed_amount"] == Decimal(1000)
+        assert len(invoice["rows"]) == 2
+        assert {row["tenant"]: row["amount"] for row in invoice["rows"]} == {
+            tenant1: Decimal(500),
+            tenant2: Decimal(500),
+        }
+        return
+
     assert len(invoice_data[0]) == 2
     assert invoice_data[0][0]["billed_amount"] == Decimal(500)
     assert invoice_data[0][1]["billed_amount"] == Decimal(500)

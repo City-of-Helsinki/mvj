@@ -82,6 +82,11 @@ If using a devcontainer, be wary of overlap in variable values between
 Docker env is updated when you build the container, and local settings is read
 on every restart of the Django app.
 
+`FLAG_REUSABLE_PAYMENT_REFERENCES` defaults to `False`. Set it to `True` to use
+reusable SAP payment references based on the lease and billing recipient for new
+invoice exports. Previously exported invoices retain their original references,
+including after the flag is changed.
+
 ### Django debug toolbar
 
 The django-debug-toolbar is helpful for deeper debugging of e.g. SQL query
