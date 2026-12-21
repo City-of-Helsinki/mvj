@@ -109,12 +109,12 @@ def get_lease_areas_by_identifier(lease: Lease) -> dict[str, LeaseArea]:
     selected_lease_areas: dict[str, LeaseArea] = {}
     for identifier, lease_areas in lease_areas_by_identifier.items():
         if len(lease_areas) > 1:
-            error_message = (
+            warning = (
                 f"Lease #{lease.pk} {lease.identifier} has multiple active lease "
                 f"areas with normalized identifier {identifier}: "
                 f"{', '.join(f'#{lease_area.pk}' for lease_area in lease_areas)}"
             )
-            LOG.error(error_message)
+            LOG.warning(warning)
 
         selected_lease_areas[identifier] = lease_areas[0]
 
