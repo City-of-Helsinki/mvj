@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 16:10+0200\n"
+"POT-Creation-Date: 2026-12-21 12:10+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1915,6 +1915,9 @@ msgstr "Detaljplaner"
 
 msgid "Email log type"
 msgstr "Typ av e-postlogg"
+
+msgid "Scheduled date"
+msgstr ""
 
 msgctxt "Model name"
 msgid "Email log"
@@ -3863,6 +3866,14 @@ msgstr "Påminnelse: {}"
 
 #, python-brace-format
 msgid "No email template is configured for type {email_type}."
+msgstr ""
+
+msgid ""
+"The email could not be sent because its attachments did not pass the file "
+"scan."
+msgstr ""
+
+msgid "Email not sent: {}"
 msgstr ""
 
 msgid "Can't create invoices if invoicing is not enabled."

@@ -245,7 +245,7 @@ def _mock_scan_file_task_safe(scan_status_id: int) -> None:
     """
     Run virus scan with a mocked response for a safe file.
     """
-    with patch("file_operations.models.filescan.requests.post") as mock_post:
+    with patch("file_operations.scanner.requests.post") as mock_post:
         mock_post.return_value.status_code = http_status.HTTP_200_OK
         mock_post.return_value.json.return_value = {
             "success": True,
@@ -266,7 +266,7 @@ def _mock_scan_file_task_error(scan_status_id: int) -> None:
     """
     Run virus scan with a mocked response for a failed scan.
     """
-    with patch("file_operations.models.filescan.requests.post") as mock_post:
+    with patch("file_operations.scanner.requests.post") as mock_post:
         mock_post.return_value.status_code = 500
         mock_post.return_value.json.return_value = {
             "success": False,
@@ -279,7 +279,7 @@ def _mock_scan_file_task_unsafe(scan_status_id: int) -> None:
     """
     Run virus scan with a mocked response for an unsafe file.
     """
-    with patch("file_operations.models.filescan.requests.post") as mock_post:
+    with patch("file_operations.scanner.requests.post") as mock_post:
         mock_post.return_value.status_code = http_status.HTTP_200_OK
         mock_post.return_value.json.return_value = {
             "success": True,
