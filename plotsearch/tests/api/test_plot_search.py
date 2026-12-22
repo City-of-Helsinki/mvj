@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 
@@ -193,8 +194,8 @@ def test_plot_search_create(
         "subtype": plot_search_test_data.subtype.id,
         "stage": plot_search_test_data.stage.id,
         "preparer": user.id,
-        "begin_at": timezone.now() + timezone.timedelta(days=30),
-        "end_at": timezone.now() + timezone.timedelta(days=60),
+        "begin_at": timezone.now() + datetime.timedelta(days=30),
+        "end_at": timezone.now() + datetime.timedelta(days=60),
         "search_class": SearchClass.PLOT_SEARCH,
         "plot_search_targets": [
             {
@@ -248,7 +249,7 @@ def test_plot_search_update(
         is_master=True,
     )
 
-    updated_end_at = plot_search_test_data.end_at + timezone.timedelta(days=30)
+    updated_end_at = plot_search_test_data.end_at + datetime.timedelta(days=30)
 
     data = {
         "name": get_random_string(length=12),
@@ -305,7 +306,7 @@ def test_plot_search_delete_target(
         target_type=PlotSearchTargetType.SEARCHABLE,
     )
 
-    updated_end_at = plot_search_test_data.end_at + timezone.timedelta(days=30)
+    updated_end_at = plot_search_test_data.end_at + datetime.timedelta(days=30)
 
     data = {
         "name": get_random_string(length=12),
