@@ -19,7 +19,13 @@ from rest_framework.response import Response
 from rest_framework_gis.filters import InBBoxFilter
 
 from field_permissions.viewsets import FieldPermissionsViewsetMixin
-from leasing.enums import LeaseState, LocationType, PreparationState, RentType
+from leasing.enums import (
+    AreaState,
+    LeaseState,
+    LocationType,
+    PreparationState,
+    RentType,
+)
 from leasing.filters import (
     DistrictFilter,
     IntendedUseFilter,
@@ -592,13 +598,15 @@ class LeaseViewSet(FieldPermissionsViewsetMixin, AtomicTransactionModelViewSet):
 
         if PreparationState.MISSING_LEASE_AREA_GEOMETRY.value in preparation_state:
             queryset = (
-                # Only shows leases which have active lease areas with missing geometry.
+                # Only shows leases which have active lease areas with missing geometry
+                # and areas with geometries in preparation state.
                 queryset.filter(
                     Exists(
                         LeaseArea.objects.filter(
                             lease_id=OuterRef("pk"),
                             archived_at__isnull=True,
-                            geometry__isnull=True,
+                        ).filter(
+                            Q(geometry__isnull=True) | Q(state=AreaState.IN_PREPARATION)
                         )
                     )
                 )

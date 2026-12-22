@@ -1,9 +1,10 @@
 import datetime
 
 import pytest
+from django.contrib.gis.geos import MultiPolygon
 from django.urls import reverse
 
-from leasing.enums import ContactType, TenantContactType
+from leasing.enums import AreaState, ContactType, PreparationState, TenantContactType
 
 
 @pytest.mark.django_db
@@ -194,3 +195,35 @@ def test_invalid_advanced_filter_does_not_bypass_valid_search_filters(
     )
     assert response.status_code == 200
     assert response.data["count"] == 0
+
+
+@pytest.mark.django_db
+def test_missing_lease_area_geometry_filter(
+    admin_client, lease_factory, lease_area_factory
+):
+    lease_in_preparation = lease_factory(start_date=datetime.date(2027, 1, 1))
+    lease_area_factory(
+        lease=lease_in_preparation,
+        state=AreaState.IN_PREPARATION,
+        geometry=MultiPolygon(),
+    )
+
+    lease_without_geometry = lease_factory(start_date=datetime.date(2027, 1, 1))
+    lease_area_factory(lease=lease_without_geometry, geometry=None)
+
+    lease_with_geometry = lease_factory(start_date=datetime.date(2027, 1, 1))
+    lease_area_factory(
+        lease=lease_with_geometry,
+        state=AreaState.ACTIVE,
+        geometry=MultiPolygon(),
+    )
+
+    response = admin_client.get(
+        reverse("v1:lease-list"),
+        data={"preparation_state": PreparationState.MISSING_LEASE_AREA_GEOMETRY.value},
+    )
+
+    assert response.status_code == 200
+    assert response.data["count"] == 2
+    assert response.data["results"][0]["id"] == lease_in_preparation.id
+    assert response.data["results"][1]["id"] == lease_without_geometry.id
