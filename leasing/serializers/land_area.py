@@ -4,7 +4,6 @@ from rest_framework_gis.fields import GeometryField
 
 from field_permissions.serializers import FieldPermissionsSerializerMixin
 from file_operations.serializers.mixins import FileSerializerMixin
-from leasing.enums import AreaState
 from leasing.models import ConstructabilityDescription, Decision
 from leasing.models.land_area import (
     CustomDetailedPlan,
@@ -573,13 +572,7 @@ class LeaseAreaWithGeometryListSerializer(LeaseAreaListSerializer):
             "archived_at",
             "archived_note",
             "geometry",
-        )
-
-
-class FilterPreparationAreasListSerializer(serializers.ListSerializer):
-    def to_representation(self, data):
-        return super().to_representation(
-            [area for area in data.all() if area.state != AreaState.IN_PREPARATION]
+            "state",
         )
 
 
@@ -588,12 +581,12 @@ class LeaseAreaSuccinctWithGeometryListSerializer(LeaseAreaListSerializer):
 
     class Meta:
         model = LeaseArea
-        list_serializer_class = FilterPreparationAreasListSerializer
         fields = (
             "id",
             "identifier",
             "geometry",
             "archived_at",
+            "state",
         )
 
 
