@@ -1,22 +1,27 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from datetime import timezone as datetime_timezone
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
+import requests
 from django.conf import settings
 from django.contrib.auth.models import Permission
-from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import reverse
 from django.utils import timezone
+from django_q.models import OrmQ
+from django_q.signing import SignedPackage
 from rest_framework import status
 
+from file_operations.errors import FileUnsafeError
 from leasing.enums import EmailLogType, PollutedLandRentConditionState
 from leasing.models import EmailLog
 from leasing.viewsets.email import (
+    _scan_attachments,
     get_constructability_email_context,
+    process_email_request,
     send_constructability_reminder_email,
 )
 from users.models import User
@@ -95,22 +100,27 @@ def test_send_email(django_db_setup, client, lease_test_data, user_factory):
     client.login(username="test_user", password="test_password")
     url = reverse("v1:send-email")
 
-    with patch(
-        "leasing.viewsets.email.send_email",
-        return_value=MagicMock(status_code=200),
-    ) as mock_send_email:
+    with (
+        patch("leasing.viewsets.email.async_task") as mock_task,
+        patch("leasing.viewsets.email.send_email") as mock_send_email,
+        patch("leasing.viewsets.email.schedule"),
+    ):
         response = client.post(
             url,
             data=json.dumps(data, cls=DjangoJSONEncoder),
             content_type="application/json",
         )
 
-        # Email has been sent successfully
-        assert mock_send_email.call_count == 1, "Email should be sent"
+        mock_send_email.assert_not_called()
         assert response.status_code == 200, "%s %s" % (
             response.status_code,
             response.data,
         )
+        assert response.data == {"started": True}
+        task, *args = mock_task.call_args.args
+        assert task is process_email_request
+        task(*args)
+        mock_send_email.assert_called_once()
 
     sent_email = mock_send_email.call_args.args[0]
     assert sent_email["from_email"] == settings.DEFAULT_NO_REPLY_FROM_EMAIL
@@ -129,7 +139,28 @@ def test_send_email(django_db_setup, client, lease_test_data, user_factory):
 
 
 @pytest.mark.django_db
-def test_send_email_with_attachments(client, lease_factory, user_factory):
+@pytest.mark.parametrize(
+    "scan_enabled,scan_result,scheduled",
+    [
+        (False, "timeout", False),
+        (True, "clean", False),
+        (True, "clean", True),
+        (True, "infected", False),
+        (True, "infected", True),
+        (True, "timeout", True),
+        (True, "invalid", False),
+    ],
+)
+def test_send_email_with_attachments(
+    client,
+    lease_factory,
+    user_factory,
+    settings,
+    scan_enabled,
+    scan_result,
+    scheduled,
+):
+    settings.FLAG_FILE_SCAN = scan_enabled
     user = user_factory(email="sender@example.com")
     user.user_permissions.add(
         Permission.objects.get(codename="view_lease", content_type__app_label="leasing")
@@ -142,21 +173,166 @@ def test_send_email_with_attachments(client, lease_factory, user_factory):
         "recipients": [recipient.id],
         "text": "Test email text",
     }
+    if scheduled:
+        data["scheduled_date"] = (timezone.now() + timedelta(days=1)).isoformat()
     uploaded_file = SimpleUploadedFile(
         "supporting-document.txt", b"file contents", content_type="text/plain"
     )
     client.force_login(user)
 
-    with patch("leasing.viewsets.email.send_email") as mock_send_email:
+    with (
+        patch("leasing.viewsets.email.send_email") as mock_send_email,
+        patch("leasing.viewsets.email.schedule") as mock_schedule,
+        patch("leasing.viewsets.email.async_task") as mock_task,
+        patch("requests.post") as mock_scan,
+    ):
+        if scan_result == "timeout":
+            mock_scan.side_effect = requests.Timeout
+        mock_scan.return_value.status_code = status.HTTP_200_OK
+        mock_scan.return_value.json.return_value = {
+            "success": True,
+            "data": {
+                "result": (
+                    []
+                    if scan_result == "invalid"
+                    else [{"is_infected": scan_result == "infected"}]
+                ),
+            },
+        }
         response = client.post(
             reverse("v1:send-email"),
             data={"data": json.dumps(data), "attachments": uploaded_file},
         )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == {"started": True}
+        mock_scan.assert_not_called()
+        mock_send_email.assert_not_called()
+        mock_schedule.assert_not_called()
+        task, *args = mock_task.call_args.args
+        assert args[1] == [("supporting-document.txt", b"file contents", "text/plain")]
+        task(*args)
+
+    if scan_enabled:
+        mock_scan.assert_called_once()
+        assert mock_scan.call_args.kwargs["files"]["FILES"][1] == b"file contents"
+    else:
+        mock_scan.assert_not_called()
+
+    if scan_enabled and scan_result != "clean":
+        mock_send_email.assert_called_once()
+        notification = mock_send_email.call_args.args[0]
+        assert notification["to"] == [user.email]
+        assert notification["attachments"] == []
+        assert ("malware" in notification["body"]) == (scan_result == "infected")
+        mock_schedule.assert_not_called()
+        assert EmailLog.objects.filter(user=user, object_id=lease.id).exists()
+        return
+
+    attachments = [("supporting-document.txt", b"file contents", "text/plain")]
+    if scheduled:
+        mock_send_email.assert_not_called()
+        assert mock_schedule.call_count == 2
+    else:
+        mock_send_email.assert_called_once()
+        assert mock_send_email.call_args.args[0]["attachments"] == attachments
+        mock_schedule.assert_called_once()
+    reminder_call = mock_schedule.call_args_list[-1]
+    assert reminder_call.args[1]["attachments"] == []
+    if scheduled:
+        assert mock_schedule.call_args_list[0].args[1]["attachments"] == attachments
+
+
+def test_all_attachments_must_be_clean(settings):
+    settings.FLAG_FILE_SCAN = True
+
+    with patch("leasing.viewsets.email.scan_file") as mock_scan:
+        mock_scan.side_effect = [{"is_infected": False}, {"is_infected": True}]
+        with pytest.raises(FileUnsafeError):
+            _scan_attachments(
+                [
+                    ("first.txt", b"first", "text/plain"),
+                    ("second.txt", b"second", "text/plain"),
+                ]
+            )
+
+    assert mock_scan.call_count == 2
+
+
+@pytest.mark.django_db
+def test_queued_email_contains_attachment_bytes(
+    admin_client, lease_factory, user_factory
+):
+    recipient = user_factory(email="recipient@example.com")
+    lease = lease_factory()
+    data = {
+        "type": EmailLogType.CONSTRUCTABILITY,
+        "lease": lease.id,
+        "recipients": [recipient.id],
+        "text": "Test email text",
+    }
+    uploaded_file = SimpleUploadedFile("test.txt", b"file contents", "text/plain")
+
+    response = admin_client.post(
+        reverse("v1:send-email"),
+        data={"data": json.dumps(data), "attachments": uploaded_file},
+    )
 
     assert response.status_code == status.HTTP_200_OK
-    assert mock_send_email.call_args.args[0]["attachments"] == [
-        ("supporting-document.txt", b"file contents", "text/plain")
-    ]
+    task = SignedPackage.loads(OrmQ.objects.get().payload)
+    assert task["func"] is process_email_request
+    assert task["args"][1] == [("test.txt", b"file contents", "text/plain")]
+    with (
+        patch("leasing.viewsets.email.send_email") as mock_send_email,
+        patch("leasing.viewsets.email.schedule") as mock_schedule,
+    ):
+        task["func"](*task["args"], **task["kwargs"])
+
+    assert mock_send_email.call_args.args[0]["attachments"] == task["args"][1]
+    assert mock_schedule.call_args.args[1]["attachments"] == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("delete_log", [False, True])
+def test_queued_email_does_not_depend_on_log(
+    admin_client, lease_factory, user_factory, delete_log
+):
+    recipient = user_factory(email="recipient@example.com")
+    lease = lease_factory()
+    scheduled_date = timezone.now() + timedelta(days=1)
+    data = {
+        "type": EmailLogType.CONSTRUCTABILITY,
+        "lease": lease.id,
+        "recipients": [recipient.id],
+        "text": "Original message",
+        "scheduled_date": scheduled_date.isoformat(),
+    }
+
+    with (
+        patch("leasing.viewsets.email.async_task") as mock_task,
+        patch("leasing.viewsets.email.schedule") as mock_schedule,
+    ):
+        response = admin_client.post(
+            reverse("v1:send-email"),
+            data=json.dumps(data, cls=DjangoJSONEncoder),
+            content_type="application/json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+        email_log = EmailLog.objects.get(object_id=lease.id)
+        original_body = email_log.text
+        if delete_log:
+            email_log.delete()
+        else:
+            email_log.text = "Changed message"
+            email_log.scheduled_date = timezone.now() + timedelta(days=7)
+            email_log.save()
+
+        task, *args = mock_task.call_args.args
+        task(*args)
+
+    initial_schedule, reminder_schedule = mock_schedule.call_args_list
+    assert initial_schedule.args[1]["body"] == original_body
+    assert initial_schedule.kwargs["next_run"] == scheduled_date
+    assert reminder_schedule.args[2] == lease.id
 
 
 @pytest.mark.django_db
@@ -175,12 +351,19 @@ def test_send_email_scheduled(admin_client, user_factory, lease_factory):
         "scheduled_date": scheduled_date,
     }
 
-    with patch("leasing.viewsets.email.schedule") as mock_schedule:
-        admin_client.post(
+    with (
+        patch("leasing.viewsets.email.schedule") as mock_schedule,
+        patch("leasing.viewsets.email.async_task") as mock_task,
+    ):
+        response = admin_client.post(
             reverse("v1:send-email"),
             data=json.dumps(data, cls=DjangoJSONEncoder),
             content_type="application/json",
         )
+        assert response.data == {"started": True}
+        mock_schedule.assert_not_called()
+        task, *args = mock_task.call_args.args
+        task(*args)
 
     initial_schedule, reminder_schedule = mock_schedule.call_args_list
     assert initial_schedule.args[0] == "leasing.viewsets.email.send_scheduled_email"
@@ -219,37 +402,26 @@ def test_constructability_reminder_email_sent(
     admin_client.login(username="test_user", password="test_password")
     url = reverse("v1:send-email")
 
-    # Emails are sent
-    response = admin_client.post(
-        url,
-        data=json.dumps(data, cls=DjangoJSONEncoder),
-        content_type="application/json",
-    )
-    assert response.status_code == status.HTTP_200_OK
-    assert response.data == {"sent": True}
-
-    assert (
-        len(mail.outbox) == 1
-    ), "One email is sent immediately, and one is scheduled for later (not in outbox yet)"
-
-    # Spy the view's different methods to compare their invocations
-    with patch(
-        "leasing.viewsets.email.send_email",
-    ) as mock_initial_send, patch(
-        "leasing.viewsets.email.SendEmailView._schedule_constructability_reminder_email"
-    ) as mock_reminder_schedule:
+    with (
+        patch("leasing.viewsets.email.async_task") as mock_task,
+        patch("leasing.viewsets.email.send_email") as mock_initial_send,
+        patch("leasing.viewsets.email.schedule") as mock_schedule,
+    ):
         response = admin_client.post(
             url,
             data=json.dumps(data, cls=DjangoJSONEncoder),
             content_type="application/json",
         )
-        # Both the initial email and the reminder email should be attempted to be sent
+        assert response.data == {"started": True}
+        mock_initial_send.assert_not_called()
+        task, *args = mock_task.call_args.args
+        task(*args)
         mock_initial_send.assert_called_once()
-        mock_reminder_schedule.assert_called_once()
+        mock_schedule.assert_called_once()
 
         # Reminder email is a follow-up to the initial email; it has similar contents
         initial_send_input = mock_initial_send.call_args_list[0][0][0]
-        reminder_schedule_input = mock_reminder_schedule.call_args_list[0][0][0]
+        reminder_schedule_input = mock_schedule.call_args.args[1]
 
         assert initial_send_input["from_email"] == reminder_schedule_input["from_email"]
         assert initial_send_input["to"] == reminder_schedule_input["to"]

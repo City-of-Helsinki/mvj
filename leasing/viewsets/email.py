@@ -6,16 +6,20 @@ from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django_q.tasks import schedule
+from django_q.tasks import async_task, schedule
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from file_operations.errors import FileUnsafeError
+from file_operations.scanner import scan_file
+from file_operations.types import PlattaClamAvResult
 from file_operations.viewsets.mixins import MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB
 from leasing.enums import EmailLogType, PollutedLandRentConditionState
 from leasing.metadata import FieldsMetadata
@@ -59,68 +63,53 @@ class SendEmailView(APIView):
         serializer = SendEmailSerializer(data=email_data)
         serializer.is_valid(raise_exception=True)
 
-        attachments = []
-        uploaded_file: UploadedFile
-        for uploaded_file in request.FILES.getlist("attachments"):
-            if uploaded_file.size > MAX_FILE_SIZE_BYTES:
-                raise ValidationError(
-                    {
-                        "attachments": _(
-                            "File '{filename}' exceeds maximum file size of {max_size} MB."
-                        ).format(filename=uploaded_file.name, max_size=MAX_FILE_SIZE_MB)
-                    }
-                )
-            content_type = uploaded_file.content_type or "application/octet-stream"
-            attachments.append((uploaded_file.name, uploaded_file.read(), content_type))
-
         email_type = serializer.validated_data["type"]
         comment = serializer.validated_data["text"]
         lease: Lease = serializer.validated_data["lease"]
         scheduled_date: datetime = serializer.validated_data.get("scheduled_date")
         email_body = self._render_email_body(email_type, lease, request.user, comment)
+        uploaded_files: list[UploadedFile] = request.FILES.getlist("attachments")
 
-        email_log: EmailLog = EmailLog.objects.create(
-            type=email_type,
-            user=request.user,
-            text=email_body,
-            content_object=lease,
-            scheduled_date=scheduled_date,
-        )
-
-        recipient: User
-        for recipient in serializer.validated_data["recipients"]:
-            if not recipient.email:
-                continue
-
-            email_input: EmailMessageInput = {
-                "from_email": settings.DEFAULT_NO_REPLY_FROM_EMAIL,
-                "to": [recipient.email],
-                "cc": [request.user.email] if request.user.email else [],
-                "subject": _("MVJ lease {} {}").format(
-                    lease.identifier,
-                    email_type,
-                ),
-                "body": email_body,
-                "attachments": attachments,
-            }
-
-            if scheduled_date:
-                schedule(
-                    "leasing.viewsets.email.send_scheduled_email",
-                    email_input,
-                    next_run=scheduled_date,
-                    schedule_type="O",  # Once
+        attachments = []
+        for uploaded_file in uploaded_files:
+            validate_uploaded_file_size(uploaded_file)
+            attachments.append(
+                (
+                    uploaded_file.name,
+                    uploaded_file.read(),
+                    uploaded_file.content_type or "application/octet-stream",
                 )
-            else:
-                send_email(email_input, body_is_html=True)
-            email_log.recipients.add(recipient)
+            )
 
-            if email_type == EmailLogType.CONSTRUCTABILITY:
-                self._schedule_constructability_reminder_email(
-                    email_input, lease.pk, scheduled_date
-                )
+        with transaction.atomic():
+            email_log: EmailLog = EmailLog.objects.create(
+                type=email_type,
+                user=request.user,
+                text=email_body,
+                content_object=lease,
+                scheduled_date=scheduled_date,
+            )
+            recipients = [
+                recipient
+                for recipient in serializer.validated_data["recipients"]
+                if recipient.email
+            ]
+            email_log.recipients.add(*recipients)
 
-        result = {"sent": True}
+            async_task(
+                process_email_request,
+                email_log.pk,
+                attachments,
+                [recipient.email for recipient in recipients],
+                request.user.email,
+                str(_("MVJ lease {} {}").format(lease.identifier, email_type)),
+                email_body,
+                email_type,
+                scheduled_date,
+                lease.pk,
+            )
+
+        result = {"started": True}
 
         return Response(result, status=status.HTTP_200_OK)
 
@@ -141,6 +130,8 @@ class SendEmailView(APIView):
         scheduled_date: datetime | None = None,
     ) -> None:
         """Constructability emails come with a reminder email."""
+        email_input = email_input.copy()
+        email_input["attachments"] = []
         reminder_subject = _("Reminder: {}").format(email_input["subject"])
         email_input["subject"] = reminder_subject
         reminder_time = (scheduled_date or timezone.now()) + relativedelta(days=14)
@@ -165,6 +156,100 @@ class SendEmailView(APIView):
             )
 
         return render_to_string(template_name, context_builder(lease, user, comment))
+
+
+def process_email_request(
+    email_log_id: int,
+    attachments: list[tuple[str, bytes, str]],
+    recipients: list[str],
+    sender_email: str,
+    subject: str,
+    body: str,
+    email_type: EmailLogType,
+    scheduled_date: datetime | None,
+    lease_id: int,
+) -> None:
+    try:
+        _scan_attachments(attachments)
+    except FileUnsafeError:
+        logger.warning("Email %s has an infected attachment", email_log_id)
+        _send_scan_failure_email(sender_email, subject)
+        return
+    except Exception:
+        logger.warning("Attachment scanning failed for email %s", email_log_id)
+        _send_scan_failure_email(sender_email, subject)
+        return
+
+    if scheduled_date and scheduled_date <= timezone.now():
+        scheduled_date = None
+
+    for recipient in recipients:
+        email_input: EmailMessageInput = {
+            "from_email": settings.DEFAULT_NO_REPLY_FROM_EMAIL,
+            "to": [recipient],
+            "cc": [sender_email] if sender_email else [],
+            "subject": subject,
+            "body": body,
+            "attachments": attachments,
+        }
+        if scheduled_date:
+            schedule(
+                "leasing.viewsets.email.send_scheduled_email",
+                email_input,
+                next_run=scheduled_date,
+                schedule_type="O",
+            )
+        else:
+            send_email(email_input, body_is_html=True)
+
+        if email_type == EmailLogType.CONSTRUCTABILITY:
+            SendEmailView()._schedule_constructability_reminder_email(
+                email_input, lease_id, scheduled_date
+            )
+
+
+def _scan_attachments(attachments: list[tuple[str, bytes, str]]) -> None:
+    if getattr(settings, "FLAG_FILE_SCAN", False) is not True:
+        return
+
+    for filename, content, content_type in attachments:
+        scanning_result: PlattaClamAvResult = scan_file(content)
+        if scanning_result["is_infected"]:
+            raise FileUnsafeError()
+
+
+def _send_scan_failure_email(sender_email: str, subject: str) -> None:
+    """
+    Send a simple notification to constructability email creator if we can't send an email.
+    """
+    if not sender_email:
+        logger.warning(
+            "Cannot notify email sender about failed attachment scan: no email address"
+        )
+        return
+    body = _(
+        "The email could not be sent because its attachments did not pass the file scan."
+    )
+    send_email(
+        {
+            "from_email": settings.DEFAULT_NO_REPLY_FROM_EMAIL,
+            "to": [sender_email],
+            "subject": str(_("Email not sent: {}").format(subject)),
+            "body": str(body),
+            "attachments": [],
+        }
+    )
+
+
+def validate_uploaded_file_size(uploaded_file: UploadedFile) -> None:
+    if uploaded_file.size > MAX_FILE_SIZE_BYTES:
+        raise ValidationError(
+            {
+                "attachments": _(
+                    "File '{filename}' exceeds maximum file size of {max_size} MB."
+                ).format(filename=uploaded_file.name, max_size=MAX_FILE_SIZE_MB)
+            }
+        )
 
 
 def send_scheduled_email(email_input: EmailMessageInput) -> None:

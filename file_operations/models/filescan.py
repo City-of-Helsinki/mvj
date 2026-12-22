@@ -1,8 +1,6 @@
 import logging
 import os
-import uuid
 
-import requests
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -10,12 +8,13 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_q.tasks import async_task
-from rest_framework import status as http_status
 from safedelete.models import SafeDeleteModel
 
 from file_operations.enums import FileScanResult
+from file_operations.errors import FileScanError
 from file_operations.private_files import PrivateFieldFile, PrivateFileField
-from file_operations.types import PlattaClamAvResponse, PlattaClamAvResult
+from file_operations.scanner import scan_file
+from file_operations.types import PlattaClamAvResult
 from utils.mixins import TimeStampedModel
 
 logger = logging.getLogger(__name__)
@@ -173,38 +172,12 @@ def _scan_file_task(scan_status_id: int) -> FileScanStatus | None:
             return scan_status
 
         with open(filepath, "rb") as file:
-            obfuscated_filename = str(uuid.uuid4())
-
-            response = requests.post(
-                settings.FILE_SCAN_SERVICE_URL,
-                files={"FILES": (obfuscated_filename, file)},
-            )
-            if not response.status_code == http_status.HTTP_200_OK:
-                _handle_error(
-                    scan_status,
-                    f"Response from filescan service was not 200: {response.status_code}",
-                )
-                return scan_status
-
-            response_dict: PlattaClamAvResponse = response.json()
-            if not response_dict.get("success", False):
-                _handle_error(
-                    scan_status,
-                    f"Scanning service failed: {response_dict}",
-                )
-                return scan_status
-
-            try:
-                scanning_result = response_dict.get("data", {}).get("result", [])[0]
-            except TypeError:
-                _handle_error(
-                    scan_status,
-                    f"Response from filescan service did not contain a result: {response_dict}",
-                )
-                return scan_status
-
+            scanning_result = scan_file(file)
             return _handle_scanning_result(scan_status, scanning_result)
 
+    except FileScanError as error:
+        _handle_error(scan_status, str(error))
+        return scan_status
     except Exception as e:
         _handle_error(scan_status, f"An error occurred: {e}")
 
