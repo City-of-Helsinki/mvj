@@ -1,3 +1,4 @@
+import datetime
 import logging
 from io import StringIO
 from typing import Callable
@@ -390,6 +391,80 @@ def test_attach_areas_leaves_lease_area_without_imported_area_unchanged(
     lease_area.refresh_from_db()
     assert lease_area.geometry is None
     assert Plot.objects.filter(pk=existing_plot.pk).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("days_until_start", "initial_state", "archived", "deleted", "expected_state"),
+    [
+        (-1, AreaState.IN_PREPARATION, False, False, AreaState.ACTIVE),
+        (0, AreaState.IN_PREPARATION, False, False, AreaState.ACTIVE),
+        (1, AreaState.IN_PREPARATION, False, False, AreaState.IN_PREPARATION),
+        (None, AreaState.IN_PREPARATION, False, False, AreaState.IN_PREPARATION),
+        (0, AreaState.ENDED, False, False, AreaState.ENDED),
+        (0, AreaState.IN_PREPARATION, True, False, AreaState.IN_PREPARATION),
+        (0, AreaState.IN_PREPARATION, False, True, AreaState.IN_PREPARATION),
+    ],
+)
+def test_attach_areas_activates_started_draft_lease_areas(
+    lease_test_data, days_until_start, initial_state, archived, deleted, expected_state
+):
+    lease = lease_test_data["lease"]
+    lease.start_date = (
+        timezone.localdate() + datetime.timedelta(days=days_until_start)
+        if days_until_start is not None
+        else None
+    )
+    lease.save()
+    lease_area = lease_test_data["lease_area"]
+    lease_area.state = initial_state
+    lease_area.archived_at = timezone.now() if archived else None
+    lease_area.save()
+    if deleted:
+        lease_area.delete()
+
+    call_command("attach_areas", stdout=StringIO())
+
+    lease_area.refresh_from_db()
+    assert lease_area.state == expected_state
+
+
+@pytest.mark.django_db
+def test_attach_areas_does_not_activate_areas_of_deleted_leases(lease_test_data):
+    lease = lease_test_data["lease"]
+    lease.start_date = timezone.localdate()
+    lease.save()
+    lease_area = lease_test_data["lease_area"]
+    lease_area.state = AreaState.IN_PREPARATION
+    lease_area.save()
+    lease.delete()
+
+    call_command("attach_areas", stdout=StringIO())
+
+    lease_area.refresh_from_db()
+    assert lease_area.state == AreaState.IN_PREPARATION
+
+
+@pytest.mark.django_db
+def test_attach_areas_activates_draft_after_each_import(
+    lease_area_factory, area_test_data, lease_test_data
+):
+    lease = lease_test_data["lease"]
+    lease.start_date = timezone.localdate()
+    lease.save()
+    imported_area = area_test_data["area"]
+    imported_area.metadata["state_name"] = "VALMISTEILLA"
+    imported_area.save(update_fields=["metadata"])
+    lease_area = lease_area_factory(
+        lease=lease,
+        identifier=imported_area.get_land_identifier(),
+        state=AreaState.IN_PREPARATION,
+    )
+
+    for _ in range(2):
+        call_command("attach_areas", stdout=StringIO())
+        lease_area.refresh_from_db()
+        assert lease_area.state == AreaState.ACTIVE
 
 
 @pytest.mark.django_db
