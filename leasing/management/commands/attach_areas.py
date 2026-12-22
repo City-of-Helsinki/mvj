@@ -55,6 +55,21 @@ class Command(BaseCommand):
         for lease in leases:
             process_lease(lease)
 
+        activate_started_lease_areas()
+
+
+def activate_started_lease_areas() -> None:
+    """Areas "in preparation" whose leases have started are activated."""
+    lease_areas = LeaseArea.objects.filter(
+        state=AreaState.IN_PREPARATION,
+        archived_at__isnull=True,
+        lease__deleted__isnull=True,
+        lease__start_date__lte=timezone.localdate(),
+    )
+    for lease_area in lease_areas.iterator():
+        lease_area.state = AreaState.ACTIVE
+        lease_area.save(update_fields=["state", "modified_at"])
+
 
 def configure_logging(verbosity: int) -> None:
     """Apply the command's verbosity conventions to area reconciliation logs."""
