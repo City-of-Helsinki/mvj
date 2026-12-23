@@ -247,7 +247,7 @@ class Command(BaseCommand):
             )
 
         try:
-            timezone.datetime.strptime(decision_date, "%Y-%m-%d").date()
+            datetime.strptime(decision_date, "%Y-%m-%d").date()
         except ValueError:
             errors.append(
                 f"Row {row_number}: Decision date '{decision_date}' is not in the format YYYY-MM-DD"
@@ -274,9 +274,7 @@ class Command(BaseCommand):
             row["decision_section"],
         )
 
-        decision_date_parsed = timezone.datetime.strptime(
-            decision_date, "%Y-%m-%d"
-        ).date()
+        decision_date_parsed = datetime.strptime(decision_date, "%Y-%m-%d").date()
 
         return (
             decision_reference_number,

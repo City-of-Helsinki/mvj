@@ -1,10 +1,9 @@
-from datetime import timezone as dt_timezone
+import datetime
 from typing import Callable
 from unittest.mock import patch
 
 import pytest
 from django.core.management import call_command
-from django.utils import timezone
 
 from leasing.enums import ContactType
 from leasing.models.contact import Contact
@@ -19,7 +18,9 @@ def _create_contact(
     """Create a contact with created_at forced to TARGET_DATE so the command picks it up."""
     contact = contact_factory(service_unit=service_unit, **kwargs)
     Contact.all_objects.filter(pk=contact.pk).update(
-        created_at=timezone.datetime(2025, 11, 27, 12, 0, 0, tzinfo=dt_timezone.utc)
+        created_at=datetime.datetime(
+            2025, 11, 27, 12, 0, 0, tzinfo=datetime.timezone.utc
+        )
     )
     return contact
 

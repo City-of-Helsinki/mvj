@@ -8,7 +8,6 @@ from auditlog.registry import auditlog
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import QuerySet
-from django.utils import timezone
 
 from leasing.enums import ContactType, DecisionTypeKind, TenantContactType
 from leasing.management.commands.transfer_lease_to_service_unit import (
@@ -150,7 +149,7 @@ def single_lease_transfer_setup(
 def test_perform_single_transfer(
     single_lease_transfer_setup, command_instance: Command
 ):
-    mock_now = timezone.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
+    mock_now = datetime.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
     (
         lease,
         target_service_unit,
@@ -399,7 +398,7 @@ def test_command_requires_confirmation(command_instance, tmp_path, confirmation)
 def test_validate_target_objects_lease_end_date(
     single_lease_transfer_setup, command_instance: Command
 ):
-    mock_now = timezone.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
+    mock_now = datetime.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
     (
         lease,
         target_service_unit,
@@ -427,7 +426,7 @@ def test_validate_target_objects_lease_end_date(
     assert len(errors) == 0
 
     # `end_date` in the past
-    lease.end_date = timezone.datetime(
+    lease.end_date = datetime.datetime(
         2025, 9, 29, 1, 59, 0, tzinfo=datetime.timezone.utc
     )
     lease.save()
@@ -468,7 +467,7 @@ def test_perform_transfer_leases(
     single_lease_transfer_setup, command_instance: Command
 ):
     """Test the transfer_leases method with a complete CSV row transfer."""
-    mock_now = timezone.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
+    mock_now = datetime.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
     (
         lease,
         target_service_unit,
