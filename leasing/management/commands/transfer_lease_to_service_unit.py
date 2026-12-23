@@ -68,6 +68,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("csv", type=str, help="Path to CSV file")
+        parser.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="Perform the transfer in a transaction and roll back all changes.",
+        )
 
     def handle(self, *args, **options):
         with sentry_sdk.new_scope() as sentry_scope:
@@ -79,14 +84,17 @@ class Command(BaseCommand):
                 self.validate_headers(reader.fieldnames)
                 rows = list(reader)
 
+            logger.info("Read %d transfer row(s) from %s", len(rows), options["csv"])
             self.validate_rows(rows)
+            logger.info("Validated %d transfer row(s)", len(rows))
 
-            confirm = input("\nProceed with transfer? [y/N]: ")
-            if confirm.lower() != "y":
-                logger.info("Transfer cancelled.")
-                return
+            if not options["dry_run"]:
+                confirm = input("\nProceed with transfer? [y/N]: ")
+                if confirm.lower() != "y":
+                    logger.info("Transfer cancelled.")
+                    return
 
-            self.perform_transfer_leases(rows)
+            self.perform_transfer_leases(rows, dry_run=options["dry_run"])
 
     def validate_headers(self, fieldnames) -> None:
         """Validate that the CSV headers match the expected REQUIRED_HEADERS exactly.
@@ -353,6 +361,7 @@ class Command(BaseCommand):
             )
             for tenant_contact in original_tenant_contacts:
                 contact = tenant_contact.contact
+                original_contact_id = contact.pk
                 contact.pk = None
                 contact._state.adding = True
                 contact.service_unit = (
@@ -361,6 +370,13 @@ class Command(BaseCommand):
                 contact.save()  # Becomes new contact
                 tenant_contact.contact = contact  # Switch old contact to new
                 tenant_contact.save()  # Save and keep old metadata in the `through` model TenantContact
+                logger.info(
+                    "Lease %s: copied contact %s to contact %s for tenant %s",
+                    lease.identifier,
+                    original_contact_id,
+                    contact.pk,
+                    tenant.pk,
+                )
 
         # Add note to Collateral's about the ServiceUnit transfer of the Lease
         contracts: QuerySet[Contract] = lease.contracts
@@ -420,12 +436,21 @@ class Command(BaseCommand):
         )
 
         logger.info(
-            f"Successfully transferred lease {lease.identifier} to {target_service_unit}. "
+            "Prepared lease %s for transfer to %s",
+            lease.identifier,
+            target_service_unit,
         )
 
         return
 
-    def perform_transfer_leases(self, rows: list[TransferRow]) -> None:
+    def perform_transfer_leases(
+        self, rows: list[TransferRow], dry_run: bool = False
+    ) -> None:
+        logger.info(
+            "%s %d lease transfer(s)",
+            "Simulating" if dry_run else "Starting",
+            len(rows),
+        )
         try:
             with transaction.atomic():
                 for i, row in enumerate(rows, start=2):
@@ -471,10 +496,23 @@ class Command(BaseCommand):
                         decision_section,
                     )
 
+                if dry_run:
+                    transaction.set_rollback(True)
+
         except CommandError:
+            logger.error("Transfer failed; all changes were rolled back.")
             raise
         except Exception as e:
+            logger.error("Transfer failed; all changes were rolled back.")
             raise CommandError(f"Transfer failed: {str(e)}")
+
+        if dry_run:
+            logger.info(
+                "Dry run complete: %d transfer(s) simulated; all changes rolled back.",
+                len(rows),
+            )
+        else:
+            logger.info("Transfer complete: %d lease(s) transferred.", len(rows))
 
     def get_service_unit_transfer_note(
         self, target_service_unit, old_service_unit, now: datetime

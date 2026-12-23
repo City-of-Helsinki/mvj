@@ -5,12 +5,14 @@ from unittest.mock import patch
 import pytest
 from auditlog.models import LogEntry
 from auditlog.registry import auditlog
+from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db.models import QuerySet
 from django.utils import timezone
 
 from leasing.enums import ContactType, DecisionTypeKind, TenantContactType
 from leasing.management.commands.transfer_lease_to_service_unit import (
+    REQUIRED_HEADERS,
     Command,
     TransferRow,
 )
@@ -359,6 +361,40 @@ def test_validate_headers_extra_column(command_instance):
     assert "Invalid CSV headers, found 1 errors!" in str(exc.value)
 
 
+def test_command_dry_run_skips_confirmation(command_instance, tmp_path):
+    csv_file = tmp_path / "transfers.csv"
+    csv_file.write_text(",".join(REQUIRED_HEADERS) + "\n")
+
+    with (
+        patch.object(command_instance, "validate_rows") as validate_rows,
+        patch.object(command_instance, "perform_transfer_leases") as transfer,
+        patch("builtins.input", side_effect=AssertionError("Unexpected prompt")),
+    ):
+        call_command(command_instance, str(csv_file), "--dry-run")
+
+    validate_rows.assert_called_once_with([])
+    transfer.assert_called_once_with([], dry_run=True)
+
+
+@pytest.mark.parametrize("confirmation", ["y", "n", ""])
+def test_command_requires_confirmation(command_instance, tmp_path, confirmation):
+    csv_file = tmp_path / "transfers.csv"
+    csv_file.write_text(",".join(REQUIRED_HEADERS) + "\n")
+
+    with (
+        patch.object(command_instance, "validate_rows"),
+        patch.object(command_instance, "perform_transfer_leases") as transfer,
+        patch("builtins.input", return_value=confirmation) as prompt,
+    ):
+        call_command(command_instance, str(csv_file))
+
+    prompt.assert_called_once()
+    if confirmation == "y":
+        transfer.assert_called_once_with([], dry_run=False)
+    else:
+        transfer.assert_not_called()
+
+
 @pytest.mark.django_db
 def test_validate_target_objects_lease_end_date(
     single_lease_transfer_setup, command_instance: Command
@@ -545,6 +581,90 @@ def test_perform_transfer_leases_with_validation_error(
     assert lease.service_unit == original_service_unit
     assert lease.comments.count() == original_comment_count
     assert lease.decisions.count() == original_decision_count
+
+
+@pytest.mark.django_db
+def test_perform_transfer_leases_dry_run_rolls_back(
+    single_lease_transfer_setup, command_instance: Command, caplog
+):
+    (
+        lease,
+        target_service_unit,
+        target_lessor,
+        target_receivable_type,
+        target_intended_use,
+        transferrer_user,
+        decision_reference_number,
+        decision_maker,
+        decision_date,
+        decision_section,
+    ) = single_lease_transfer_setup
+    row: TransferRow = {
+        "lease_identifier": lease.identifier.identifier,
+        "target_service_unit_name": target_service_unit.name,
+        "target_lessor_name": target_lessor.name,
+        "target_receivable_type_name": target_receivable_type.name,
+        "target_intended_use_name": target_intended_use.name,
+        "transferrer_email": transferrer_user.email,
+        "decision_reference_number": decision_reference_number,
+        "decision_maker_name": decision_maker.name,
+        "decision_date": decision_date,
+        "decision_section": decision_section,
+    }
+    original_service_unit = lease.service_unit
+    contact_count = Contact.objects.count()
+    comment_count = lease.comments.count()
+    decision_count = lease.decisions.count()
+
+    command_instance.perform_transfer_leases([row], dry_run=True)
+
+    lease.refresh_from_db()
+    assert lease.service_unit == original_service_unit
+    assert Contact.objects.count() == contact_count
+    assert lease.comments.count() == comment_count
+    assert lease.decisions.count() == decision_count
+    assert "copied contact" in caplog.text
+    assert "1 transfer(s) simulated; all changes rolled back" in caplog.text
+
+
+@pytest.mark.django_db
+def test_perform_transfer_leases_rolls_back_after_partial_progress(
+    single_lease_transfer_setup, command_instance: Command, caplog
+):
+    (
+        lease,
+        target_service_unit,
+        target_lessor,
+        target_receivable_type,
+        target_intended_use,
+        transferrer_user,
+        decision_reference_number,
+        decision_maker,
+        decision_date,
+        decision_section,
+    ) = single_lease_transfer_setup
+    row: TransferRow = {
+        "lease_identifier": lease.identifier.identifier,
+        "target_service_unit_name": target_service_unit.name,
+        "target_lessor_name": target_lessor.name,
+        "target_receivable_type_name": target_receivable_type.name,
+        "target_intended_use_name": target_intended_use.name,
+        "transferrer_email": transferrer_user.email,
+        "decision_reference_number": decision_reference_number,
+        "decision_maker_name": decision_maker.name,
+        "decision_date": decision_date,
+        "decision_section": decision_section,
+    }
+    original_service_unit = lease.service_unit
+    invalid_row = {**row, "lease_identifier": "INVALID-LEASE-ID"}
+
+    with pytest.raises(CommandError):
+        command_instance.perform_transfer_leases([row, invalid_row])
+
+    lease.refresh_from_db()
+    assert lease.service_unit == original_service_unit
+    assert "all changes were rolled back" in caplog.text
+    assert "Transfer complete" not in caplog.text
 
 
 @pytest.mark.django_db
