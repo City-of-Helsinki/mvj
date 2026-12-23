@@ -1,0 +1,39 @@
+The lease transfer management command
+api/leasing/management/commands/transfer_lease_to_serviceunit.py
+works otherwise well, but it creates unnecessary contact duplicates, that later
+had to be consolidated with another management command
+api/leasing/management/commands/deduplicate_contacts.py .
+
+Implement the following items one part at a time, stopping before each step so
+that I can review and commit the changes in parts.
+
+1. Add informative logging/reporting and useful command parameters to the
+transfer command, in spirit of the deduplicastion command.
+
+2. Create unit tests for the transfer script that demonstrate the problem of
+duplicated contacts by failing. This will later be the automated quality gate
+for the fix.
+
+3a. Create a bootstrap script to seed the database with at least two example
+leases to be transferred, with all the necessary data and relations (e.g.
+contacts) to cover the transfer logic. This will help me manually test the
+transfer script.
+
+3b. Create an input file for the transfer script that targets the bootstrap test data.
+
+3c. Create a reverse script to remove the data created by the bootstrap script.
+It should clean up the environment regardless if the transfer was successful or
+not; the lease and related items (e.g. contacts) were transferred to a new service unit, or the transfer
+failed and the lease and related items are still fully or partially in the
+original service unit.
+
+4. Apply the fix to the transfer script.
+- Don't create unnecessary contact duplicates. To find the canonical contact and
+  weed out duplicates, use the same logic as in the deduplication command.
+- Only copy active contacts to the new service unit.
+- Archived contacts should remain in the old service unit, and be correctly
+  linked in the transferred lease. This means that the lease and archived
+  contact will be from different service units.
+- In case of multiple hits for a contact, when consolidating data, attempt to
+  preserve details from fields that differ between them when reasonable: e.g. the
+  contact.note field. Other fields are probably not "concatenatable".

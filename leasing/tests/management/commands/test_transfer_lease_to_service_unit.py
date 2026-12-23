@@ -23,6 +23,7 @@ from leasing.models.lease import IntendedUse, Lease
 from leasing.models.receivable_type import ReceivableType
 from leasing.models.rent import Rent
 from leasing.models.service_unit import ServiceUnit
+from leasing.models.tenant import TenantContact
 from leasing.tests.factories import ContactFactory, TenantFactory
 from users.models import User
 
@@ -143,6 +144,435 @@ def single_lease_transfer_setup(
         decision_date,
         decision_section,
     )
+
+
+@pytest.mark.django_db
+def test_transfer_reuses_contact_shared_by_tenants(
+    single_lease_transfer_setup, command_instance: Command
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_service_unit = lease.service_unit
+    tenant_contacts = list(TenantContact.objects.filter(tenant__lease=lease))
+    shared_contact = tenant_contacts[0].contact
+    shared_contact.name = "Shared company"
+    shared_contact.business_id = "1234567-8"
+    shared_contact.save()
+    tenant_contacts[1].contact = shared_contact
+    tenant_contacts[1].save()
+    original_metadata = {
+        tenant_contact.pk: (tenant_contact.type, tenant_contact.start_date)
+        for tenant_contact in tenant_contacts
+    }
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    for tenant_contact in tenant_contacts:
+        tenant_contact.refresh_from_db()
+        assert (tenant_contact.type, tenant_contact.start_date) == original_metadata[
+            tenant_contact.pk
+        ]
+    assert tenant_contacts[0].contact_id == tenant_contacts[1].contact_id
+    assert (
+        Contact.objects.filter(
+            service_unit=target_service_unit,
+            name="Shared company",
+            business_id="1234567-8",
+        ).count()
+        == 1
+    )
+    assert Contact.objects.filter(
+        pk=shared_contact.pk, service_unit=source_service_unit
+    ).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("different_field", [None, "note", "email", "first_name"])
+def test_transfer_reuses_matching_contact_without_modifying_it(
+    single_lease_transfer_setup,
+    command_instance: Command,
+    contact_factory,
+    different_field,
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_unit = lease.service_unit
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    source = tenant_contact.contact
+    source.name = "Existing company"
+    source.business_id = "1234567-8"
+    source.note = "Original note"
+    source.email = "source@example.invalid"
+    source.first_name = "Example"
+    source.save()
+    target_values = {
+        "name": source.name,
+        "business_id": source.business_id,
+        "note": source.note,
+        "email": source.email,
+        "first_name": source.first_name,
+    }
+    if different_field:
+        target_values[different_field] = "Different"
+    existing = contact_factory(service_unit=target_service_unit, **target_values)
+    existing_values = Contact.objects.values().get(pk=existing.pk)
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    tenant_contact.refresh_from_db()
+    assert tenant_contact.contact_id == existing.pk
+    assert Contact.objects.values().get(pk=existing.pk) == existing_values
+    source.refresh_from_db()
+    assert source.service_unit == source_unit
+    assert source.note == "Original note"
+
+
+@pytest.mark.django_db
+def test_transfer_rolls_back_for_multiple_exact_destination_matches(
+    single_lease_transfer_setup, command_instance: Command, contact_factory
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_unit = lease.service_unit
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    source = tenant_contact.contact
+    source.name = "Company"
+    source.business_id = "1234567-8"
+    source.save()
+    first = contact_factory(
+        service_unit=target_service_unit,
+        name=source.name,
+        business_id=source.business_id,
+    )
+    second = contact_factory(
+        service_unit=target_service_unit,
+        name=source.name,
+        business_id=source.business_id,
+    )
+
+    with pytest.raises(CommandError, match="Multiple matching destination contacts"):
+        command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    lease.refresh_from_db()
+    tenant_contact.refresh_from_db()
+    assert lease.service_unit == source_unit
+    assert tenant_contact.contact_id == source.pk
+    assert Contact.objects.filter(pk__in=[source.pk, first.pk, second.pk]).count() == 3
+
+
+@pytest.mark.django_db
+def test_transfer_preserves_source_contact_used_by_another_lease(
+    single_lease_transfer_setup,
+    command_instance: Command,
+    lease_factory,
+    tenant_factory,
+    tenant_contact_factory,
+    contact_factory,
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_service_unit = lease.service_unit
+    source_link = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert source_link is not None
+    source = source_link.contact
+    source.name = "Shared company"
+    source.business_id = "1234567-8"
+    source.note = "Source note"
+    source.save()
+    canonical = contact_factory(
+        service_unit=target_service_unit,
+        name=source.name,
+        business_id=source.business_id,
+        note=source.note,
+    )
+    other_lease = lease_factory(service_unit=source_service_unit)
+    other_tenant = tenant_factory(lease=other_lease)
+    other_link = tenant_contact_factory(
+        tenant=other_tenant,
+        contact=source,
+        type=TenantContactType.TENANT,
+        start_date=datetime.date(2025, 1, 1),
+    )
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    source_link.refresh_from_db()
+    other_link.refresh_from_db()
+    source.refresh_from_db()
+    assert source_link.contact_id == canonical.pk
+    assert other_link.contact_id == source.pk
+    assert source.service_unit == source_service_unit
+    assert source.note == "Source note"
+
+
+@pytest.mark.django_db
+def test_transfer_reuses_contact_across_leases(
+    single_lease_transfer_setup,
+    command_instance: Command,
+    lease_factory,
+    tenant_factory,
+    tenant_contact_factory,
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    first_tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert first_tenant_contact is not None
+    shared_contact = first_tenant_contact.contact
+    shared_contact.name = "Shared company"
+    shared_contact.business_id = "1234567-8"
+    shared_contact.save()
+    second_lease = lease_factory(service_unit=lease.service_unit)
+    second_tenant = tenant_factory(lease=second_lease)
+    second_tenant_contact = tenant_contact_factory(
+        tenant=second_tenant,
+        contact=shared_contact,
+        type=TenantContactType.TENANT,
+        start_date=datetime.date(2025, 1, 1),
+    )
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+    command_instance.perform_single_transfer(
+        second_lease, *single_lease_transfer_setup[1:]
+    )
+
+    first_tenant_contact.refresh_from_db()
+    second_tenant_contact.refresh_from_db()
+    assert first_tenant_contact.contact_id == second_tenant_contact.contact_id
+    assert (
+        Contact.objects.filter(
+            service_unit=target_service_unit,
+            name="Shared company",
+            business_id="1234567-8",
+        ).count()
+        == 1
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("source_name,target_name", [(None, ""), ("", None)])
+def test_transfer_normalizes_missing_key_components(
+    single_lease_transfer_setup,
+    command_instance,
+    contact_factory,
+    source_name,
+    target_name,
+):
+    lease, target = single_lease_transfer_setup[:2]
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    source = tenant_contact.contact
+    source.name = source_name
+    source.business_id = "1234567-8"
+    source.save()
+    existing = contact_factory(
+        service_unit=target, name=target_name, business_id=source.business_id
+    )
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    tenant_contact.refresh_from_db()
+    assert tenant_contact.contact_id == existing.pk
+
+
+@pytest.mark.django_db
+def test_transfer_reuses_copy_for_distinct_contacts_with_matching_details(
+    single_lease_transfer_setup, command_instance: Command
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_unit = lease.service_unit
+    tenant_contacts = list(TenantContact.objects.filter(tenant__lease=lease))
+    source_ids = [tenant_contact.contact_id for tenant_contact in tenant_contacts]
+    assert source_ids[0] != source_ids[1]
+    for tenant_contact in tenant_contacts:
+        contact = tenant_contact.contact
+        contact.name = "Matching company"
+        contact.business_id = "1234567-8"
+        contact.note = "Same details"
+        contact.save()
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    for tenant_contact in tenant_contacts:
+        tenant_contact.refresh_from_db()
+    assert tenant_contacts[0].contact_id == tenant_contacts[1].contact_id
+    assert tenant_contacts[0].contact.service_unit == target_service_unit
+    assert (
+        Contact.objects.filter(pk__in=source_ids, service_unit=source_unit).count() == 2
+    )
+
+
+@pytest.mark.django_db
+def test_transfer_batch_reuses_same_contact_without_duplicate_key(
+    single_lease_transfer_setup,
+    command_instance: Command,
+    lease_factory,
+    tenant_factory,
+    tenant_contact_factory,
+):
+    (
+        lease,
+        target,
+        lessor,
+        receivable,
+        intended_use,
+        user,
+        reference,
+        decision_maker,
+        decision_date,
+        section,
+    ) = single_lease_transfer_setup
+    source_link = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert source_link is not None
+    source = source_link.contact
+    source.name = None
+    source.business_id = None
+    source.save()
+    other_lease = lease_factory(service_unit=lease.service_unit)
+    other_tenant = tenant_factory(lease=other_lease)
+    other_link = tenant_contact_factory(
+        tenant=other_tenant,
+        contact=source,
+        type=TenantContactType.TENANT,
+        start_date=datetime.date(2025, 1, 1),
+    )
+    row: TransferRow = {
+        "lease_identifier": lease.identifier.identifier,
+        "target_service_unit_name": target.name,
+        "target_lessor_name": lessor.name,
+        "target_receivable_type_name": receivable.name,
+        "target_intended_use_name": intended_use.name,
+        "transferrer_email": user.email,
+        "decision_reference_number": reference,
+        "decision_maker_name": decision_maker.name,
+        "decision_date": decision_date,
+        "decision_section": section,
+    }
+    other_row: TransferRow = {
+        **row,
+        "lease_identifier": other_lease.identifier.identifier,
+    }
+
+    command_instance.perform_transfer_leases([row, other_row])
+
+    source_link.refresh_from_db()
+    other_link.refresh_from_db()
+    assert source_link.contact_id == other_link.contact_id
+    assert source_link.contact_id != source.pk
+    assert Contact.objects.filter(
+        pk=source.pk, service_unit=source.service_unit
+    ).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "start_offset,end_offset,should_copy",
+    [
+        (-1, -1, False),
+        (-1, 0, True),
+        (0, None, True),
+        (1, None, False),
+    ],
+)
+def test_transfer_respects_contact_period(
+    single_lease_transfer_setup,
+    command_instance: Command,
+    start_offset,
+    end_offset,
+    should_copy,
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    original_id = tenant_contact.contact_id
+    today = datetime.date(2025, 9, 30)
+    tenant_contact.start_date = today + datetime.timedelta(days=start_offset)
+    tenant_contact.end_date = (
+        today + datetime.timedelta(days=end_offset) if end_offset is not None else None
+    )
+    tenant_contact.save(update_fields=["start_date", "end_date"])
+    mock_now = datetime.datetime(2025, 9, 30, 9, 30, tzinfo=datetime.timezone.utc)
+
+    with patch("django.utils.timezone.now", return_value=mock_now):
+        command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    tenant_contact.refresh_from_db()
+    assert (tenant_contact.contact_id != original_id) == should_copy
+    if should_copy:
+        assert tenant_contact.contact.service_unit == target_service_unit
+
+
+@pytest.mark.django_db
+def test_transfer_keeps_archived_contact_linked_in_source_unit(
+    single_lease_transfer_setup, command_instance: Command
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    source_service_unit = lease.service_unit
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    archived_contact = tenant_contact.contact
+    archived_contact.name = "Archived company"
+    archived_contact.business_id = "1234567-8"
+    archived_contact.save()
+    tenant_contact.end_date = datetime.date(2025, 9, 29)
+    tenant_contact.save(update_fields=["end_date"])
+
+    mock_now = datetime.datetime(2025, 9, 30, 9, 30, 0, tzinfo=datetime.timezone.utc)
+    with patch("django.utils.timezone.now", return_value=mock_now):
+        command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    tenant_contact.refresh_from_db()
+    lease.refresh_from_db()
+    assert lease.service_unit == target_service_unit
+    assert tenant_contact.contact_id == archived_contact.pk
+    assert tenant_contact.end_date == datetime.date(2025, 9, 29)
+    assert Contact.objects.filter(
+        pk=archived_contact.pk, service_unit=source_service_unit
+    ).exists()
+    assert not Contact.all_objects.filter(
+        service_unit=target_service_unit,
+        name="Archived company",
+        business_id="1234567-8",
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_transfer_does_not_merge_contacts_without_duplicate_key(
+    single_lease_transfer_setup, command_instance: Command
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    tenant_contacts = list(TenantContact.objects.filter(tenant__lease=lease))
+    for tenant_contact in tenant_contacts:
+        contact = tenant_contact.contact
+        contact.name = None
+        contact.business_id = None
+        contact.save()
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    for tenant_contact in tenant_contacts:
+        tenant_contact.refresh_from_db()
+        assert tenant_contact.contact.service_unit == target_service_unit
+    assert tenant_contacts[0].contact_id != tenant_contacts[1].contact_id
+
+
+@pytest.mark.django_db
+def test_transfer_does_not_match_only_on_name(
+    single_lease_transfer_setup, command_instance: Command, contact_factory
+):
+    lease, target_service_unit = single_lease_transfer_setup[:2]
+    tenant_contact = TenantContact.objects.filter(tenant__lease=lease).first()
+    assert tenant_contact is not None
+    source_contact = tenant_contact.contact
+    source_contact.name = "Company"
+    source_contact.business_id = "1234567-8"
+    source_contact.save()
+    other_contact = contact_factory(
+        service_unit=target_service_unit, name="Company", business_id="2345678-9"
+    )
+
+    command_instance.perform_single_transfer(*single_lease_transfer_setup)
+
+    tenant_contact.refresh_from_db()
+    assert tenant_contact.contact_id != other_contact.pk
+    assert tenant_contact.contact.service_unit == target_service_unit
+    assert tenant_contact.contact.business_id == source_contact.business_id
 
 
 @pytest.mark.django_db
@@ -369,7 +799,12 @@ def test_command_dry_run_skips_confirmation(command_instance, tmp_path):
         patch.object(command_instance, "perform_transfer_leases") as transfer,
         patch("builtins.input", side_effect=AssertionError("Unexpected prompt")),
     ):
-        call_command(command_instance, str(csv_file), "--dry-run")
+        call_command(
+            command_instance,
+            str(csv_file),
+            "--dry-run",
+            output=str(tmp_path / "report.csv"),
+        )
 
     validate_rows.assert_called_once_with([])
     transfer.assert_called_once_with([], dry_run=True)
@@ -385,7 +820,9 @@ def test_command_requires_confirmation(command_instance, tmp_path, confirmation)
         patch.object(command_instance, "perform_transfer_leases") as transfer,
         patch("builtins.input", return_value=confirmation) as prompt,
     ):
-        call_command(command_instance, str(csv_file))
+        call_command(
+            command_instance, str(csv_file), output=str(tmp_path / "report.csv")
+        )
 
     prompt.assert_called_once()
     if confirmation == "y":

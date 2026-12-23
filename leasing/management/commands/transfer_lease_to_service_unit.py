@@ -1,14 +1,16 @@
 import csv
 import logging
+import os
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import TypeAlias, TypedDict
 
 import sentry_sdk
 from auditlog.models import LogEntry, LogEntryManager
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from leasing.enums import DecisionTypeKind
@@ -42,6 +44,67 @@ REQUIRED_HEADERS = [
     "decision_section",
 ]
 
+REPORT_HEADERS = {
+    "csv_row": "Syötetiedoston rivi",
+    "lease_identifier": "Vuokraustunnus",
+    "tenant_contact_id": "Vuokralaisen yhteystiedon tunniste",
+    "source_contact_id": "Lähtöyhteystiedon tunniste",
+    "source_name": "Lähtöyhteystiedon nimi",
+    "source_first_name": "Lähtöyhteystiedon etunimi",
+    "source_last_name": "Lähtöyhteystiedon sukunimi",
+    "source_business_id": "Lähtöyhteystiedon Y-tunnus",
+    "source_deleted": "Lähtöyhteystiedon poistamisaika",
+    "source_created_at": "Lähtöyhteystiedon luontiaika",
+    "target_service_unit_id": "Kohdepalveluyksikön tunniste",
+    "key_quality": "Tunnistetiedot",
+    "action": "Suunniteltu toimenpide",
+    "target_contact_id": "Kohdeyhteystiedon tunniste",
+    "target_name": "Kohdeyhteystiedon nimi",
+    "target_first_name": "Kohdeyhteystiedon etunimi",
+    "target_last_name": "Kohdeyhteystiedon sukunimi",
+    "target_business_id": "Kohdeyhteystiedon Y-tunnus",
+    "target_deleted": "Kohdeyhteystiedon poistamisaika",
+    "target_created_at": "Kohdeyhteystiedon luontiaika",
+    "planned_source_contact_id": "Aiemman lähtöyhteystiedon tunniste",
+    "different_fields": "Poikkeavat kentät",
+}
+
+REPORT_VALUES = {
+    "name_and_business_id": "Nimi ja Y-tunnus",
+    "name_only": "Vain nimi",
+    "business_id_only": "Vain Y-tunnus",
+    "missing_key": "Tunnistetiedot puuttuvat",
+    "keep_inactive": "Säilytetään lähtöyksikössä (ei aktiivinen)",
+    "ambiguous": "Useita vastaavia yhteystietoja",
+    "reuse_existing": "Käytetään olemassa olevaa yhteystietoa",
+    "reuse_planned": "Käytetään aiemmin luotavaa yhteystietoa",
+    "create": "Luodaan uusi yhteystieto",
+}
+
+CONTACT_FIELD_LABELS = {
+    "type": "Tyyppi",
+    "first_name": "Etunimi",
+    "last_name": "Sukunimi",
+    "name": "Nimi",
+    "care_of": "c/o",
+    "business_id": "Y-tunnus",
+    "address": "Osoite",
+    "postal_code": "Postinumero",
+    "city": "Kaupunki",
+    "country": "Maa",
+    "email": "Sähköposti",
+    "phone": "Puhelinnumero",
+    "language": "Kieli",
+    "national_identification_number": "Henkilötunnus",
+    "address_protection": "Turvakielto",
+    "sap_customer_number": "SAP-asiakasnumero",
+    "electronic_billing_address": "OVT-tunnus",
+    "partner_code": "Kumppanikoodi",
+    "is_lessor": "Vuokranantaja",
+    "sap_sales_office": "SAP-myyntitoimisto",
+    "note": "Huomautus",
+}
+
 """Example CSV content:   # noqa: E501
 lease_identifier,target_service_unit_name,target_lessor_name,target_receivable_type_name,target_intended_use_name,transferrer_email,decision_reference_number,decision_maker_name,decision_date,decision_section
 A1234-123,Kaupunkitilan käyttö ja maanvuokraus,Kaupunkitilan käyttö ja maanvuokraus,Pysäköinti,Sähköauton latauspaikka,first.last@example.com,HEL 2025-0123456,Alueidenkäyttöpäällikkö,2025-03-30,123
@@ -73,11 +136,25 @@ class Command(BaseCommand):
             action="store_true",
             help="Perform the transfer in a transaction and roll back all changes.",
         )
+        parser.add_argument(
+            "--output",
+            default="lease_transfer_report.csv",
+            help="Path for the preflight CSV report (default: lease_transfer_report.csv).",
+        )
 
     def handle(self, *args, **options):
         with sentry_sdk.new_scope() as sentry_scope:
             sentry_scope.set_tag("management_command", "transfer_lease_to_service_unit")
             sentry_scope.stop_auto_session_tracking()
+
+            input_path = Path(options["csv"])
+            output_path = Path(options["output"])
+            if input_path.resolve() == output_path.resolve() or (
+                input_path.exists()
+                and output_path.exists()
+                and os.path.samefile(input_path, output_path)
+            ):
+                raise CommandError("Report output must not be the input CSV file.")
 
             with open(options["csv"], "r") as file:
                 reader: list[TransferRow] = csv.DictReader(file, delimiter=",")
@@ -87,6 +164,13 @@ class Command(BaseCommand):
             logger.info("Read %d transfer row(s) from %s", len(rows), options["csv"])
             self.validate_rows(rows)
             logger.info("Validated %d transfer row(s)", len(rows))
+
+            report, ambiguous = self.build_contact_report(rows)
+            self.write_contact_report(report, options["output"])
+            if ambiguous:
+                raise CommandError(
+                    "Multiple matching destination contacts found; review the preflight report."
+                )
 
             if not options["dry_run"]:
                 confirm = input("\nProceed with transfer? [y/N]: ")
@@ -324,6 +408,7 @@ class Command(BaseCommand):
                 f"Validation failed with {len(validation_errors)} errors!"
             )
 
+    @transaction.atomic
     def perform_single_transfer(
         self,
         lease: Lease,
@@ -336,9 +421,13 @@ class Command(BaseCommand):
         decision_maker: DecisionMaker,
         decision_date: datetime.date,
         decision_section: str,
+        copied_contacts: dict[tuple[int, int], Contact] | None = None,
     ):
         now = timezone.now()
+        today = timezone.localdate(now)
         old_service_unit = lease.service_unit
+        if copied_contacts is None:
+            copied_contacts = {}
 
         lease.service_unit = target_service_unit
         lease.lessor = lessor
@@ -351,30 +440,7 @@ class Command(BaseCommand):
             rent.override_receivable_type = receivable_type
             rent.save(update_fields=["override_receivable_type"])
 
-        # Make a copy of Contact's in the new ServiceUnit, keep the old Contact around
-        tenants: QuerySet[Tenant] = lease.tenants.all()
-        for tenant in tenants:
-            original_tenant_contacts = list(
-                TenantContact.objects.filter(tenant=tenant).select_related("contact")
-            )
-            for tenant_contact in original_tenant_contacts:
-                contact = tenant_contact.contact
-                original_contact_id = contact.pk
-                contact.pk = None
-                contact._state.adding = True
-                contact.service_unit = (
-                    target_service_unit  # Important to update to new service unit
-                )
-                contact.save()  # Becomes new contact
-                tenant_contact.contact = contact  # Switch old contact to new
-                tenant_contact.save()  # Save and keep old metadata in the `through` model TenantContact
-                logger.info(
-                    "Lease %s: copied contact %s to contact %s for tenant %s",
-                    lease.identifier,
-                    original_contact_id,
-                    contact.pk,
-                    tenant.pk,
-                )
+        self.transfer_contacts(lease, target_service_unit, today, copied_contacts)
 
         # Add note to Collateral's about the ServiceUnit transfer of the Lease
         contracts: QuerySet[Contract] = lease.contracts
@@ -441,9 +507,225 @@ class Command(BaseCommand):
 
         return
 
+    def transfer_contacts(self, lease, target_service_unit, today, copied_contacts):
+        tenants: QuerySet[Tenant] = lease.tenants.all()
+        for tenant in tenants:
+            original_tenant_contacts = list(
+                TenantContact.objects.filter(tenant=tenant).select_related("contact")
+            )
+            for tenant_contact in original_tenant_contacts:
+                if (
+                    tenant_contact.start_date and tenant_contact.start_date > today
+                ) or (tenant_contact.end_date and tenant_contact.end_date < today):
+                    logger.info(
+                        "Lease %s: kept inactive contact %s for tenant %s",
+                        lease.identifier,
+                        tenant_contact.contact_id,
+                        tenant.pk,
+                    )
+                    continue
+                contact = tenant_contact.contact
+                original_contact_id = contact.pk
+                cache_key = (target_service_unit.pk, original_contact_id)
+                target_contact = copied_contacts.get(cache_key)
+                if target_contact is None:
+                    matches = self.find_matching_contacts(contact, target_service_unit)
+                    try:
+                        target_contact = matches.get()
+                    except Contact.MultipleObjectsReturned as error:
+                        raise CommandError(
+                            f"Multiple matching destination contacts for source contact {original_contact_id}."
+                        ) from error
+                    except Contact.DoesNotExist:
+                        contact.pk = None
+                        contact._state.adding = True
+                        contact.service_unit = target_service_unit
+                        contact.save()
+                        target_contact = contact
+                        logger.info(
+                            "Lease %s: copied contact %s to contact %s",
+                            lease.identifier,
+                            original_contact_id,
+                            target_contact.pk,
+                        )
+                    copied_contacts[cache_key] = target_contact
+                tenant_contact.contact = target_contact
+                tenant_contact.save(update_fields=["contact"])
+                logger.info(
+                    "Lease %s: linked contact %s to target contact %s for tenant %s",
+                    lease.identifier,
+                    original_contact_id,
+                    target_contact.pk,
+                    tenant.pk,
+                )
+
+    def find_matching_contacts(
+        self, contact: Contact, target_service_unit: ServiceUnit
+    ):
+        if not contact.name and not contact.business_id:
+            return Contact.objects.none()
+        name = (
+            Q(name=contact.name) if contact.name else Q(name__isnull=True) | Q(name="")
+        )
+        business_id = (
+            Q(business_id=contact.business_id)
+            if contact.business_id
+            else Q(business_id__isnull=True) | Q(business_id="")
+        )
+        return Contact.objects.filter(
+            name, business_id, service_unit=target_service_unit
+        )
+
+    def build_contact_report(self, rows: list[TransferRow]):
+        report = []
+        ambiguous = False
+        planned_by_key: dict[tuple, Contact] = {}
+        planned_by_source: dict[tuple, Contact] = {}
+        today = timezone.localdate()
+        for row_number, row in enumerate(rows, start=2):
+            target_objects, errors = self.get_target_objects_from_row(row, row_number)
+            if target_objects is None:
+                raise CommandError(f"Row {row_number}: {'; '.join(errors)}")
+            lease, target_unit = target_objects[:2]
+            tenant_contacts = TenantContact.objects.filter(
+                tenant__lease=lease
+            ).select_related("contact")
+            for tenant_contact in tenant_contacts:
+                contact = tenant_contact.contact
+                key = (target_unit.pk, contact.name or "", contact.business_id or "")
+                source_key = (target_unit.pk, contact.pk)
+                quality = self.contact_key_quality(contact)
+                entry = {
+                    "csv_row": row_number,
+                    "lease_identifier": row["lease_identifier"],
+                    "tenant_contact_id": tenant_contact.pk,
+                    "source_contact_id": contact.pk,
+                    **self.report_contact_details("source", contact),
+                    "target_service_unit_id": target_unit.pk,
+                    "key_quality": quality,
+                    "action": "",
+                    "target_contact_id": "",
+                    "planned_source_contact_id": "",
+                    "different_fields": "",
+                }
+                if (
+                    tenant_contact.start_date and tenant_contact.start_date > today
+                ) or (tenant_contact.end_date and tenant_contact.end_date < today):
+                    entry["action"] = "keep_inactive"
+                    report.append(entry)
+                    continue
+                matches = list(
+                    self.find_matching_contacts(contact, target_unit).order_by("pk")
+                )
+                if matches:
+                    action = "ambiguous" if len(matches) > 1 else "reuse_existing"
+                    ambiguous = ambiguous or action == "ambiguous"
+                    report.extend(
+                        {
+                            **entry,
+                            "action": action,
+                            "target_contact_id": match.pk,
+                            **self.report_contact_details("target", match),
+                            "different_fields": self.contact_differences(
+                                contact, match
+                            ),
+                        }
+                        for match in matches
+                    )
+                    continue
+                planned = planned_by_source.get(source_key)
+                if planned is None and quality != "missing_key":
+                    planned = planned_by_key.get(key)
+                if planned is not None:
+                    report.append(
+                        {
+                            **entry,
+                            "action": "reuse_planned",
+                            "planned_source_contact_id": planned.pk,
+                            **self.report_contact_details("target", planned),
+                            "different_fields": self.contact_differences(
+                                contact, planned
+                            ),
+                        }
+                    )
+                else:
+                    report.append({**entry, "action": "create"})
+                    planned_by_source[source_key] = contact
+                    if quality != "missing_key":
+                        planned_by_key[key] = contact
+        return report, ambiguous
+
+    def report_contact_details(self, prefix: str, contact: Contact) -> dict:
+        return {
+            f"{prefix}_name": contact.name or "",
+            f"{prefix}_first_name": contact.first_name or "",
+            f"{prefix}_last_name": contact.last_name or "",
+            f"{prefix}_business_id": contact.business_id or "",
+            f"{prefix}_deleted": contact.deleted.isoformat() if contact.deleted else "",
+            f"{prefix}_created_at": (
+                contact.created_at.isoformat() if contact.created_at else ""
+            ),
+        }
+
+    def contact_key_quality(self, contact: Contact) -> str:
+        if contact.name and contact.business_id:
+            return "name_and_business_id"
+        if contact.name:
+            return "name_only"
+        if contact.business_id:
+            return "business_id_only"
+        return "missing_key"
+
+    def contact_differences(self, source: Contact, target: Contact) -> str:
+        excluded = {
+            "id",
+            "service_unit",
+            "created_at",
+            "modified_at",
+            "deleted",
+            "deleted_by_cascade",
+        }
+        return "; ".join(
+            CONTACT_FIELD_LABELS.get(field.name, field.name)
+            for field in Contact._meta.concrete_fields
+            if field.name not in excluded
+            and getattr(source, field.attname) != getattr(target, field.attname)
+        )
+
+    def write_contact_report(self, report, output_file):
+        try:
+            descriptor = os.open(
+                output_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+            )
+            with os.fdopen(descriptor, "w", newline="", encoding="utf-8") as file:
+                writer = csv.DictWriter(file, fieldnames=REPORT_HEADERS.values())
+                writer.writeheader()
+                for entry in report:
+                    writer.writerow(
+                        {
+                            label: self.report_cell(
+                                REPORT_VALUES.get(entry.get(key), entry.get(key))
+                                if key in {"action", "key_quality"}
+                                else entry.get(key, "")
+                            )
+                            for key, label in REPORT_HEADERS.items()
+                        }
+                    )
+        except OSError as error:
+            raise CommandError(f"Could not write preflight report: {error}") from error
+        logger.info(
+            "Preflight report written to %s; it contains customer data.", output_file
+        )
+
+    def report_cell(self, value):
+        if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+            return "'" + value
+        return value
+
     def perform_transfer_leases(
         self, rows: list[TransferRow], dry_run: bool = False
     ) -> None:
+        copied_contacts: dict[tuple[int, int], Contact] = {}
         logger.info(
             "%s %d lease transfer(s)",
             "Simulating" if dry_run else "Starting",
@@ -479,7 +761,7 @@ class Command(BaseCommand):
                     ) = self.get_decision_info_from_row(row)
 
                     logger.info(
-                        f"{i}: Transferring {lease.identifier} to service unit {target_service_unit}"
+                        f"Row {i}: Transferring {lease.identifier} to service unit {target_service_unit}"
                     )
                     self.perform_single_transfer(
                         lease,
@@ -492,6 +774,7 @@ class Command(BaseCommand):
                         decision_maker,
                         decision_date,
                         decision_section,
+                        copied_contacts,
                     )
 
                 if dry_run:
