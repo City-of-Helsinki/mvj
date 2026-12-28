@@ -174,6 +174,7 @@ class DistrictSerializer(serializers.ModelSerializer[District]):
     class Meta:
         model = District
         fields = ("id", "name", "identifier")
+        ref_name = "LandUseDistrictSerializer"
 
 
 class AuthorizedSignatorySerializer(serializers.ModelSerializer[AuthorizedSignatory]):
