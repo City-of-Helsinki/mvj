@@ -869,9 +869,6 @@ strategy:
     identifier: null
     municipality_id: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
   leasing_emaillog:
     content_type_id: null
     created_at: null
@@ -899,9 +896,6 @@ strategy:
   leasing_financing:
     id: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
   leasing_fixedinitialyearrent:
     amount: null
     created_at: null
@@ -916,9 +910,6 @@ strategy:
   leasing_hitas:
     id: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
   leasing_index:
     id: null
     month: null
@@ -1006,9 +997,6 @@ strategy:
     id: null
     is_active: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
     service_unit_id: null
   leasing_interestrate:
     end_date: null
@@ -1162,9 +1150,6 @@ strategy:
     state: null
   leasing_leaseareaaddress:
     address: null
-    address_en: null
-    address_fi: null
-    address_sv: null
     city: null
     created_at: null
     id: null
@@ -1271,9 +1256,6 @@ strategy:
   leasing_management:
     id: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
   leasing_managementsubvention:
     id: null
     management_id: null
@@ -1286,9 +1268,6 @@ strategy:
     id: null
     identifier: null
     name: null
-    name_en: null
-    name_fi: null
-    name_sv: null
   leasing_noticeperiod:
     duration: null
     id: null
