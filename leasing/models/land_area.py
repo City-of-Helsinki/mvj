@@ -10,8 +10,8 @@ from rest_framework.exceptions import ValidationError
 from safedelete.models import SafeDeleteModel
 
 from field_permissions.registry import field_permissions
+from file_operations.mixins import FileScanMixin
 from file_operations.private_files import PrivateFileField
-from file_operations.viewsets.mixins import FileScanMixin
 from leasing.enums import (
     AreaState,
     ConstructabilityReportInvestigationState,
