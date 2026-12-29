@@ -7,7 +7,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.urls import reverse
 from django.utils import timezone
 
-from leasing.enums import ContactType, PlotSearchTargetType
+from leasing.enums import ContactType
 from leasing.models import ContractRent, Lease, PlanUnit, ServiceUnit
 
 
@@ -329,42 +329,17 @@ def test_patch_lease_plan_units(django_db_setup, admin_client, lease_test_data):
 
 
 @pytest.mark.django_db
-def test_validation_exception_on_planunit_delete_when_attached_to_plotsearch(
+def test_planunit_can_be_removed_without_application_dependencies(
     django_db_setup,
     admin_client,
     lease_test_data,
-    plot_search_test_data,
-    plot_search_target_factory,
     plan_unit_factory,
-    lease_data_dict_with_contacts,
 ):
     lease = lease_test_data["lease"]
     lease_area = lease_test_data["lease_area"]
 
-    # Add plan unit to contract
     attached_plan_unit = plan_unit_factory(
         identifier="PU1",
-        area=1000,
-        lease_area=lease_area,
-        in_contract=True,
-    )
-
-    # Attach plan unit to one of plot search
-    plot_search_target_factory(
-        plan_unit=attached_plan_unit,
-        plot_search=plot_search_test_data,
-        target_type=PlotSearchTargetType.SEARCHABLE,
-    )
-
-    # Add one unattached plan unit
-    unattached_plan_unit = plan_unit_factory(
-        identifier="PU2",
-        area=1000,
-        lease_area=lease_area,
-        in_contract=True,
-    )
-    unattached_plan_unit2 = plan_unit_factory(
-        identifier="PU3",
         area=1000,
         lease_area=lease_area,
         in_contract=True,
@@ -373,14 +348,12 @@ def test_validation_exception_on_planunit_delete_when_attached_to_plotsearch(
     data = {
         "lease_areas": [
             {
-                "id": unattached_plan_unit.id,
-                "identifier": unattached_plan_unit.identifier,
-                "area": unattached_plan_unit.area,
-            },
-            {
-                "id": unattached_plan_unit2.id,
-                "identifier": unattached_plan_unit2.identifier,
-                "area": unattached_plan_unit2.area,
+                "id": lease_area.id,
+                "identifier": lease_area.identifier,
+                "area": lease_area.area,
+                "type": lease_area.type.value,
+                "location": lease_area.location.value,
+                "plan_units": [],
             },
         ]
     }
@@ -392,7 +365,8 @@ def test_validation_exception_on_planunit_delete_when_attached_to_plotsearch(
         content_type="application/json",
     )
 
-    assert response.status_code == 400, "%s %s" % (response.status_code, response.data)
+    assert response.status_code == 200, "%s %s" % (response.status_code, response.data)
+    assert not PlanUnit.objects.filter(pk=attached_plan_unit.pk).exists()
 
 
 @pytest.mark.django_db

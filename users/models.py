@@ -44,17 +44,12 @@ class User(AbstractUser, SerializableMixin):
 
     service_units = models.ManyToManyField("leasing.ServiceUnit", related_name="users")
 
-    # GDPR API, meant for PlotSearch app users
     serialize_fields = (
         {"name": "uuid"},
         {"name": "first_name"},
         {"name": "last_name"},
         {"name": "email"},
         {"name": "date_joined"},
-        # forms.Attachment
-        {"name": "attachment"},
-        # plotsearch.AreaSearch
-        {"name": "areasearch_set"},
     )
 
     recursive_get_related_skip_relations = [
@@ -66,13 +61,6 @@ class User(AbstractUser, SerializableMixin):
         "groups",
         "user_permissions",
         "ad_groups",
-        "favourite",
-        "answer",
-        "plotsearch",
-        "areasearch",
-        "areasearchstatusnote",
-        "targetstatus",
-        "informationcheck",
         "service_units",
         "credit_decisions",
     ]

@@ -9,16 +9,6 @@ from rest_framework import permissions, routers
 
 from audittrail.viewsets import AuditTrailView
 from credit_integration import urls as credit_integration_urlpatterns
-from forms.viewsets.form import (
-    AnswerOpeningRecordViewset,
-    AnswerPublicViewSet,
-    AnswerViewSet,
-    AttachmentPublicViewSet,
-    AttachmentViewSet,
-    FormViewSet,
-    MeetingMemoViewset,
-    TargetStatusViewset,
-)
 from gdpr.views import MvjGDPRAPIView
 from landuse.views.agreement import LandUseAgreementViewSet
 from landuse.views.lookups import (
@@ -124,45 +114,11 @@ from leasing.viewsets.service_unit import ServiceUnitViewSet
 from leasing.viewsets.ui_data import UiDataViewSet
 from leasing.viewsets.vat import VatViewSet
 from mvj.views import healthz, readiness
-from plotsearch.views.map_service_proxy import helsinki_owned_areas_wms_proxy
-from plotsearch.views.plot_search import (
-    AreaSearchAttachmentPublicViewset,
-    AreaSearchAttachmentViewset,
-    AreaSearchDistrictViewSet,
-    AreaSearchGeneratePDF,
-    AreaSearchPublicViewSet,
-    AreaSearchViewSet,
-    DirectReservationLinkViewSet,
-    DirectReservationToFavourite,
-    FAQViewSet,
-    FavouriteViewSet,
-    InformationCheckViewSet,
-    IntendedUsePlotsearchPublicViewSet,
-    IntendedUsePlotsearchViewSet,
-    PlotSearchPublicViewSet,
-    PlotSearchStagePublicViewSet,
-    PlotSearchStageViewSet,
-    PlotSearchSubtypePublicViewSet,
-    PlotSearchSubtypeViewSet,
-    PlotSearchTargetViewSet,
-    PlotSearchTypePublicViewSet,
-    PlotSearchTypeViewSet,
-    PlotSearchUIDataView,
-    PlotSearchViewSet,
-    RelatedPlotApplicationViewSet,
-    TargetStatusGeneratePDF,
-)
 from users.views import LandUseUsersPermissions, UsersPermissions
 from users.viewsets import OfficerViewSet, UserViewSet
 
 router = routers.DefaultRouter()
 router.register(r"area_note", AreaNoteViewSet)
-router.register(r"area_search", AreaSearchViewSet)
-router.register(r"area_search_attachment", AreaSearchAttachmentViewset)
-router.register(
-    r"area_search_district", AreaSearchDistrictViewSet, basename="area_search_district"
-)
-router.register(r"attachment", AttachmentViewSet)
 router.register(r"basis_of_rent", BasisOfRentViewSet)
 router.register(r"collection_court_decision", CollectionCourtDecisionViewSet)
 router.register(r"collection_letter", CollectionLetterViewSet)
@@ -173,17 +129,8 @@ router.register(r"comment_topic", CommentTopicViewSet)
 router.register(r"contact", ContactViewSet)
 router.register(r"custom_detailed_plan", CustomDetailedPlanViewSet)
 router.register(r"decision", DecisionViewSet)
-router.register(r"direct_reservation_link", DirectReservationLinkViewSet)
 router.register(r"district", DistrictViewSet)
-router.register(r"favourite", FavouriteViewSet)
 router.register(r"financing", FinancingViewSet)
-router.register(r"form", FormViewSet, basename="form")
-router.register(r"answer", AnswerViewSet)
-router.register(
-    r"answer_opening_record",
-    AnswerOpeningRecordViewset,
-    basename="answer_opening_record",
-)
 router.register(r"hitas", HitasViewSet)
 router.register(r"index", IndexViewSet)
 router.register(
@@ -193,14 +140,12 @@ router.register(
     r"infill_development_compensation_attachment",
     InfillDevelopmentCompensationAttachmentViewSet,
 )
-router.register(r"information_check", InformationCheckViewSet)
 router.register(r"inspection_attachment", InspectionAttachmentViewSet)
 router.register(r"invoice", InvoiceViewSet)
 router.register(r"invoice_note", InvoiceNoteViewSet)
 router.register(r"invoice_row", InvoiceRowViewSet)
 router.register(r"invoice_set", InvoiceSetViewSet)
 router.register(r"intended_use", IntendedUseViewSet)
-router.register(r"intended_psuse", IntendedUsePlotsearchViewSet)
 router.register(r"lease", LeaseViewSet, basename="lease")
 router.register(r"lease_area_attachment", LeaseAreaAttachmentViewSet)
 router.register(
@@ -219,7 +164,6 @@ router.register(
 router.register(r"lease_type", LeaseTypeViewSet)
 router.register(r"leasehold_transfer", LeaseholdTransferViewSet)
 router.register(r"management", ManagementViewSet)
-router.register(r"meeting_memo", MeetingMemoViewset)
 router.register(r"municipality", MunicipalityViewSet)
 router.register(r"notice_period", NoticePeriodViewSet)
 router.register(
@@ -238,11 +182,6 @@ router.register(
     basename="customdetailedplanlistwithidentifiers",
 )
 router.register(r"plot_master_identifier_list", PlotMasterIdentifierList)
-router.register(r"plot_search", PlotSearchViewSet)
-router.register(r"plot_search_stage", PlotSearchStageViewSet)
-router.register(r"plot_search_target", PlotSearchTargetViewSet)
-router.register(r"plot_search_type", PlotSearchTypeViewSet)
-router.register(r"plot_search_subtype", PlotSearchSubtypeViewSet)
 router.register(r"regulation", RegulationViewSet)
 router.register(r"receivable_type", ReceivableTypeViewSet)
 router.register(r"related_lease", RelatedLeaseViewSet)
@@ -252,12 +191,6 @@ router.register(r"service_unit", ServiceUnitViewSet)
 router.register(r"reservation_procedure", ReservationProcedureViewSet)
 router.register(r"statistical_use", StatisticalUseViewSet)
 router.register(r"supportive_housing", SupportiveHousingViewSet)
-router.register(r"target_status", TargetStatusViewset)
-router.register(
-    r"related_plot_applications",
-    RelatedPlotApplicationViewSet,
-    basename="related_plot_application",
-)
 router.register(r"ui_data", UiDataViewSet, basename="ui_data")
 router.register(r"user", UserViewSet)
 router.register(r"officer", OfficerViewSet, basename="officer")
@@ -294,44 +227,6 @@ export_router.register(
 
 # Public router
 pub_router = routers.DefaultRouter()
-
-pub_router.register(r"answer", AnswerPublicViewSet, basename="pub_answer")
-pub_router.register(r"area_search", AreaSearchPublicViewSet, basename="pub_area_search")
-pub_router.register(
-    r"area_search_attachment",
-    AreaSearchAttachmentPublicViewset,
-    basename="pub_area_search_attachment",
-)
-pub_router.register(r"faq", FAQViewSet, basename="pub_faq")
-pub_router.register(
-    r"intended_use", IntendedUsePlotsearchPublicViewSet, basename="pub_intended_use"
-)
-
-# Plotsearch public endpoints
-if getattr(settings, "FLAG_PLOTSEARCH", False) is True:
-    pub_router.register(
-        r"attachment", AttachmentPublicViewSet, basename="pub_attachment"
-    )
-    pub_router.register(r"favourite", FavouriteViewSet, basename="pub_favourite")
-    pub_router.register(r"form", FormViewSet, basename="pub_form")
-    pub_router.register(
-        r"plot_search", PlotSearchPublicViewSet, basename="pub_plot_search"
-    )
-    pub_router.register(
-        r"plot_search_stage",
-        PlotSearchStagePublicViewSet,
-        basename="pub_plot_search_stage",
-    )
-    pub_router.register(
-        r"plot_search_type",
-        PlotSearchTypePublicViewSet,
-        basename="pub_plot_search_type",
-    )
-    pub_router.register(
-        r"plot_search_subtype",
-        PlotSearchSubtypePublicViewSet,
-        basename="pub_plot_search_subtype",
-    )
 
 # Batchrun
 router.register("scheduled_job", ScheduledJobViewSet)
@@ -372,12 +267,6 @@ landuse_router.register(
 )
 
 additional_api_paths = [
-    path(
-        "target_status_pdf/",
-        TargetStatusGeneratePDF.as_view(),
-        name="target_status-pdf",
-    ),
-    path("area_search_pdf/", AreaSearchGeneratePDF.as_view(), name="area-search-pdf"),
     path("auditlog/", AuditTrailView.as_view(), name="audittrail"),
     path("contact_exists/", ContactExistsView.as_view(), name="contact-exists"),
     path(
@@ -433,45 +322,17 @@ additional_api_paths = [
 ]
 gdpr_urls = [
     path(
-        getattr(
-            settings,
-            "GDPR_API_URL_PATTERN",
-            "v1/profiles/<uuid:uuid>",
-        ),
+        getattr(settings, "GDPR_API_URL_PATTERN", "v1/profiles/<uuid:uuid>"),
         MvjGDPRAPIView.as_view(),
         name="gdpr_v1",
     )
 ]
 additional_pub_api_paths = [
-    path("plot_search_ui/", PlotSearchUIDataView.as_view(), name="pub_plot_search_ui"),
-    path(
-        "proxy/wms/helsinki_owned_areas/",
-        helsinki_owned_areas_wms_proxy,
-        name="pub_helsinki_owned_areas_wms_proxy",
-    ),
     # Enables oidc backchannel logout, requires setting `HELUSERS_BACK_CHANNEL_LOGOUT_ENABLED = True`
     # to be useful
     path("helauth/", include("helusers.urls")),
-    # GDPR API
-    path(
-        "gdpr-api/",
-        include(
-            (
-                gdpr_urls,
-                "gdpr",  # Namespace
-            ),
-        ),
-    ),
+    path("gdpr-api/", include((gdpr_urls, "gdpr"))),
 ]
-if getattr(settings, "FLAG_PLOTSEARCH", False) is True:
-    additional_pub_api_paths.append(
-        path(
-            "direct_reservation_to_favourite/<str:uuid>/",
-            DirectReservationToFavourite.as_view(),
-            name="pub_direct_reservation_to_favourite",
-        ),
-    )
-
 api_urls = router.urls + additional_api_paths
 
 # Path: v1/pub/

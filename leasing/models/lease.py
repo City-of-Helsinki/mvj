@@ -730,10 +730,6 @@ class Lease(TimeStampedSafeDeleteModel):
         "related_to",
         "from_leases",
         "to_leases",
-        "related_plot_applications",
-        "relatedplotapplication",
-        "plotsearchtarget",
-        "targetstatus",
     ]
 
     class Meta:
@@ -1622,7 +1618,6 @@ class Lease(TimeStampedSafeDeleteModel):
             "note",
             "created_at",
             "modified_at",
-            "plot_search_target",
             "notice_period",
             "service_unit",
         )

@@ -323,6 +323,16 @@ def test_get_related_leases_returns_full_tree(lease_factory, related_lease_facto
         lease.id for lease in leases.values()
     }
     assert all("tenant_names" in lease for lease in result_from_root["leases"].values())
+    retired_fields = {
+        "plot_searches",
+        "area_searches",
+        "target_statuses",
+        "related_plot_applications",
+    }
+    assert all(
+        retired_fields.isdisjoint(lease)
+        for lease in result_from_root["leases"].values()
+    )
 
     # Ensure that starting from a leaf node still collects the entire tree.
     result_from_leaf = get_related_leases(leases["A"], context={})

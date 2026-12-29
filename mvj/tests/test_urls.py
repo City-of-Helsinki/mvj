@@ -1,6 +1,8 @@
 import pytest
+from django.apps import apps
+from django.core.management import get_commands
 from django.test.utils import override_settings
-from django.urls import resolve, reverse
+from django.urls import reverse
 from django.urls.exceptions import NoReverseMatch
 
 
@@ -59,12 +61,13 @@ def get_test_ids():
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("url_info", get_urls(), ids=get_test_ids())
-def test_flag_plotsearch_pub_urls_enabled(set_plotsearch_flag_reload_urlconf, url_info):
+def test_retired_plotsearch_urls_stay_disabled(
+    set_plotsearch_flag_reload_urlconf, url_info
+):
     url_name = url_info["url_name"]
     kwargs = url_info["kwargs"]
-    url = reverse(f"v1:{url_name}", kwargs=kwargs)
-    resolver = resolve(url)
-    assert resolver.url_name == url_name
+    with pytest.raises(NoReverseMatch):
+        reverse(f"v1:{url_name}", kwargs=kwargs)
 
 
 @pytest.mark.django_db
@@ -87,3 +90,36 @@ def test_pub_download_should_not_exist(set_plotsearch_flag_reload_urlconf):
         if has_download:
             with pytest.raises(NotImplementedError):
                 view.download()
+
+
+@pytest.mark.parametrize("app_label", ["forms", "plotsearch"])
+def test_retired_apps_have_no_runtime_models(app_label):
+    assert list(apps.get_app_config(app_label).get_models()) == []
+
+
+def test_retired_management_commands_are_unavailable():
+    assert {
+        "update_plotsearch_stage",
+        "generate_areasearch_form",
+        "generate_default_plotsearch_forms",
+    }.isdisjoint(get_commands())
+
+
+@pytest.mark.parametrize(
+    "url_name",
+    [
+        "plotsearch-list",
+        "plotsearchtarget-list",
+        "areasearch-list",
+        "form-list",
+        "answer-list",
+        "related_plot_application-list",
+        "target_status-pdf",
+        "area-search-pdf",
+        "pub_plot_search_ui",
+        "pub_helsinki_owned_areas_wms_proxy",
+    ],
+)
+def test_retired_private_and_additional_routes_are_unavailable(url_name):
+    with pytest.raises(NoReverseMatch):
+        reverse(f"v1:{url_name}")

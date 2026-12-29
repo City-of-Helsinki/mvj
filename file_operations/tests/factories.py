@@ -2,11 +2,11 @@ import factory
 from django.contrib.contenttypes.models import ContentType
 
 from file_operations.models.filescan import FileScanStatus
-from plotsearch.tests.factories import AreaSearchAttachmentFactory
+from leasing.tests.factories import CollectionLetterFactory
 
 
 class FileScanStatusFactory(factory.django.DjangoModelFactory):
-    content_object = factory.SubFactory(AreaSearchAttachmentFactory)
+    content_object = factory.SubFactory(CollectionLetterFactory)
 
     @factory.lazy_attribute
     def content_type(self):
