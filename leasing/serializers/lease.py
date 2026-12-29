@@ -32,13 +32,6 @@ from leasing.serializers.invoice import (
     InvoiceNoteSerializer,
 )
 from leasing.serializers.types import RelatedLeases
-from plotsearch.models import (
-    AreaSearch,
-    PlotSearch,
-    RelatedPlotApplication,
-    TargetStatus,
-)
-from plotsearch.utils import get_applicant
 from users.models import User
 from users.serializers import UserSerializer
 
@@ -184,64 +177,6 @@ class ApplicationMetadataSerializer(
         fields = "__all__"
 
 
-class TargetStatusSuccinctSerializer(serializers.ModelSerializer):
-    received_at = serializers.DateTimeField(source="answer.created_at")
-
-    class Meta:
-        model = TargetStatus
-        fields = (
-            "id",
-            "application_identifier",
-            "received_at",
-        )
-
-
-class PlotSearchSuccinctSerializer(serializers.ModelSerializer):
-    id = serializers.IntegerField()
-    name = serializers.CharField()
-    begin_at = serializers.DateTimeField()
-    end_at = serializers.DateTimeField()
-    type = serializers.CharField(source="subtype.plot_search_type.name")
-    subtype = serializers.CharField(source="subtype.name")
-
-    class Meta:
-        model = PlotSearch
-        fields = (
-            "id",
-            "name",
-            "begin_at",
-            "end_at",
-            "type",
-            "subtype",
-        )
-
-
-class AreaSearchSuccinctSerializer(serializers.ModelSerializer):
-    intended_use = serializers.CharField(source="intended_use.name")
-    applicant_names = serializers.SerializerMethodField()
-
-    @staticmethod
-    def get_applicant_names(obj):
-        answer = getattr(obj, "answer", None)
-        applicant_list = list()
-        if answer is None:
-            return applicant_list
-        get_applicant(answer, applicant_list)
-        return applicant_list
-
-    class Meta:
-        model = AreaSearch
-        fields = (
-            "id",
-            "identifier",
-            "received_date",
-            "start_date",
-            "end_date",
-            "intended_use",
-            "applicant_names",
-        )
-
-
 class LeaseSuccinctSerializer(
     EnumSupportSerializerMixin,
     FieldPermissionsSerializerMixin,
@@ -282,47 +217,8 @@ class LeaseSuccinctSerializer(
         )
 
 
-class RelatedPlotApplicationSerializer(serializers.ModelSerializer):
-    content_type = ContentTypeSerializer(read_only=True)
-    content_type_id = serializers.IntegerField(write_only=True)
-    content_object = serializers.SerializerMethodField()
-
-    def get_content_object(self, obj):
-        content_type = obj.content_type
-        if content_type.model == "areasearch":
-            serializer = AreaSearchSuccinctSerializer(obj.content_object)
-        elif content_type.model == "targetstatus":
-            serializer = TargetStatusSuccinctSerializer(obj.content_object)
-        elif content_type.model == "plotsearch":
-            serializer = PlotSearchSuccinctSerializer(obj.content_object)
-        else:
-            return None
-        return serializer.data
-
-    class Meta:
-        model = RelatedPlotApplication
-        fields = (
-            "id",
-            "lease",
-            "content_type",
-            "content_object",
-            "content_type_id",
-        )
-        read_only_fields = ("content_object",)
-
-
-class LeaseSuccinctWithPlotSearchInformationSerializer(LeaseSuccinctSerializer):
+class LeaseHistorySerializer(LeaseSuccinctSerializer):
     tenant_names = serializers.SerializerMethodField(read_only=True)
-    plot_searches = serializers.SerializerMethodField(read_only=True, required=False)
-    related_plot_applications = RelatedPlotApplicationSerializer(
-        read_only=True, many=True
-    )
-    target_statuses = TargetStatusSuccinctSerializer(
-        read_only=True, many=True, required=False
-    )
-    area_searches = AreaSearchSuccinctSerializer(
-        read_only=True, many=True, required=False
-    )
 
     def get_tenant_names(self, obj: Lease) -> list[str]:
         today = timezone.now().date()
@@ -340,18 +236,6 @@ class LeaseSuccinctWithPlotSearchInformationSerializer(LeaseSuccinctSerializer):
                     tenant_names.append(tenant_contact.contact.get_name())
 
         return tenant_names
-
-    def get_plot_searches(self, obj: Lease):
-        """Return the PlotSearches associated with the Lease via
-        PlotSearchTarget->PlanUnit->LeaseArea->Lease, and/or
-        PlotSearchTarget->CustomDetailedPlan->LeaseArea->Lease, if any."""
-        plot_searches = PlotSearch.objects.filter(
-            Q(plot_search_targets__plan_unit__lease_area__lease=obj)
-            | Q(plot_search_targets__custom_detailed_plan__lease_area__lease=obj)
-        )
-
-        serializer = PlotSearchSuccinctSerializer(plot_searches, many=True)
-        return serializer.data
 
     class Meta:
         model = Lease
@@ -374,11 +258,7 @@ class LeaseSuccinctWithPlotSearchInformationSerializer(LeaseSuccinctSerializer):
             "preparer",
             "is_subject_to_vat",
             "service_unit",
-            "target_statuses",
             "tenant_names",
-            "plot_searches",
-            "area_searches",
-            "related_plot_applications",
         )
 
 
@@ -507,9 +387,7 @@ def get_related_leases(obj: Lease, context: dict) -> RelatedLeases:
         )
         .prefetch_related("tenants__tenantcontact_set__contact")
     )
-    serialized_leases = LeaseSuccinctWithPlotSearchInformationSerializer(
-        leases, many=True, context=context
-    ).data
+    serialized_leases = LeaseHistorySerializer(leases, many=True, context=context).data
 
     return {
         "leases": {str(lease["id"]): lease for lease in serialized_leases},
@@ -526,16 +404,6 @@ def get_related_leases(obj: Lease, context: dict) -> RelatedLeases:
 
 class LeaseRetrieveSerializer(LeaseSerializerBase):
     related_leases = serializers.SerializerMethodField()
-    related_plot_applications = RelatedPlotApplicationSerializer(
-        read_only=True, many=True
-    )
-    target_statuses = TargetStatusSuccinctSerializer(
-        read_only=True, many=True, required=False
-    )
-    plot_searches = serializers.SerializerMethodField(read_only=True, required=False)
-    area_searches = AreaSearchSuccinctSerializer(
-        read_only=True, many=True, required=False
-    )
     preparer = UserSerializer()
     infill_development_compensations = serializers.SerializerMethodField()
     email_logs = serializers.SerializerMethodField()
@@ -544,11 +412,6 @@ class LeaseRetrieveSerializer(LeaseSerializerBase):
 
     def get_related_leases(self, obj: Lease):
         return get_related_leases(obj, self.context)
-
-    def get_plot_searches(self, obj: Lease):
-        return LeaseSuccinctWithPlotSearchInformationSerializer.get_plot_searches(
-            self, obj
-        )
 
     def override_permission_check_field_name(self, field_name):
         if field_name == "infill_development_compensations":

@@ -239,9 +239,9 @@ INSTALLED_APPS = [
     "anymail",
     "users",
     "landuse",
-    "forms",
+    "utils.retired_apps.RetiredFormsConfig",
     "leasing",
-    "plotsearch",
+    "utils.retired_apps.RetiredPlotsearchConfig",
     "laske_export",
     "credit_integration",
     "audittrail",
@@ -287,7 +287,10 @@ AUTH_USER_MODEL = "users.User"
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
-MODELTRANSLATION_TRANSLATION_FILES = ("forms.translation",)
+MIGRATION_MODULES = {
+    "forms": "forms.migrations",
+    "plotsearch": "plotsearch.migrations",
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.NamespaceVersioning",

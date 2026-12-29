@@ -14,7 +14,6 @@ from leasing.models.land_area import (
     UsageDistribution,
 )
 from leasing.serializers.decision import DecisionSerializer
-from plotsearch.serializers.info_links import PlotSearchTargetInfoLinkSerializer
 from users.models import User
 from users.serializers import UserSerializer
 
@@ -402,9 +401,6 @@ class CustomDetailedPlanSerializer(
     serializers.ModelSerializer,
 ):
     usage_distributions = UsageDistributionSerializer(many=True)
-    info_links = PlotSearchTargetInfoLinkSerializer(
-        many=True, required=False, allow_null=True
-    )
     intended_use = InstanceDictPrimaryKeyRelatedField(
         instance_class=PlanUnitIntendedUse,
         queryset=PlanUnitIntendedUse.objects.all(),
@@ -442,7 +438,6 @@ class CustomDetailedPlanSerializer(
             "detailed_plan_latest_processing_date_note",
             "rent_build_permission",
             "preconstruction_estimated_construction_readiness_moment",
-            "info_links",
             "usage_distributions",
             "geometry",
         )

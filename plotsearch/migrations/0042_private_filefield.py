@@ -2,8 +2,21 @@
 
 import django.core.files.storage
 from django.db import migrations
-import plotsearch.models.plot_search
+from django.utils import timezone
+
 import file_operations.private_files
+
+
+def get_area_search_attachment_upload_to(instance, filename):
+    return "/".join(
+        ["area_search_attachments", timezone.now().date().isoformat(), filename]
+    )
+
+
+def get_meeting_memo_file_upload_to(instance, filename):
+    counsel_date = instance.target_status.counsel_date
+    date = counsel_date.date() if counsel_date is not None else timezone.now().date()
+    return "/".join(["meeting_memos", date.isoformat(), filename])
 
 
 class Migration(migrations.Migration):
@@ -22,7 +35,7 @@ class Migration(migrations.Migration):
                 storage=django.core.files.storage.FileSystemStorage(
                     base_url="/attachments/", location="attachments"
                 ),
-                upload_to=plotsearch.models.plot_search.get_area_search_attachment_upload_to,
+                upload_to=get_area_search_attachment_upload_to,
             ),
         ),
         migrations.AlterField(
@@ -34,7 +47,7 @@ class Migration(migrations.Migration):
                 storage=django.core.files.storage.FileSystemStorage(
                     base_url="/attachments/", location="attachments"
                 ),
-                upload_to=plotsearch.models.plot_search.get_meeting_memo_file_upload_to,
+                upload_to=get_meeting_memo_file_upload_to,
             ),
         ),
     ]
