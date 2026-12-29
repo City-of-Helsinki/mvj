@@ -7,13 +7,53 @@ from django.conf import settings
 from django.db import migrations, models
 from django.utils import timezone
 
-import plotsearch.enums
-
 
 def get_meeting_memo_file_upload_to(instance, filename):
     counsel_date = instance.target_status.counsel_date
     date = counsel_date.date() if counsel_date is not None else timezone.now().date()
     return "/".join(["meeting_memos", date.isoformat(), filename])
+
+
+from enum import member
+
+from django.utils.translation import pgettext_lazy
+from enumfields import Enum
+
+
+class DeclineReason(str, Enum):
+    """
+    In Finnish: Hylkäyksen syy
+    """
+
+    APPLICATION_EXPIRED = "application_expired"
+    APPLICATION_MISSED_DEADLINE = "application_missed_deadline"
+    APPLICATION_MISSING_DETAILS = "application_missing_details"
+    APPLICANT_NOT_QUALIFIED = "applicant_not_qualified"
+    APPLICANT_WITHDREW_APPLICATION = "applicant_withdrew_application"
+    NOT_IN_CONTROL = "not_in_control"
+    NOT_AVAILABLE_LEASE = "not_available_for_lease"
+    OTHER = "other"
+
+    @member
+    class Labels:
+        APPLICATION_EXPIRED = pgettext_lazy("Decline reason", "Application expired")
+        APPLICATION_MISSED_DEADLINE = pgettext_lazy(
+            "Decline reason", "Application missed deadline"
+        )
+        APPLICATION_MISSING_DETAILS = pgettext_lazy(
+            "Decline reason", "Application missing details"
+        )
+        APPLICANT_NOT_QUALIFIED = pgettext_lazy(
+            "Decline reason", "Applicant not qualified"
+        )
+        APPLICANT_WITHDREW_APPLICATION = pgettext_lazy(
+            "Decline reason", "Applicant withdrew application"
+        )
+        NOT_IN_CONTROL = pgettext_lazy("Decline reason", "Area not controlled by city")
+        NOT_AVAILABLE_LEASE = pgettext_lazy(
+            "Decline reason", "Area not available for lease"
+        )
+        OTHER = pgettext_lazy("Decline reason", "Other reason")
 
 
 class Migration(migrations.Migration):
@@ -132,7 +172,7 @@ class Migration(migrations.Migration):
                     "decline_reason",
                     enumfields.fields.EnumField(
                         blank=True,
-                        enum=plotsearch.enums.DeclineReason,
+                        enum=DeclineReason,
                         max_length=30,
                         null=True,
                     ),

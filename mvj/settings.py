@@ -56,8 +56,6 @@ env = environ.Env(
     EMAIL_BACKEND=(str, "anymail.backends.mailgun.EmailBackend"),
     EMAIL_FILE_PATH=(str, ""),
     DEFAULT_FROM_EMAIL=(str, "mvj@hel.fi"),
-    FROM_EMAIL_PLOT_SEARCH=(str, ""),
-    FROM_EMAIL_AREA_SEARCH=(str, ""),
     MAILGUN_API_KEY=(str, ""),
     MAILGUN_API_URL=(str, ""),
     MAILGUN_SENDER_DOMAIN=(str, ""),
@@ -80,10 +78,6 @@ env = environ.Env(
     NLS_HELSINKI_USERNAME=(str, ""),
     NLS_HELSINKI_PASSWORD=(str, ""),
     NLS_IMPORT_ROOT=(str, ""),
-    MAP_SERVICE_WMS_URL=(str, ""),
-    MAP_SERVICE_WMS_USERNAME=(str, ""),
-    MAP_SERVICE_WMS_PASSWORD=(str, ""),
-    MAP_SERVICE_WMS_HELSINKI_OWNED_AREAS_LAYER=(str, ""),
     TOKEN_AUTH_ACCEPTED_AUDIENCE=(str, ""),
     TOKEN_AUTH_ACCEPTED_SCOPE_PREFIX=(list, []),
     TOKEN_AUTH_AUTHSERVER_URL=(str, ""),
@@ -107,7 +101,6 @@ env = environ.Env(
     FACTA_DATABASE_USERNAME=(str, ""),
     FACTA_DATABASE_PASSWORD=(str, ""),
     FACTA_DATABASE_DSN=(str, ""),
-    PUBLIC_UI_URL=(str, ""),
     LASKE_EXPORT_ROOT=(str, ""),
     LASKE_EXPORT_HOST=(str, ""),
     LASKE_EXPORT_PORT=(int, ""),
@@ -153,7 +146,6 @@ env = environ.Env(
     FLAG_FILE_SCAN=(bool, False),
     FLAG_LANDUSE_API_ENABLED=(bool, False),
     FLAG_LANDUSE_SAP_EXPORT_ENABLED=(bool, False),
-    FLAG_PLOTSEARCH=(bool, False),
     FLAG_SANCTIONS_INQUIRY=(bool, False),
     FLAG_SKIP_FILE_UPLOAD_PERMISSIONS=(bool, False),
     ENABLE_AUDITLOG_ELASTICSEARCH_SYNC=(bool, False),
@@ -225,7 +217,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.gis",
     "rangefilter",
-    "nested_inline",
     "django_filters",
     "rest_framework",
     "rest_framework.authtoken",
@@ -320,8 +311,6 @@ REST_FRAMEWORK = {
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 MVJ_EMAIL_FROM = DEFAULT_FROM_EMAIL
-FROM_EMAIL_PLOT_SEARCH = env.str("FROM_EMAIL_PLOT_SEARCH")
-FROM_EMAIL_AREA_SEARCH = env.str("FROM_EMAIL_AREA_SEARCH")
 
 ANYMAIL = {
     "MAILGUN_API_KEY": env.str("MAILGUN_API_KEY"),
@@ -404,12 +393,6 @@ NLS_IMPORT_ROOT = env.str(
     "NLS_IMPORT_ROOT", default=project_root("nls_leasehold_transfers")
 )
 
-MAP_SERVICE_WMS_URL = env.str("MAP_SERVICE_WMS_URL")
-MAP_SERVICE_WMS_USERNAME = env.str("MAP_SERVICE_WMS_USERNAME")
-MAP_SERVICE_WMS_PASSWORD = env.str("MAP_SERVICE_WMS_PASSWORD")
-MAP_SERVICE_WMS_HELSINKI_OWNED_AREAS_LAYER = env.str(
-    "MAP_SERVICE_WMS_HELSINKI_OWNED_AREAS_LAYER"
-)
 
 # Enable `{/v1}/pub/helauth/logout/oidc/backchannel/` endpoint
 HELUSERS_BACK_CHANNEL_LOGOUT_ENABLED = True
@@ -535,7 +518,6 @@ ASIAKASTIETO_SANCTIONS_USER_ID = env.str("ASIAKASTIETO_SANCTIONS_USER_ID")
 ASIAKASTIETO_SANCTIONS_PASSWORD = env.str("ASIAKASTIETO_SANCTIONS_PASSWORD")
 ASIAKASTIETO_SANCTIONS_KEY = env.str("ASIAKASTIETO_SANCTIONS_KEY")
 
-PUBLIC_UI_URL = env.str("PUBLIC_UI_URL")
 
 FILE_SCAN_SERVICE_URL = env.str("FILE_SCAN_SERVICE_URL")
 
@@ -543,7 +525,6 @@ FILE_SCAN_SERVICE_URL = env.str("FILE_SCAN_SERVICE_URL")
 FLAG_FILE_SCAN = env.bool("FLAG_FILE_SCAN")
 FLAG_LANDUSE_API_ENABLED = env.bool("FLAG_LANDUSE_API_ENABLED")
 FLAG_LANDUSE_SAP_EXPORT_ENABLED = env.bool("FLAG_LANDUSE_SAP_EXPORT_ENABLED")
-FLAG_PLOTSEARCH = env.bool("FLAG_PLOTSEARCH")
 FLAG_SANCTIONS_INQUIRY = env.bool("FLAG_SANCTIONS_INQUIRY")
 FLAG_SKIP_FILE_UPLOAD_PERMISSIONS = env.bool(
     "FLAG_SKIP_FILE_UPLOAD_PERMISSIONS", default=False

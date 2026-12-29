@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:49+0200\n"
+"POT-Creation-Date: 2026-12-29 13:30+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -430,127 +430,34 @@ msgstr ""
 
 msgctxt "Form state"
 msgid "Work in progress"
-msgstr "Oavslutad"
+msgstr ""
 
 msgctxt "Form state"
 msgid "Ready"
-msgstr "Färdig"
+msgstr ""
 
 msgctxt "Form state"
 msgid "Deleted"
-msgstr "Makulerad"
+msgstr ""
 
 msgctxt "Section type"
 msgid "Show always"
-msgstr "Visa alltid"
+msgstr ""
 
 msgctxt "Section type"
 msgid "Show if"
-msgstr "Visa om"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Person"
-msgstr "Person"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Company"
-msgstr "Företag"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Both"
-msgstr "Båda"
-
-msgid "Time created"
-msgstr "Skapad"
-
-msgid "Time modified"
-msgstr "Redigerad"
-
-msgid "Tekstikenttä"
-msgstr "Textfält"
-
-msgid "Tekstialue"
-msgstr "Textområde"
-
-msgid "Alasvetovalikko"
-msgstr "Rullgardinsmeny"
-
-msgid "Valintaruutu"
-msgstr "Valruta"
-
-msgid "Radiopainike"
-msgstr "Radioknapp"
-
-msgid "Radiopainike linjassa"
-msgstr "Radioknapp på linje"
-
-msgid "Lataa tiedosto"
-msgstr "Ladda ner filen"
-
-msgid "Murtoluku"
-msgstr "Bråktal"
-
-msgid "Piilotettu"
-msgstr ""
-
-msgid "Invalid personal identity code"
-msgstr ""
-
-msgid "Invalid business ID"
-msgstr ""
-
-msgid "Lessor"
-msgstr "Arrendegivare"
-
-msgid "Description area"
-msgstr "Närmare beskrivning om området"
-
-msgid "District"
-msgstr "Stadsdel"
-
-msgid "Intended use"
-msgstr "Användningsändamål"
-
-msgid "Description intended use"
-msgstr "Närmare beskrivning om hur området används"
-
-msgid "Start date"
-msgstr "Startdatum"
-
-msgid "End date"
-msgstr "Slutdatum"
-
-msgid "Received date"
-msgstr "Mottagen"
-
-msgid "Identifier"
-msgstr "Kod"
-
-msgid "State"
-msgstr "Status"
-
-msgid "Preparer"
-msgstr "Beredd av"
-
-msgid "Decline reason"
-msgstr "Orsaken till avslaget"
-
-msgid "Preparer note"
-msgstr "Beredares anmärkning"
-
-msgid "Status notes"
-msgstr "Statusanmärkningar"
-
-msgid "Copy of plot application(s) {}"
-msgstr "Kopia av tomtansökningar {}"
-
-msgid "Copy of area rental application {}"
-msgstr "Kopia av ansökningar för områdessökning {}"
-
-msgid "This field is required"
-msgstr ""
-
-msgid "Control share is not even"
 msgstr ""
 
 #, python-format
@@ -851,18 +758,6 @@ msgstr "Fastighet"
 msgctxt "Plot type"
 msgid "Unseparated parcel"
 msgstr "Outbrutet område"
-
-msgctxt "Plot type"
-msgid "Searchable"
-msgstr "Ska ansökas"
-
-msgctxt "Plot type"
-msgid "Procedural reservation"
-msgstr "Processanvisning"
-
-msgctxt "Plot type"
-msgid "Direct reservation"
-msgstr "Direktanvisning"
 
 msgctxt "Period type"
 msgid "/ month"
@@ -1411,6 +1306,21 @@ msgstr ""
 msgid "Going to SAP"
 msgstr "På väg till SAP"
 
+msgctxt "Plot type"
+msgid "Searchable"
+msgstr ""
+
+msgctxt "Plot type"
+msgid "Procedural reservation"
+msgstr ""
+
+msgctxt "Plot type"
+msgid "Direct reservation"
+msgstr ""
+
+msgid "Identifier"
+msgstr "Kod"
+
 msgctxt "Model name"
 msgid "Area source"
 msgstr "Källa till området"
@@ -1463,6 +1373,12 @@ msgstr "Typer av byggrätt"
 
 msgid "Plot type"
 msgstr "Typ av tomt"
+
+msgid "Start date"
+msgstr "Startdatum"
+
+msgid "End date"
+msgstr "Slutdatum"
 
 msgid "Detailed plan identifier"
 msgstr "Detaljplan"
@@ -1916,6 +1832,9 @@ msgstr "Detaljplaner"
 msgid "Email log type"
 msgstr "Typ av e-postlogg"
 
+msgid "Time created"
+msgstr "Skapad"
+
 msgctxt "Model name"
 msgid "Email log"
 msgstr "E-postlogg"
@@ -1923,6 +1842,9 @@ msgstr "E-postlogg"
 msgctxt "Model name"
 msgid "Email logs"
 msgstr "E-postloggar"
+
+msgid "State"
+msgstr "Status"
 
 msgid "Lease contract change date"
 msgstr "Ändringsdatum för arrendeavtal"
@@ -1977,6 +1899,9 @@ msgstr "Beslut om ersättning för kompletteringsbyggande"
 msgctxt "Model name"
 msgid "Infill development compensation decisions"
 msgstr "Beslut om ersättning för kompletteringsbyggande"
+
+msgid "Intended use"
+msgstr "Användningsändamål"
 
 msgid "Floor m2"
 msgstr "K-m2"
@@ -2458,6 +2383,9 @@ msgstr "Förfaringar för anvisningen"
 msgid "Lease type"
 msgstr "Art"
 
+msgid "District"
+msgstr "Stadsdel"
+
 msgid "Sequence number"
 msgstr "Löpande nummer"
 
@@ -2484,6 +2412,9 @@ msgstr "Reglerad"
 msgid "Notice note"
 msgstr "Förklaring för uppsägningsanmälan"
 
+msgid "Lessor"
+msgstr "Arrendegivare"
+
 msgid "Supportive housing"
 msgstr "Specialbostäder"
 
@@ -2504,6 +2435,9 @@ msgstr "Är arrendeuppgifterna i ordning?"
 
 msgid "Invoicing enabled at?"
 msgstr "Är faktureringen igång?"
+
+msgid "Preparer"
+msgstr "Beredd av"
 
 msgid "Is subject to VAT?"
 msgstr "Är den underställd mervärdesskatt"
@@ -4035,339 +3969,162 @@ msgstr "Svenska"
 msgid "English"
 msgstr "Engelska"
 
-msgctxt "Area search lessor"
-msgid "Area use and control"
-msgstr "Områdesanvändning och -övervakning"
-
-msgctxt "Area search lessor"
-msgid "Development of land assets"
-msgstr "Utveckling av jordegendom och tomter"
-
-msgctxt "Area search lessor"
-msgid "Sports venue services"
-msgstr "Motionsplatstjänster "
-
-msgctxt "Area search lessor"
-msgid "Outdoor services"
-msgstr "Friluftstjänster "
-
-msgctxt "Area search lessor"
-msgid "Youth services"
-msgstr "Ungdomstjänster"
-
 msgctxt "Search class"
 msgid "Plot search"
-msgstr "Tomtansökan eller -tävling"
+msgstr ""
 
 msgctxt "Search class"
 msgid "Other"
-msgstr "Annan tävling eller ansökning"
-
-msgctxt "Search stage"
-msgid "In preparation"
-msgstr "Under beredning"
-
-msgctxt "Search stage"
-msgid "In action"
-msgstr "Pågående"
-
-msgctxt "Search stage"
-msgid "Processing"
-msgstr "Behandlas"
-
-msgctxt "Search stage"
-msgid "Decision making"
-msgstr "Under beslutsfattande"
-
-msgctxt "Search stage"
-msgid "Settled"
-msgstr "Beslutat "
-
-msgctxt "Information state"
-msgid "Checked"
-msgstr "Granskat"
-
-msgctxt "Information state"
-msgid "Not checked"
-msgstr "Inte granskat"
-
-msgctxt "Information state"
-msgid "Not needed"
-msgstr "Behövs inte"
-
-msgctxt "Information state"
-msgid "Requires further action"
-msgstr "Behöver ytterligare information"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Trade register extract"
-msgstr "Handelsregisterutdrag"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Creditworthiness certificate"
-msgstr "Kreditvärdighetsintyg"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Statement of payment of earning-related pension contributions"
-msgstr "Utredning om betalning av arbetspensionsavgifter"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the VAT register"
-msgstr "Intyg över införande i mervärdesskatteregistret"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the advance payment register"
-msgstr "Intyg över införande i förskottsuppbördsregistret"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Tax debt certificate"
-msgstr "Intyg över skatteskuld"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the register of employers"
-msgstr "Intyg över införande i arbetsgivarregistret"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Checked"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Not checked"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Not needed"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Requires further action"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "In preparation"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "In action"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Processing"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Decision making"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Settled"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application expired"
-msgstr "Ansökan har förfallit"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application missed deadline"
-msgstr "Ansökan kom inte in inom tidsfristen"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application missing details"
-msgstr "Ansökan är ofullständig"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Applicant not qualified"
-msgstr "Den sökande uppfyller inte behörighetskriterierna"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Applicant withdrew application"
-msgstr "Sökanden har dragit tillbaka sin ansökan"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Area not controlled by city"
-msgstr "Området förvaltas inte av staden"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Area not available for lease"
-msgstr "Området går inte att arrendera"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Other reason"
-msgstr "Annan orsak"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Area use and control"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Development of land assets"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Sports venue services"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Outdoor services"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Youth services"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Received"
-msgstr "Fordringsart"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Pending additional information"
-msgstr "Väntar på mer information"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "In action"
-msgstr "Inspektion"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Settled"
-msgstr "Avgjort"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Revoked"
-msgstr "Upphävt"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Declined"
-msgstr "Avslaget"
-
-msgctxt "Model name"
-msgid "Plot search type"
-msgstr "Typ av tomtansökan"
-
-msgctxt "Model name"
-msgid "Plot search types"
-msgstr "Typer av tomtansökan"
-
-msgctxt "Model name"
-msgid "Plot search subtype"
-msgstr "Undertyper av tomtansökan"
-
-msgctxt "Model name"
-msgid "Plot search subtypes"
-msgstr "Undertyper av tomtansökan"
-
-msgctxt "Model name"
-msgid "Plot search stage"
-msgstr "Tomtansökningens skede"
-
-msgctxt "Model name"
-msgid "Plot search stages"
-msgstr "Tomtansökningens skeden"
-
-msgid "Subtype"
-msgstr "Undertyp"
-
-msgid "Begin at"
-msgstr "Börjar"
-
-msgid "End at"
-msgstr "Slutar"
-
-msgid "Stage"
-msgstr "Skede"
-
-msgctxt "Model name"
-msgid "Plot search"
-msgstr "Tomtansökan"
-
-msgctxt "Model name"
-msgid "Plot searches"
-msgstr "Tomtansökningar"
-
-msgid "Target type"
-msgstr "Objekt typ"
-
-msgctxt "Model name"
-msgid "Area search intended use"
-msgstr "Användningsändamål för områdesansökan"
-
-msgctxt "Model name"
-msgid "Area search intended uses"
-msgstr "Användningsändamål för områdesansökan"
-
-msgctxt "Model name"
-msgid "Area search status"
 msgstr ""
-
-msgctxt "Model name"
-msgid "Area search statuses"
-msgstr ""
-
-msgid "Time received"
-msgstr "Arkiveringstid"
-
-msgid "Time settled"
-msgstr "Bestämt datum"
-
-msgid "Area search state"
-msgstr "Status"
-
-msgctxt "Model name"
-msgid "Area search"
-msgstr ""
-
-msgctxt "Model name"
-msgid "Area searches"
-msgstr ""
-
-msgid "User amr"
-msgstr ""
-
-msgid "Authentication method reference"
-msgstr ""
-
-msgid "The target has been removed from the system!"
-msgstr "Objektet har avlägsnats från systemet!"
-
-msgid "The target information has changed!"
-msgstr "Objektets uppgifter har ändrats!"
-
-msgid "Area search application"
-msgstr "Applikation för områdesansökning"
-
-msgid "Area search information"
-msgstr "Uppgifter för områdesansökan"
-
-msgid "City of Helsinki"
-msgstr "Helsingfors stad"
-
-msgid "Information check"
-msgstr "Kontroll av uppgifter"
-
-msgid "Time stamp"
-msgstr "Tidsstämpel"
-
-msgid ""
-"This is a copy of your area search application sent to the City of Helsinki."
-msgstr ""
-"Detta är en kopia av ansökan om områdensansökan som har skickats till "
-"Helsingfors stad."
-
-msgid ""
-"You can find a detailed copy of your application as an attachment in this "
-"email."
-msgstr "Kopian av ansökan har fogats till detta e-postmeddelande."
-
-msgid "Plot search information"
-msgstr "Uppgifter om tomtansökan"
-
-msgid ""
-"This is a confirmation that the following plot application sent to the City "
-"of Helsinki were received."
-msgstr ""
-"Tomtansökningar som har skickats till Helsingfors stad har mottagits "
-"bekräftat med följande koder."
-
-msgctxt "list of identifiers in email"
-msgid "Application identifiers"
-msgstr "Ansökningskoder"
-
-msgid "yes"
-msgstr "ja"
-
-msgid "no"
-msgstr "nej"
-
-msgid "You have received a link for a direct reservation plot search"
-msgstr "Du har mottagit en länk till ansökningen om direktanvisning"
-
-# python-brace-format
-#, python-brace-format
-msgid ""
-"Hi {receiver}! Here is the link for the direct reservation plot search: "
-"{url} \n"
-"\n"
-"{covering_note}"
-msgstr ""
-"Hej {receiver}! Här är en länk till direktanvisningstomtansökan: {url} \n"
-"\n"
-"{covering_note}"
-
-msgid "The deadline for applications"
-msgstr "Ansökan upphör"
-
-msgid "Plot"
-msgstr "Tomt"
-
-msgid "Detailed plan state"
-msgstr "Behandlingsfas av detaljplan"
-
-msgid "Permitted build floor area (floor-m²)"
-msgstr "Byggrätt (k-m²)"
-
-msgid "Permitted build residential floor area (floor-m²)"
-msgstr "Bostadsbyggsrätt (k-m²)"
-
-msgid "Permitted build commercial floor area (floor-m²)"
-msgstr "Affärsbyggnadsrätt (k-m²)"
-
-msgid "Area (m²)"
-msgstr "Area (m²)"
-
-msgid "First suitable construction year"
-msgstr "Byggbar"
-
-msgid "HITAS"
-msgstr "HITAS"
 
 msgid "Token exists"
 msgstr "Token existerar"
 
 msgid "Users permissions"
 msgstr "Användarens rättigheter"
+
+msgid "Time modified"
+msgstr "Redigerad"
 
 msgid "Time archived"
 msgstr "Arkiveringstid"

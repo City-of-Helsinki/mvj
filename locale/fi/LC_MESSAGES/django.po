@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MVJ 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:54+0200\n"
+"POT-Creation-Date: 2026-12-29 13:30+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fi\n"
@@ -421,128 +421,35 @@ msgstr ""
 
 msgctxt "Form state"
 msgid "Work in progress"
-msgstr "Kesken"
+msgstr ""
 
 msgctxt "Form state"
 msgid "Ready"
-msgstr "Valmis"
+msgstr ""
 
 msgctxt "Form state"
 msgid "Deleted"
-msgstr "Poistettu"
+msgstr ""
 
 msgctxt "Section type"
 msgid "Show always"
-msgstr "Näytä aina"
+msgstr ""
 
 msgctxt "Section type"
 msgid "Show if"
-msgstr "Näytä, jos"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Person"
-msgstr "Henkilö"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Company"
-msgstr "Yritys"
+msgstr ""
 
 msgctxt "Applicant type"
 msgid "Both"
-msgstr "Molemmat"
-
-msgid "Time created"
-msgstr "Luotu"
-
-msgid "Time modified"
-msgstr "Muokattu"
-
-msgid "Tekstikenttä"
 msgstr ""
-
-msgid "Tekstialue"
-msgstr ""
-
-msgid "Alasvetovalikko"
-msgstr ""
-
-msgid "Valintaruutu"
-msgstr ""
-
-msgid "Radiopainike"
-msgstr ""
-
-msgid "Radiopainike linjassa"
-msgstr ""
-
-msgid "Lataa tiedosto"
-msgstr ""
-
-msgid "Murtoluku"
-msgstr ""
-
-msgid "Piilotettu"
-msgstr ""
-
-msgid "Invalid personal identity code"
-msgstr "Virheellinen henkilötunnus"
-
-msgid "Invalid business ID"
-msgstr "Virheellinen Y-tunnus"
-
-msgid "Lessor"
-msgstr "Vuokranantaja"
-
-msgid "Description area"
-msgstr "Tarkempi kuvaus alueesta"
-
-msgid "District"
-msgstr "Kaupunginosa"
-
-msgid "Intended use"
-msgstr "Käyttötarkoitus"
-
-msgid "Description intended use"
-msgstr "Tarkempi kuvaus käyttötarkoituksesta"
-
-msgid "Start date"
-msgstr "Alkupvm"
-
-msgid "End date"
-msgstr "Loppupvm"
-
-msgid "Received date"
-msgstr "Vastaanotettu"
-
-msgid "Identifier"
-msgstr "Tunnus"
-
-msgid "State"
-msgstr "Tila"
-
-msgid "Preparer"
-msgstr "Valmistelija"
-
-msgid "Decline reason"
-msgstr "Hylkäämisen syy"
-
-msgid "Preparer note"
-msgstr "Käsittelijän muistiinpano"
-
-msgid "Status notes"
-msgstr "Tilan muistiinpanot"
-
-msgid "Copy of plot application(s) {}"
-msgstr "Kopio tonttihakemuksista {}"
-
-msgid "Copy of area rental application {}"
-msgstr "Kopio aluehaun hakemuksista {}"
-
-msgid "This field is required"
-msgstr "Tämä kenttä vaaditaan"
-
-msgid "Control share is not even"
-msgstr "Hallintaosuutta ei ole jaettu tasan"
 
 #, python-format
 msgid ""
@@ -855,18 +762,6 @@ msgstr "Kiinteistö"
 msgctxt "Plot type"
 msgid "Unseparated parcel"
 msgstr "Määräala"
-
-msgctxt "Plot type"
-msgid "Searchable"
-msgstr "Haettava"
-
-msgctxt "Plot type"
-msgid "Procedural reservation"
-msgstr "Menettelyvaraus"
-
-msgctxt "Plot type"
-msgid "Direct reservation"
-msgstr "Suoravaraus"
 
 msgctxt "Period type"
 msgid "/ month"
@@ -1415,6 +1310,21 @@ msgstr "Hakemus"
 msgid "Going to SAP"
 msgstr "Lähdössä SAP:iin"
 
+msgctxt "Plot type"
+msgid "Searchable"
+msgstr ""
+
+msgctxt "Plot type"
+msgid "Procedural reservation"
+msgstr ""
+
+msgctxt "Plot type"
+msgid "Direct reservation"
+msgstr ""
+
+msgid "Identifier"
+msgstr "Tunnus"
+
 msgctxt "Model name"
 msgid "Area source"
 msgstr "Alueen lähde"
@@ -1467,6 +1377,12 @@ msgstr "Rakennusoikeustyypit"
 
 msgid "Plot type"
 msgstr "Tonttityyppi"
+
+msgid "Start date"
+msgstr "Alkupvm"
+
+msgid "End date"
+msgstr "Loppupvm"
 
 msgid "Detailed plan identifier"
 msgstr "Asemakaava"
@@ -1922,6 +1838,9 @@ msgstr ""
 msgid "Email log type"
 msgstr "Sähköpostilokityyppi"
 
+msgid "Time created"
+msgstr "Luotu"
+
 msgctxt "Model name"
 msgid "Email log"
 msgstr "Sähköpostiloki"
@@ -1929,6 +1848,9 @@ msgstr "Sähköpostiloki"
 msgctxt "Model name"
 msgid "Email logs"
 msgstr "Sähköpostilokit"
+
+msgid "State"
+msgstr "Tila"
 
 msgid "Lease contract change date"
 msgstr "Vuokrasopimuksen muutospäivämäärä"
@@ -1983,6 +1905,9 @@ msgstr "Täydennysrakentamiskorvauspäätös"
 msgctxt "Model name"
 msgid "Infill development compensation decisions"
 msgstr "Täydennysrakentamiskorvauspäätökset"
+
+msgid "Intended use"
+msgstr "Käyttötarkoitus"
 
 msgid "Floor m2"
 msgstr "K-m2"
@@ -2464,6 +2389,9 @@ msgstr "Varauksen menettelyt"
 msgid "Lease type"
 msgstr "Laji"
 
+msgid "District"
+msgstr "Kaupunginosa"
+
 msgid "Sequence number"
 msgstr "Juokseva numero"
 
@@ -2490,6 +2418,9 @@ msgstr "Säännelty"
 msgid "Notice note"
 msgstr "Irtisanomisilmoituksen selite"
 
+msgid "Lessor"
+msgstr "Vuokranantaja"
+
 msgid "Supportive housing"
 msgstr "Erityisasunnot"
 
@@ -2510,6 +2441,9 @@ msgstr "Vuokratiedot kunnossa?"
 
 msgid "Invoicing enabled at?"
 msgstr "Laskutus käynnissä?"
+
+msgid "Preparer"
+msgstr "Valmistelija"
 
 msgid "Is subject to VAT?"
 msgstr "Onko ALV:n alainen"
@@ -4060,337 +3994,162 @@ msgstr "Ruotsi"
 msgid "English"
 msgstr "Englanti"
 
-msgctxt "Area search lessor"
-msgid "Area use and control"
-msgstr "Alueiden käyttö ja valvonta"
-
-msgctxt "Area search lessor"
-msgid "Development of land assets"
-msgstr "Maaomaisuuden kehittäminen ja tontit"
-
-msgctxt "Area search lessor"
-msgid "Sports venue services"
-msgstr "Liikuntapaikkapalvelut"
-
-msgctxt "Area search lessor"
-msgid "Outdoor services"
-msgstr "Ulkoilupalvelut"
-
-msgctxt "Area search lessor"
-msgid "Youth services"
-msgstr "Nuorisopalvelut"
-
 msgctxt "Search class"
 msgid "Plot search"
-msgstr "Tonttihaku tai -kilpailu"
+msgstr ""
 
 msgctxt "Search class"
 msgid "Other"
-msgstr "Muu kilpailu tai haku"
-
-msgctxt "Search stage"
-msgid "In preparation"
-msgstr "Valmisteilla"
-
-msgctxt "Search stage"
-msgid "In action"
-msgstr "Käynnissä"
-
-msgctxt "Search stage"
-msgid "Processing"
-msgstr "Käsittelyssä"
-
-msgctxt "Search stage"
-msgid "Decision making"
-msgstr "Päätöksenteossa"
-
-msgctxt "Search stage"
-msgid "Settled"
-msgstr "Päätetty"
-
-msgctxt "Information state"
-msgid "Checked"
-msgstr "Tarkistettu"
-
-msgctxt "Information state"
-msgid "Not checked"
-msgstr "Ei tarkistettu"
-
-msgctxt "Information state"
-msgid "Not needed"
-msgstr "Ei tarvetta"
-
-msgctxt "Information state"
-msgid "Requires further action"
-msgstr "Tarvitsee lisätietoja"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Trade register extract"
-msgstr "Kaupparekisteriote"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Creditworthiness certificate"
-msgstr "Luottokelpoisuustodistus"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Statement of payment of earning-related pension contributions"
-msgstr "Selvitys työeläkemaksujen maksamisesta"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the VAT register"
-msgstr "Todistus arvonlisäverorekisteriin merkitsemisestä"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the advance payment register"
-msgstr "Todistus ennakkoperintärekisteriin merkitsemisestä"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Tax debt certificate"
-msgstr "Verovelkatodistus"
+msgstr ""
 
 msgctxt "Information check name"
 msgid "Certificate of entry in the register of employers"
-msgstr "Todistus työnantajarekisteriin merkitsemisestä"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Checked"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Not checked"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Not needed"
+msgstr ""
+
+msgctxt "Information state"
+msgid "Requires further action"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "In preparation"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "In action"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Processing"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Decision making"
+msgstr ""
+
+msgctxt "Search stage"
+msgid "Settled"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application expired"
-msgstr "Hakemus rauennut"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application missed deadline"
-msgstr "Hakemus ei tullut määräajassa"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Application missing details"
-msgstr "Hakemus on puutteellinen"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Applicant not qualified"
-msgstr "Hakija ei täytä kelpoisuusehtoja"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Applicant withdrew application"
-msgstr "Hakija on perunut hakemuksensa"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Area not controlled by city"
-msgstr "Alue ei ole kaupungin hallinnoima"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Area not available for lease"
-msgstr "Alue ei ole vuokrattavissa"
+msgstr ""
 
 msgctxt "Decline reason"
 msgid "Other reason"
-msgstr "Muu syy"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Area use and control"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Development of land assets"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Sports venue services"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Outdoor services"
+msgstr ""
+
+msgctxt "Area search lessor"
+msgid "Youth services"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Received"
-msgstr "Vastaanotettu"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Pending additional information"
-msgstr "Odottaa lisätietoja"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "In action"
-msgstr "Käynnissä"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Settled"
-msgstr "Päätetty"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Revoked"
-msgstr "Peruutettu"
+msgstr ""
 
 msgctxt "Area search state"
 msgid "Declined"
-msgstr "Hylätty"
-
-msgctxt "Model name"
-msgid "Plot search type"
-msgstr "Tonttihaun tyyppi"
-
-msgctxt "Model name"
-msgid "Plot search types"
-msgstr "Tonttihaun tyypit"
-
-msgctxt "Model name"
-msgid "Plot search subtype"
-msgstr "Tonttihaun alityyppi"
-
-msgctxt "Model name"
-msgid "Plot search subtypes"
-msgstr "Tonttihaun alityypit"
-
-msgctxt "Model name"
-msgid "Plot search stage"
-msgstr "Tonttihaun vaihe"
-
-msgctxt "Model name"
-msgid "Plot search stages"
-msgstr "Tonttihaun vaiheet"
-
-msgid "Subtype"
-msgstr "Alityyppi"
-
-msgid "Begin at"
-msgstr "Alkaa"
-
-msgid "End at"
-msgstr "Loppuu"
-
-msgid "Stage"
-msgstr "Vaihe"
-
-msgctxt "Model name"
-msgid "Plot search"
-msgstr "Tonttihaku"
-
-msgctxt "Model name"
-msgid "Plot searches"
-msgstr "Tonttihaut"
-
-msgid "Target type"
-msgstr "Kohde tyyppi"
-
-msgctxt "Model name"
-msgid "Area search intended use"
-msgstr "Aluehaun käyttötarkoitus"
-
-msgctxt "Model name"
-msgid "Area search intended uses"
-msgstr "Aluehaun käyttötarkoitukset"
-
-msgctxt "Model name"
-msgid "Area search status"
-msgstr "Aluehaun tila"
-
-msgctxt "Model name"
-msgid "Area search statuses"
-msgstr "Aluehaun tilat"
-
-msgid "Time received"
-msgstr "Arkistointiaika"
-
-msgid "Time settled"
-msgstr "Päätetty pvm"
-
-msgid "Area search state"
-msgstr "Tila"
-
-msgctxt "Model name"
-msgid "Area search"
-msgstr "Aluehaku"
-
-msgctxt "Model name"
-msgid "Area searches"
-msgstr "Aluehaut"
-
-msgid "User amr"
-msgstr "Käyttäjän AMR"
-
-msgid "Authentication method reference"
-msgstr "Todennusmenetelmän viite"
-
-msgid "The target has been removed from the system!"
-msgstr "Kohde on poistunut järjestelmästä!"
-
-msgid "The target information has changed!"
-msgstr "Kohteen tiedot ovat muuttuneet!"
-
-msgid "Area search application"
 msgstr ""
-
-msgid "Area search information"
-msgstr "Aluehaun tiedot"
-
-msgid "City of Helsinki"
-msgstr "Helsingin kaupunki"
-
-msgid "Information check"
-msgstr "Tietojen tarkistus"
-
-msgid "Time stamp"
-msgstr "Aikaleima"
-
-msgid ""
-"This is a copy of your area search application sent to the City of Helsinki."
-msgstr "Tämä on kopio Helsingin kaupungille lähetetystä aluehaun hakemuksesta."
-
-msgid ""
-"You can find a detailed copy of your application as an attachment in this "
-"email."
-msgstr "Kopio hakemuksesta löytyy tämän sähköpostin liitetiedostosta."
-
-msgid "Plot search information"
-msgstr "Tonttihaun tiedot"
-
-msgid ""
-"This is a confirmation that the following plot application sent to the City "
-"of Helsinki were received."
-msgstr ""
-"Helsingin kaupungille lähetetyt tonttihakemukset on vahvistetusti "
-"vastaanotettu seuraavilla tunnuksilla."
-
-msgctxt "list of identifiers in email"
-msgid "Application identifiers"
-msgstr "Hakemustunnukset"
-
-msgid "yes"
-msgstr "kyllä"
-
-msgid "no"
-msgstr "ei"
-
-msgid "You have received a link for a direct reservation plot search"
-msgstr "Olet vastaanottanut linkin suoravaraushakuun"
-
-# python-brace-format
-#, python-brace-format
-msgid ""
-"Hi {receiver}! Here is the link for the direct reservation plot search: "
-"{url} \n"
-"\n"
-"{covering_note}"
-msgstr ""
-"Hei {receiver}! Tässä linkki suoravaraustonttihakuun: {url} \n"
-"\n"
-"{covering_note}"
-
-msgid "The deadline for applications"
-msgstr "Haku päättyy"
-
-msgid "Plot"
-msgstr "Tontti"
-
-msgid "Detailed plan state"
-msgstr "Asemakaavan käsittelyvaihe"
-
-msgid "Permitted build floor area (floor-m²)"
-msgstr "Rakennusoikeus (k-m²)"
-
-msgid "Permitted build residential floor area (floor-m²)"
-msgstr "Asuinrakennusoikeus (k-m²)"
-
-msgid "Permitted build commercial floor area (floor-m²)"
-msgstr "Liikerakennusoikeus (k-m²)"
-
-msgid "Area (m²)"
-msgstr "Pinta-ala (m²)"
-
-msgid "First suitable construction year"
-msgstr "Rakennuskelpoinen"
-
-msgid "HITAS"
-msgstr "HITAS"
 
 msgid "Token exists"
 msgstr "Token olemassa"
 
 msgid "Users permissions"
 msgstr "Käyttäjän oikeudet"
+
+msgid "Time modified"
+msgstr "Muokattu"
 
 msgid "Time archived"
 msgstr "Arkistointiaika"
