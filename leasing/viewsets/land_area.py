@@ -15,7 +15,6 @@ from leasing.serializers.land_area import (
     PlanUnitSerializer,
     PlotIdentifierSerializer,
 )
-from plotsearch.models import PlotSearch, PlotSearchTarget
 
 from .utils import AtomicTransactionModelViewSet, MultiPartJsonParser
 
@@ -62,15 +61,10 @@ class PlanUnitListWithIdentifiersViewSet(mixins.ListModelMixin, GenericViewSet):
     serializer_class = PlanUnitListWithIdentifiersSerializer
 
     def get_queryset(self):
-        # PlotSearch.objects.all() is important command as PlotSearch is SafeDeleteModel
-        plan_unit_ids = PlotSearchTarget.objects.filter(
-            plan_unit__isnull=False, plot_search__in=PlotSearch.objects.all()
-        ).values("plan_unit__identifier")
         return (
             super()
             .get_queryset()
             .filter(is_master=True)
-            .exclude(identifier__in=plan_unit_ids)
             .select_related("lease_area")
             .only(
                 "id",
@@ -95,14 +89,9 @@ class CustomDetailedPlanListWithIdentifiersViewSet(
     serializer_class = CustomDetailedPlanListWithIdentifiersSerializer
 
     def get_queryset(self):
-        # PlotSearch.objects.all() is important command as PlotSearch is SafeDeleteModel
-        custom_detailed_plan_ids = PlotSearchTarget.objects.filter(
-            custom_detailed_plan__isnull=False, plot_search__in=PlotSearch.objects.all()
-        ).values("custom_detailed_plan__identifier")
         return (
             super()
             .get_queryset()
-            .exclude(identifier__in=custom_detailed_plan_ids)
             .select_related("lease_area")
             .only(
                 "id",

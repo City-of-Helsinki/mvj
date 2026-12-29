@@ -13,7 +13,6 @@ from rest_framework import status as http_status
 
 from file_operations.enums import FileScanResult
 from file_operations.models.filescan import FileScanStatus, _scan_file_task
-from forms.models.form import Attachment, Field
 from leasing.enums import LeaseAreaAttachmentType
 from leasing.models.debt_collection import CollectionCourtDecision, CollectionLetter
 from leasing.models.infill_development_compensation import (
@@ -27,15 +26,9 @@ from leasing.tests.factories import (
     LeaseAreaFactory,
     LeaseFactory,
 )
-from plotsearch.models.plot_search import AreaSearchAttachment, MeetingMemo
-from plotsearch.tests.factories import (
-    TargetStatusFactory,
-)
 
 # Attachment classes, with their API routes
 attachment_class_details = [
-    (Attachment, "v1:attachment"),
-    (AreaSearchAttachment, "v1:areasearchattachment"),
     (CollectionCourtDecision, "v1:collectioncourtdecision"),
     (CollectionLetter, "v1:collectionletter"),
     (
@@ -44,7 +37,6 @@ attachment_class_details = [
     ),
     (InspectionAttachment, "v1:inspectionattachment"),
     (LeaseAreaAttachment, "v1:leaseareaattachment"),
-    (MeetingMemo, "v1:meetingmemo"),
 ]
 
 
@@ -53,7 +45,6 @@ attachment_class_details = [
 def test_attachment_classes(
     django_db_setup,
     admin_client: Client,
-    _attachment_test_data,
     file_class: type[models.Model],
     api_route_root: str,
 ):
@@ -80,7 +71,6 @@ def test_attachment_classes(
             request_details = _get_request_details(
                 file_class,
                 uploaded_file,
-                _attachment_test_data,
             )
             response = admin_client.post(
                 path,
@@ -133,15 +123,8 @@ def test_attachment_classes(
 def _get_request_details(
     file_class: type[models.Model],
     file: SimpleUploadedFile,
-    attachment_test_data: Field,
 ) -> dict:
     match file_class.__name__:
-        case Attachment.__name__:
-            return _get_attachment_request_details(file, attachment_test_data)
-
-        case AreaSearchAttachment.__name__:
-            return _get_areasearchattachment_request_details(file)
-
         case CollectionLetter.__name__ | CollectionCourtDecision.__name__:
             return _get_debtcollection_request_details(file)
 
@@ -154,21 +137,8 @@ def _get_request_details(
         case LeaseAreaAttachment.__name__:
             return _get_leaseareaattachmment_request_details(file)
 
-        case MeetingMemo.__name__:
-            return _get_meetingmemo_request_details(file)
-
         case _:
             pytest.fail(f"POST payload not known for class {file_class.__name__}")
-
-
-def _get_attachment_request_details(file: SimpleUploadedFile, field: Field) -> dict:
-    return {"field": field.pk, "name": file.name, "attachment": file}
-
-
-def _get_areasearchattachment_request_details(
-    file: SimpleUploadedFile,
-) -> dict:
-    return {"name": file.name, "attachment": file}
 
 
 def _get_debtcollection_request_details(
@@ -236,11 +206,6 @@ def _get_leaseareaattachmment_request_details(
     }
 
 
-def _get_meetingmemo_request_details(file: SimpleUploadedFile) -> dict:
-    target_status = TargetStatusFactory()
-    return {"name": file.name, "meeting_memo": file, "target_status": target_status.pk}
-
-
 def _mock_scan_file_task_safe(scan_status_id: int) -> None:
     """
     Run virus scan with a mocked response for a safe file.
@@ -294,27 +259,3 @@ def _mock_scan_file_task_unsafe(scan_status_id: int) -> None:
             },
         }
         _scan_file_task(scan_status_id)
-
-
-@pytest.fixture
-def _attachment_test_data(form_factory, section_factory, field_factory) -> Field:
-    """
-    Minimal dependency setup for an Attachment.
-    """
-    form = form_factory(
-        name="test name",
-        description="test description",
-        title="test form",
-    )
-    section = section_factory(
-        form=form,
-        title="test title",
-        identifier="test-section",
-    )
-    field = field_factory(
-        label="test label",
-        section=section,
-        type="textbox",
-        identifier="test-field",
-    )
-    return field

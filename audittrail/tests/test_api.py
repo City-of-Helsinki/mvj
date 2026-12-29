@@ -77,9 +77,7 @@ def test_audittrail_get_permissions(lease_factory, contact_factory, user_factory
 
 
 @pytest.mark.django_db
-def test_audittrail_get_types(
-    user_factory, lease_factory, contact_factory, area_search_factory
-):
+def test_audittrail_get_types(user_factory, lease_factory, contact_factory):
     service_unit, _ = ServiceUnit.objects.get_or_create(id=1)
     user = user_factory()
     user.service_units.add(service_unit)
@@ -91,11 +89,10 @@ def test_audittrail_get_types(
         national_identification_number="011213-1234",
         service_unit=service_unit,
     )
-    areasearch = area_search_factory(description_area="Test")
-    objs = [lease, contact, areasearch]
+    objs = [lease, contact]
     client = APIClient()
     client.force_authenticate(user=user)
-    for model_name in ["comment", "plotsearch"]:
+    for model_name in ["comment", "plotsearch", "areasearch"]:
         response = client.get(reverse("v1:audittrail"), {"type": model_name, "id": 1})
         assert (
             response.status_code == 400
@@ -103,9 +100,7 @@ def test_audittrail_get_types(
 
     # Create new user to avoid permission cache issues
     user = user_factory()
-    permissions = Permission.objects.filter(
-        codename__in=["view_lease", "view_contact", "view_areasearch"]
-    )
+    permissions = Permission.objects.filter(codename__in=["view_lease", "view_contact"])
     user.user_permissions.add(*permissions)
     client.force_authenticate(user=user)
     for obj in objs:

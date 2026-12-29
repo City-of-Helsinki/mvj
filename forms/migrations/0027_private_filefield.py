@@ -2,8 +2,19 @@
 
 import django.core.files.storage
 from django.db import migrations
-import forms.models.form
+
 import file_operations.private_files
+
+
+def get_attachment_file_upload_to(instance, filename):
+    return "/".join(
+        [
+            "plot_search_attachments",
+            str(instance.field.id),
+            str(instance.user.username),
+            filename,
+        ]
+    )
 
 
 class Migration(migrations.Migration):
@@ -20,7 +31,7 @@ class Migration(migrations.Migration):
                 storage=django.core.files.storage.FileSystemStorage(
                     base_url="/attachments/", location="attachments"
                 ),
-                upload_to=forms.models.form.get_attachment_file_upload_to,
+                upload_to=get_attachment_file_upload_to,
             ),
         ),
     ]

@@ -8,7 +8,6 @@ class AuditTrailSearchForm(forms.Form):
         choices=(
             ("lease", "Lease"),
             ("contact", "Contact"),
-            ("areasearch", "AreaSearch"),
         ),
     )
     id = forms.IntegerField(label="Id", required=True)

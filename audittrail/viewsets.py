@@ -16,25 +16,17 @@ from audittrail.forms import AuditTrailSearchForm
 from audittrail.serializers import LogEntrySerializer
 from audittrail.utils import recursive_get_related
 from leasing.models import Contact, Lease
-from plotsearch.models import AreaSearch
 
 TYPE_MAP = {
     "lease": {
         "model": Lease,
         "permission": "leasing.view_lease",
         "error_message": "Lease does not exist",
-        "exclude_apps": ["forms", "plotsearch"],
     },
     "contact": {
         "model": Contact,
         "permission": "leasing.view_contact",
         "error_message": "Contact does not exist",
-    },
-    "areasearch": {
-        "model": AreaSearch,
-        "permission": "plotsearch.view_areasearch",
-        "error_message": "Area search does not exist",
-        "exclude_apps": ["leasing"],
     },
 }
 
@@ -108,7 +100,7 @@ class AuditTrailView(APIView):
 
         return Response(metadata, status=status.HTTP_200_OK)
 
-    def _get_object(self, model, id) -> Union[Lease, Union[Contact, AreaSearch]]:
+    def _get_object(self, model, id) -> Union[Lease, Contact]:
         try:
             if model is Lease:
                 return Lease.objects.full_select_related_and_prefetch_related().get(

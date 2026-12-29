@@ -1191,12 +1191,6 @@ LEASING_GROUP_MODEL_PERMISSIONS: GroupModelPermissions = {
                 AG.VALMISTELIJA: "view",
                 AG.PERINTALAKIMIES: "view",
             },
-            "target_statuses": {AG.VALMISTELIJA: "view", AG.SYOTTAJA: "view"},
-            "area_searches": {AG.VALMISTELIJA: "view", AG.SYOTTAJA: "view"},
-            "related_plot_applications": {
-                AG.VALMISTELIJA: "view",
-                AG.SYOTTAJA: "view",
-            },
             "application_metadata": {
                 AG.SELAILIJA: "view",
                 AG.VALMISTELIJA: "change",
