@@ -178,7 +178,7 @@ class ExportLeaseAreaViewSet(ReadOnlyModelViewSet):
                         lease_area=OuterRef("pk"), is_primary=True
                     )
                     .order_by("-id")
-                    .values("address_fi")[:1]
+                    .values("address")[:1]
                 ),
             )
             .select_related(

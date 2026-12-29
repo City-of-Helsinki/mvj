@@ -4,9 +4,6 @@
     "pk": 7,
     "fields": {
       "name": "Asuminen / yleinen",
-      "name_fi": "Asuminen / yleinen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -16,9 +13,6 @@
     "pk": 10,
     "fields": {
       "name": "Asuntotarkoituksiin",
-      "name_fi": "Asuntotarkoituksiin",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -28,9 +22,6 @@
     "pk": 16,
     "fields": {
       "name": "Autopesula",
-      "name_fi": "Autopesula",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -40,9 +31,6 @@
     "pk": 30,
     "fields": {
       "name": "Hotellit ja majoitus",
-      "name_fi": "Hotellit ja majoitus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -52,9 +40,6 @@
     "pk": 39,
     "fields": {
       "name": "Jakeluasema",
-      "name_fi": "Jakeluasema",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -64,9 +49,6 @@
     "pk": 45,
     "fields": {
       "name": "Kahvila/ravintola/terassi",
-      "name_fi": "Kahvila/ravintola/terassi",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -76,9 +58,6 @@
     "pk": 49,
     "fields": {
       "name": "Katu-/liikennealue",
-      "name_fi": "Katu-/liikennealue",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -88,9 +67,6 @@
     "pk": 53,
     "fields": {
       "name": "Kesämaja",
-      "name_fi": "Kesämaja",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -100,9 +76,6 @@
     "pk": 54,
     "fields": {
       "name": "Kilpailun järjestäminen",
-      "name_fi": "Kilpailun järjestäminen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -112,9 +85,6 @@
     "pk": 55,
     "fields": {
       "name": "Kioski",
-      "name_fi": "Kioski",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -124,9 +94,6 @@
     "pk": 66,
     "fields": {
       "name": "Kulkuyhteys",
-      "name_fi": "Kulkuyhteys",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -136,9 +103,6 @@
     "pk": 67,
     "fields": {
       "name": "Kulttuuritoiminta",
-      "name_fi": "Kulttuuritoiminta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -148,9 +112,6 @@
     "pk": 72,
     "fields": {
       "name": "Laituri",
-      "name_fi": "Laituri",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -160,9 +121,6 @@
     "pk": 76,
     "fields": {
       "name": "Liikenneasema",
-      "name_fi": "Liikenneasema",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -172,9 +130,6 @@
     "pk": 78,
     "fields": {
       "name": "Liiketarkoitukseen",
-      "name_fi": "Liiketarkoitukseen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -184,9 +139,6 @@
     "pk": 81,
     "fields": {
       "name": "Lisäpiha",
-      "name_fi": "Lisäpiha",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -196,9 +148,6 @@
     "pk": 84,
     "fields": {
       "name": "Lupien hakeminen",
-      "name_fi": "Lupien hakeminen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -208,9 +157,6 @@
     "pk": 92,
     "fields": {
       "name": "Maanalainen tila",
-      "name_fi": "Maanalainen tila",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -220,9 +166,6 @@
     "pk": 95,
     "fields": {
       "name": "Maankäyttösopimus",
-      "name_fi": "Maankäyttösopimus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -232,9 +175,6 @@
     "pk": 96,
     "fields": {
       "name": "Maanrakennustöiden tekeminen",
-      "name_fi": "Maanrakennustöiden tekeminen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -244,9 +184,6 @@
     "pk": 98,
     "fields": {
       "name": "Maksamaton kauppahinta",
-      "name_fi": "Maksamaton kauppahinta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -256,9 +193,6 @@
     "pk": 99,
     "fields": {
       "name": "Masto",
-      "name_fi": "Masto",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -268,9 +202,6 @@
     "pk": 102,
     "fields": {
       "name": "Metsät",
-      "name_fi": "Metsät",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -280,9 +211,6 @@
     "pk": 103,
     "fields": {
       "name": "Metsät ulkokunnissa (Espoo).",
-      "name_fi": "Metsät ulkokunnissa (Espoo).",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -292,9 +220,6 @@
     "pk": 104,
     "fields": {
       "name": "Metsät ulkokunnissa (Hanko)",
-      "name_fi": "Metsät ulkokunnissa (Hanko)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -304,9 +229,6 @@
     "pk": 105,
     "fields": {
       "name": "Metsät ulkokunnissa (Sipoo)",
-      "name_fi": "Metsät ulkokunnissa (Sipoo)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -316,9 +238,6 @@
     "pk": 106,
     "fields": {
       "name": "Metsät ulkokunnissa (Vantaa)",
-      "name_fi": "Metsät ulkokunnissa (Vantaa)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -328,9 +247,6 @@
     "pk": 107,
     "fields": {
       "name": "Metsät ulkokunnissa (Vihti)",
-      "name_fi": "Metsät ulkokunnissa (Vihti)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -340,9 +256,6 @@
     "pk": 108,
     "fields": {
       "name": "Metsät ulkunnissa (Kirkkonummi)",
-      "name_fi": "Metsät ulkunnissa (Kirkkonummi)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -352,9 +265,6 @@
     "pk": 112,
     "fields": {
       "name": "Muu yleinen",
-      "name_fi": "Muu yleinen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -364,9 +274,6 @@
     "pk": 117,
     "fields": {
       "name": "Opetustoiminta",
-      "name_fi": "Opetustoiminta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -376,9 +283,6 @@
     "pk": 121,
     "fields": {
       "name": "Pelastuslaitos",
-      "name_fi": "Pelastuslaitos",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -388,9 +292,6 @@
     "pk": 125,
     "fields": {
       "name": "Pelastustie",
-      "name_fi": "Pelastustie",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -400,9 +301,6 @@
     "pk": 144,
     "fields": {
       "name": "Pysäköinti",
-      "name_fi": "Pysäköinti",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -412,9 +310,6 @@
     "pk": 160,
     "fields": {
       "name": "Rakennuksen pitäminen",
-      "name_fi": "Rakennuksen pitäminen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -424,9 +319,6 @@
     "pk": 165,
     "fields": {
       "name": "Rakennusluvan hakeminen (asuminen)",
-      "name_fi": "Rakennusluvan hakeminen (asuminen)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -436,9 +328,6 @@
     "pk": 178,
     "fields": {
       "name": "Saaret / luodot",
-      "name_fi": "Saaret / luodot",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -448,9 +337,6 @@
     "pk": 181,
     "fields": {
       "name": "Saunat",
-      "name_fi": "Saunat",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -460,9 +346,6 @@
     "pk": 182,
     "fields": {
       "name": "Sekalaiset",
-      "name_fi": "Sekalaiset",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -472,9 +355,6 @@
     "pk": 185,
     "fields": {
       "name": "Siirtolapuutarha",
-      "name_fi": "Siirtolapuutarha",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -484,9 +364,6 @@
     "pk": 187,
     "fields": {
       "name": "Sisäinen vuokraus",
-      "name_fi": "Sisäinen vuokraus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -496,9 +373,6 @@
     "pk": 203,
     "fields": {
       "name": "Teollisuus ja varastointi",
-      "name_fi": "Teollisuus ja varastointi",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -508,9 +382,6 @@
     "pk": 207,
     "fields": {
       "name": "Tila asuinkiinteistö",
-      "name_fi": "Tila asuinkiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -520,9 +391,6 @@
     "pk": 208,
     "fields": {
       "name": "Tila kokoontumiskiinteistö",
-      "name_fi": "Tila kokoontumiskiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -532,9 +400,6 @@
     "pk": 209,
     "fields": {
       "name": "Tila liikekiinteistö",
-      "name_fi": "Tila liikekiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -544,9 +409,6 @@
     "pk": 210,
     "fields": {
       "name": "Tila liikuntakiinteistö",
-      "name_fi": "Tila liikuntakiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -556,9 +418,6 @@
     "pk": 211,
     "fields": {
       "name": "Tila muu kiinteistö",
-      "name_fi": "Tila muu kiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -568,9 +427,6 @@
     "pk": 212,
     "fields": {
       "name": "Tila opetustoimen kiinteistö",
-      "name_fi": "Tila opetustoimen kiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -580,9 +436,6 @@
     "pk": 213,
     "fields": {
       "name": "Tila palo- ja pelastust kiinteistö",
-      "name_fi": "Tila palo- ja pelastust kiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -592,9 +445,6 @@
     "pk": 214,
     "fields": {
       "name": "Tila pysäköinti",
-      "name_fi": "Tila pysäköinti",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -604,9 +454,6 @@
     "pk": 215,
     "fields": {
       "name": "Tila sosiaalitoimen kiinteistö",
-      "name_fi": "Tila sosiaalitoimen kiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -616,9 +463,6 @@
     "pk": 216,
     "fields": {
       "name": "Tila terveystoimen kiinteistö",
-      "name_fi": "Tila terveystoimen kiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -628,9 +472,6 @@
     "pk": 217,
     "fields": {
       "name": "Tila toimistokiinteistö",
-      "name_fi": "Tila toimistokiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -640,9 +481,6 @@
     "pk": 218,
     "fields": {
       "name": "Tila tuotanto/teollisuuskiinteistö",
-      "name_fi": "Tila tuotanto/teollisuuskiinteistö",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -652,9 +490,6 @@
     "pk": 220,
     "fields": {
       "name": "Toimisto",
-      "name_fi": "Toimisto",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -664,9 +499,6 @@
     "pk": 245,
     "fields": {
       "name": "Veneiden talvitelakointi tms.",
-      "name_fi": "Veneiden talvitelakointi tms.",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -676,9 +508,6 @@
     "pk": 249,
     "fields": {
       "name": "Venesatama, -laituri yms.",
-      "name_fi": "Venesatama, -laituri yms.",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -688,9 +517,6 @@
     "pk": 250,
     "fields": {
       "name": "Venesatama, maa-alue",
-      "name_fi": "Venesatama, maa-alue",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -700,9 +526,6 @@
     "pk": 251,
     "fields": {
       "name": "Venesatama, vesialue",
-      "name_fi": "Venesatama, vesialue",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -712,9 +535,6 @@
     "pk": 253,
     "fields": {
       "name": "Vesialue",
-      "name_fi": "Vesialue",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -724,9 +544,6 @@
     "pk": 255,
     "fields": {
       "name": "Viljelyspalstat",
-      "name_fi": "Viljelyspalstat",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -736,9 +553,6 @@
     "pk": 256,
     "fields": {
       "name": "Virkistys ja liikunta",
-      "name_fi": "Virkistys ja liikunta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -748,9 +562,6 @@
     "pk": 259,
     "fields": {
       "name": "Väestönsuoja",
-      "name_fi": "Väestönsuoja",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -760,9 +571,6 @@
     "pk": 261,
     "fields": {
       "name": "Yhteispiha",
-      "name_fi": "Yhteispiha",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -772,9 +580,6 @@
     "pk": 265,
     "fields": {
       "name": "Kaup. ostaman kiinteistön hallintaoikeus",
-      "name_fi": "Kaup. ostaman kiinteistön hallintaoikeus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -784,9 +589,6 @@
     "pk": 270,
     "fields": {
       "name": "Sosiaali ja terveys",
-      "name_fi": "Sosiaali ja terveys",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -796,9 +598,6 @@
     "pk": 277,
     "fields": {
       "name": "Aluekeräyspiste, keräyslaatikko, jakelulaatikko",
-      "name_fi": "Aluekeräyspiste, keräyslaatikko, jakelulaatikko",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -808,9 +607,6 @@
     "pk": 278,
     "fields": {
       "name": "Hiekkasiilo, kaupungin urakkasopimukset",
-      "name_fi": "Hiekkasiilo, kaupungin urakkasopimukset",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -820,9 +616,6 @@
     "pk": 279,
     "fields": {
       "name": "Hiekkasiilo, muut",
-      "name_fi": "Hiekkasiilo, muut",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -832,9 +625,6 @@
     "pk": 280,
     "fields": {
       "name": "Kaupunkipyörä",
-      "name_fi": "Kaupunkipyörä",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -844,9 +634,6 @@
     "pk": 281,
     "fields": {
       "name": "Kaupunkiviljely",
-      "name_fi": "Kaupunkiviljely",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -856,9 +643,6 @@
     "pk": 282,
     "fields": {
       "name": "Kioski, kahvila, myyntipaikat",
-      "name_fi": "Kioski, kahvila, myyntipaikat",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -868,9 +652,6 @@
     "pk": 283,
     "fields": {
       "name": "Lasitettu katuterassi ja lasitettu asiakastila",
-      "name_fi": "Lasitettu katuterassi ja lasitettu asiakastila",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -880,9 +661,6 @@
     "pk": 284,
     "fields": {
       "name": "Leikkipaikan käyttöoikeus",
-      "name_fi": "Leikkipaikan käyttöoikeus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -892,9 +670,6 @@
     "pk": 285,
     "fields": {
       "name": "Liikunta ja ulkoilu",
-      "name_fi": "Liikunta ja ulkoilu",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -904,9 +679,6 @@
     "pk": 286,
     "fields": {
       "name": "Lisäpiha, asuntotontit",
-      "name_fi": "Lisäpiha, asuntotontit",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -916,9 +688,6 @@
     "pk": 287,
     "fields": {
       "name": "Lisäpiha, yksityiset päiväkodit",
-      "name_fi": "Lisäpiha, yksityiset päiväkodit",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -928,9 +697,6 @@
     "pk": 288,
     "fields": {
       "name": "Maa-aineksen varastointi",
-      "name_fi": "Maa-aineksen varastointi",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -940,9 +706,6 @@
     "pk": 289,
     "fields": {
       "name": "Mehiläistarhaus",
-      "name_fi": "Mehiläistarhaus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -952,9 +715,6 @@
     "pk": 290,
     "fields": {
       "name": "Metsästysoikeus",
-      "name_fi": "Metsästysoikeus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -964,9 +724,6 @@
     "pk": 291,
     "fields": {
       "name": "Muu tontinosan tilapäinen vuokraus",
-      "name_fi": "Muu tontinosan tilapäinen vuokraus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -976,9 +733,6 @@
     "pk": 292,
     "fields": {
       "name": "Laiva ja muu vesialue",
-      "name_fi": "Laiva ja muu vesialue",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -988,9 +742,6 @@
     "pk": 293,
     "fields": {
       "name": "Muu yleisen alueen tilapäinen vuokraus",
-      "name_fi": "Muu yleisen alueen tilapäinen vuokraus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1000,9 +751,6 @@
     "pk": 295,
     "fields": {
       "name": "Muuntamo, laitetila, masto",
-      "name_fi": "Muuntamo, laitetila, masto",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1012,9 +760,6 @@
     "pk": 296,
     "fields": {
       "name": "Pysäköinti",
-      "name_fi": "Pysäköinti",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1024,9 +769,6 @@
     "pk": 297,
     "fields": {
       "name": "Sähköauton latauspaikka",
-      "name_fi": "Sähköauton latauspaikka",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1036,9 +778,6 @@
     "pk": 298,
     "fields": {
       "name": "Sähköpotkulauta",
-      "name_fi": "Sähköpotkulauta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1048,9 +787,6 @@
     "pk": 299,
     "fields": {
       "name": "Taide ja kulttuuri",
-      "name_fi": "Taide ja kulttuuri",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1060,9 +796,6 @@
     "pk": 300,
     "fields": {
       "name": "Tilapäinen käymälä ja taukotila",
-      "name_fi": "Tilapäinen käymälä ja taukotila",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1072,9 +805,6 @@
     "pk": 301,
     "fields": {
       "name": "Työmaatukitoiminta",
-      "name_fi": "Työmaatukitoiminta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1084,9 +814,6 @@
     "pk": 302,
     "fields": {
       "name": "Ulkomainonta, kilpailutettu",
-      "name_fi": "Ulkomainonta, kilpailutettu",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1096,9 +823,6 @@
     "pk": 303,
     "fields": {
       "name": "Ulkomainonta, yksityinen",
-      "name_fi": "Ulkomainonta, yksityinen",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1108,9 +832,6 @@
     "pk": 304,
     "fields": {
       "name": "Varastointi",
-      "name_fi": "Varastointi",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1120,9 +841,6 @@
     "pk": 306,
     "fields": {
       "name": "Konttien/vajojen/majojen sijoittaminen (LIPA)",
-      "name_fi": "Konttien/vajojen/majojen sijoittaminen (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1132,9 +850,6 @@
     "pk": 307,
     "fields": {
       "name": "Aluekeräyspisteet ja varhaisjakelun paikat (LIPA)",
-      "name_fi": "Aluekeräyspisteet ja varhaisjakelun paikat (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1144,9 +859,6 @@
     "pk": 308,
     "fields": {
       "name": "Liikuntapuistojen ja -kenttien maa-alueet (LIPA)",
-      "name_fi": "Liikuntapuistojen ja -kenttien maa-alueet (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1156,9 +868,6 @@
     "pk": 309,
     "fields": {
       "name": "Ylipainehallien maa-alueet (LIPA)",
-      "name_fi": "Ylipainehallien maa-alueet (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1168,9 +877,6 @@
     "pk": 310,
     "fields": {
       "name": "Liikuntahallien ym. maa-alueet (LIPA)",
-      "name_fi": "Liikuntahallien ym. maa-alueet (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1180,9 +886,6 @@
     "pk": 311,
     "fields": {
       "name": "Pysäköintialueet (LIPA)",
-      "name_fi": "Pysäköintialueet (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1192,9 +895,6 @@
     "pk": 312,
     "fields": {
       "name": "Kioskipaikat (LIPA)",
-      "name_fi": "Kioskipaikat (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1204,9 +904,6 @@
     "pk": 313,
     "fields": {
       "name": "Terassialueet (LIPA)",
-      "name_fi": "Terassialueet (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1216,9 +913,6 @@
     "pk": 314,
     "fields": {
       "name": "Tukiasemat (LIPA)",
-      "name_fi": "Tukiasemat (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1228,9 +922,6 @@
     "pk": 315,
     "fields": {
       "name": "Työmaatukikohdat (LIPA)",
-      "name_fi": "Työmaatukikohdat (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1240,9 +931,6 @@
     "pk": 316,
     "fields": {
       "name": "Koiraurheilu ja agilitykentät (LIPA)",
-      "name_fi": "Koiraurheilu ja agilitykentät (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1252,9 +940,6 @@
     "pk": 317,
     "fields": {
       "name": "Ammunta-/jousiammuntaradat (LIPA)",
-      "name_fi": "Ammunta-/jousiammuntaradat (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1264,9 +949,6 @@
     "pk": 318,
     "fields": {
       "name": "Seikkailupuistot (LIPA)",
-      "name_fi": "Seikkailupuistot (LIPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 3,
       "is_active": true
     }
@@ -1276,9 +958,6 @@
     "pk": 319,
     "fields": {
       "name": "Konttien/vajojen/majojen sijoittaminen (UPA)",
-      "name_fi": "Konttien/vajojen/majojen sijoittaminen (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1288,9 +967,6 @@
     "pk": 320,
     "fields": {
       "name": "Metsästyssopimukset (UPA)",
-      "name_fi": "Metsästyssopimukset (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1300,9 +976,6 @@
     "pk": 321,
     "fields": {
       "name": "Aluekeräyspisteet ja varhaisjakelun paikat (UPA)",
-      "name_fi": "Aluekeräyspisteet ja varhaisjakelun paikat (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1312,9 +985,6 @@
     "pk": 322,
     "fields": {
       "name": "Liikuntapuistojen ja -kenttien maa-alueet (UPA)",
-      "name_fi": "Liikuntapuistojen ja -kenttien maa-alueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1324,9 +994,6 @@
     "pk": 323,
     "fields": {
       "name": "Ylipainehallien maa-alueet (UPA)",
-      "name_fi": "Ylipainehallien maa-alueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1336,9 +1003,6 @@
     "pk": 324,
     "fields": {
       "name": "Liikuntahallien ym. maa-alueet (UPA)",
-      "name_fi": "Liikuntahallien ym. maa-alueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1348,9 +1012,6 @@
     "pk": 325,
     "fields": {
       "name": "Golfkentät (UPA)",
-      "name_fi": "Golfkentät (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1360,9 +1021,6 @@
     "pk": 326,
     "fields": {
       "name": "Pysäköintialueet (UPA)",
-      "name_fi": "Pysäköintialueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1372,9 +1030,6 @@
     "pk": 327,
     "fields": {
       "name": "Laidunalueet / hevosten jaloittelualueet (UPA)",
-      "name_fi": "Laidunalueet / hevosten jaloittelualueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1384,9 +1039,6 @@
     "pk": 328,
     "fields": {
       "name": "Kioskipaikat (UPA)",
-      "name_fi": "Kioskipaikat (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1396,9 +1048,6 @@
     "pk": 329,
     "fields": {
       "name": "Terassialueet (UPA)",
-      "name_fi": "Terassialueet (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1408,9 +1057,6 @@
     "pk": 330,
     "fields": {
       "name": "Tukiasemat (UPA)",
-      "name_fi": "Tukiasemat (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1420,9 +1066,6 @@
     "pk": 331,
     "fields": {
       "name": "Työmaatukikohdat (UPA)",
-      "name_fi": "Työmaatukikohdat (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1432,9 +1075,6 @@
     "pk": 332,
     "fields": {
       "name": "Tulipaikat (ulkoilualueilla) (UPA)",
-      "name_fi": "Tulipaikat (ulkoilualueilla) (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1444,9 +1084,6 @@
     "pk": 333,
     "fields": {
       "name": "Koiraurheilu ja agilitykentät (UPA)",
-      "name_fi": "Koiraurheilu ja agilitykentät (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1456,9 +1093,6 @@
     "pk": 334,
     "fields": {
       "name": "Ammunta-/jousiammuntaradat (UPA)",
-      "name_fi": "Ammunta-/jousiammuntaradat (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1468,9 +1102,6 @@
     "pk": 335,
     "fields": {
       "name": "Seikkailupuistot (UPA)",
-      "name_fi": "Seikkailupuistot (UPA)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1480,9 +1111,6 @@
     "pk": 338,
     "fields": {
       "name": "Laiturinpito-oikeudet",
-      "name_fi": "Laiturinpito-oikeudet",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1492,9 +1120,6 @@
     "pk": 341,
     "fields": {
       "name": "Konttien/vajojen/majojen sijoittaminen (NUP)",
-      "name_fi": "Konttien/vajojen/majojen sijoittaminen (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1504,9 +1129,6 @@
     "pk": 342,
     "fields": {
       "name": "Aluekeräyspisteet ja varhaisjakelun paikat (NUP)",
-      "name_fi": "Aluekeräyspisteet ja varhaisjakelun paikat (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1516,9 +1138,6 @@
     "pk": 343,
     "fields": {
       "name": "Pysäköintialueet (NUP)",
-      "name_fi": "Pysäköintialueet (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1528,9 +1147,6 @@
     "pk": 344,
     "fields": {
       "name": "Kioskipaikat (NUP)",
-      "name_fi": "Kioskipaikat (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1540,9 +1156,6 @@
     "pk": 345,
     "fields": {
       "name": "Tukiasemat (NUP)",
-      "name_fi": "Tukiasemat (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1552,9 +1165,6 @@
     "pk": 346,
     "fields": {
       "name": "Työmaatukikohdat (NUP)",
-      "name_fi": "Työmaatukikohdat (NUP)",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 5,
       "is_active": true
     }
@@ -1564,9 +1174,6 @@
     "pk": 347,
     "fields": {
       "name": "Ravirata",
-      "name_fi": "Ravirata",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1576,9 +1183,6 @@
     "pk": 348,
     "fields": {
       "name": "Venesatamat",
-      "name_fi": "Venesatamat",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1588,9 +1192,6 @@
     "pk": 350,
     "fields": {
       "name": "Aluspaikat",
-      "name_fi": "Aluspaikat",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1600,9 +1201,6 @@
     "pk": 351,
     "fields": {
       "name": "Telakka-alueet",
-      "name_fi": "Telakka-alueet",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 4,
       "is_active": true
     }
@@ -1612,9 +1210,6 @@
     "pk": 375,
     "fields": {
       "name": "Muu ei-julkinen käyttötarkoitus",
-      "name_fi": "Muu ei-julkinen käyttötarkoitus",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1624,9 +1219,6 @@
     "pk": 376,
     "fields": {
       "name": "Opastetaulu",
-      "name_fi": "Opastetaulu",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1636,9 +1228,6 @@
     "pk": 378,
     "fields": {
       "name": "Pelto",
-      "name_fi": "Pelto",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1648,9 +1237,6 @@
     "pk": 379,
     "fields": {
       "name": "Rasitteet ja muut käyttöoikeudet",
-      "name_fi": "Rasitteet ja muut käyttöoikeudet",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1660,9 +1246,6 @@
     "pk": 380,
     "fields": {
       "name": "Infra",
-      "name_fi": "Infra",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1672,9 +1255,6 @@
     "pk": 381,
     "fields": {
       "name": "Uskonnolliset yhteisöt",
-      "name_fi": "Uskonnolliset yhteisöt",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1684,9 +1264,6 @@
     "pk": 382,
     "fields": {
       "name": "Sekalaiset/liiketarkoitus tms.",
-      "name_fi": "Sekalaiset/liiketarkoitus tms.",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1696,9 +1273,6 @@
     "pk": 383,
     "fields": {
       "name": "Tehostettu hoiva",
-      "name_fi": "Tehostettu hoiva",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 1,
       "is_active": true
     }
@@ -1708,9 +1282,6 @@
     "pk": 384,
     "fields": {
       "name": "Puisto-/viheralue/puutarha",
-      "name_fi": "Puisto-/viheralue/puutarha",
-      "name_sv": null,
-      "name_en": "Puisto-/viheralue/puutarha",
       "service_unit": 1,
       "is_active": true
     }
@@ -1720,9 +1291,6 @@
     "pk": 385,
     "fields": {
       "name": "Viljelypalsta",
-      "name_fi": "Viljelypalsta",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
@@ -1732,9 +1300,6 @@
     "pk": 386,
     "fields": {
       "name": "Rakennelma",
-      "name_fi": "Rakennelma",
-      "name_sv": null,
-      "name_en": null,
       "service_unit": 2,
       "is_active": true
     }
