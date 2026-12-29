@@ -18,19 +18,7 @@ REPLACEMENTS = (
 )
 
 # These URLs do not require authentication intentionally
-WHITELIST_PUBLIC_URLS = (
-    "/v1/pub/answer/",
-    "/v1/pub/faq/",
-    "/v1/pub/plot_search_ui/0",
-    "/v1/pub/plot_search_ui/1",
-    "/v1/pub/plot_search_ui/",
-    "/v1/pub/plot_search/",
-    "/v1/pub/plot_search_stage/",
-    "/v1/pub/plot_search_type/",
-    "/v1/pub/plot_search_subtype/",
-    "/v1/pub/helauth/logout/oidc/backchannel/",
-    "/v1/pub/proxy/wms/helsinki_owned_areas/",
-)
+WHITELIST_PUBLIC_URLS = ("/v1/pub/helauth/logout/oidc/backchannel/",)
 WHITELIST_DJANGO_URLS = (
     "/admin/",
     "/auth/",

@@ -92,7 +92,7 @@ def test_audittrail_get_types(user_factory, lease_factory, contact_factory):
     objs = [lease, contact]
     client = APIClient()
     client.force_authenticate(user=user)
-    for model_name in ["comment", "plotsearch", "areasearch"]:
+    for model_name in ["comment"]:
         response = client.get(reverse("v1:audittrail"), {"type": model_name, "id": 1})
         assert (
             response.status_code == 400

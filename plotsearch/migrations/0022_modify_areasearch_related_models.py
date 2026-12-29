@@ -8,8 +8,6 @@ from django.db import connection, migrations, models
 from django.db.migrations import RunPython
 from django.utils import timezone
 
-import plotsearch.enums
-
 
 def get_area_search_attachment_upload_to(instance, filename):
     return "/".join(
@@ -42,6 +40,56 @@ def add_areasearch_identifier(apps, schema_editor):
         area_search.identifier = "{}-{:05d}".format(beginning_str, identifier)
         identifier += 1
         area_search.save()
+
+
+from enum import member
+
+from django.utils.translation import pgettext_lazy
+from enumfields import Enum
+
+
+class AreaSearchLessor(str, Enum):
+    """
+    In Finnish: Vuokranantaja
+    """
+
+    KAMA = "KAMA"
+    MAKE = "MAKE"
+    LIPA = "LIPA"
+    UPA = "UPA"
+    NUP = "NUP"
+
+    @member
+    class Labels:
+        KAMA = pgettext_lazy("Area search lessor", "Area use and control")
+        MAKE = pgettext_lazy("Area search lessor", "Development of land assets")
+        LIPA = pgettext_lazy("Area search lessor", "Sports venue services")
+        UPA = pgettext_lazy("Area search lessor", "Outdoor services")
+        NUP = pgettext_lazy("Area search lessor", "Youth services")
+
+
+class AreaSearchState(str, Enum):
+    """
+    In Finnish: Aluehaun tila
+    """
+
+    RECEIVED = "received"
+    PENDING_INFORMATION = "pending_information"
+    IN_ACTION = "in_action"
+    SETTLED = "settled"
+    REVOKED = "revoked"
+    DECLINED = "declined"
+
+    @member
+    class Labels:
+        RECEIVED = pgettext_lazy("Area search state", "Received")
+        PENDING_INFORMATION = pgettext_lazy(
+            "Area search state", "Pending additional information"
+        )
+        IN_ACTION = pgettext_lazy("Area search state", "In action")
+        SETTLED = pgettext_lazy("Area search state", "Settled")
+        REVOKED = pgettext_lazy("Area search state", "Revoked")
+        DECLINED = pgettext_lazy("Area search state", "Declined")
 
 
 class Migration(migrations.Migration):
@@ -129,7 +177,7 @@ class Migration(migrations.Migration):
             field=enumfields.fields.EnumField(
                 blank=True,
                 default=None,
-                enum=plotsearch.enums.AreaSearchLessor,
+                enum=AreaSearchLessor,
                 max_length=30,
                 null=True,
             ),
@@ -161,7 +209,7 @@ class Migration(migrations.Migration):
             name="state",
             field=enumfields.fields.EnumField(
                 default="received",
-                enum=plotsearch.enums.AreaSearchState,
+                enum=AreaSearchState,
                 max_length=30,
                 verbose_name="Area search state",
             ),

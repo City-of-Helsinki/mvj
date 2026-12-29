@@ -45,7 +45,6 @@ def test_gdpr_profile_remains_available_without_application_data(gdpr_client):
     values = {child["key"]: child.get("value") for child in response.data["children"]}
     assert values["FIRST_NAME"] == "Test"
     assert values["LAST_NAME"] == "Profile"
-    assert {"ATTACHMENT", "AREASEARCH", "ANSWER"}.isdisjoint(values)
 
 
 @pytest.mark.django_db
