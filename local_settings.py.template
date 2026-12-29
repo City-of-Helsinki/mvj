@@ -17,12 +17,6 @@ PRIVATE_FILES_LOCATION = "/code/private_files"
 EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
 EMAIL_FILE_PATH = "/tmp/emails"
 
-# Areasearch map layer for Helsinki owned areas
-MAP_SERVICE_WMS_URL = ""
-MAP_SERVICE_WMS_USERNAME = ""
-MAP_SERVICE_WMS_PASSWORD = ""
-MAP_SERVICE_WMS_HELSINKI_OWNED_AREAS_LAYER = ""
-
 # Invoice XML creation: temporary directory for output, and placeholders for connection variables
 LASKE_EXPORT_ROOT = "/tmp"
 LASKE_PAYMENTS_IMPORT_LOCATION = "/tmp/payments"
