@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MVJ 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 14:54+0200\n"
+"POT-Creation-Date: 2026-12-11 15:11+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language: fi\n"
@@ -2037,6 +2037,9 @@ msgstr "Laskuryhmä"
 
 msgid "Invoice set"
 msgstr "Laskuryhmät"
+
+msgid "Payment reference"
+msgstr "Maksuviite"
 
 msgid "Recipient"
 msgstr "Laskunsaaja"

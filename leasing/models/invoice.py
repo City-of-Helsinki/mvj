@@ -189,6 +189,11 @@ class Invoice(TimeStampedSafeDeleteModel):
         verbose_name=_("Number"), unique=True, null=True, blank=True
     )
 
+    # In Finnish: Maksuviite. Maximum length limit comes from SAP XML spec.
+    payment_reference = models.CharField(
+        verbose_name=_("Payment reference"), max_length=30, blank=True, editable=False
+    )
+
     # In Finnish: Laskunsaaja
     recipient = models.ForeignKey(
         Contact, verbose_name=_("Recipient"), related_name="+", on_delete=models.PROTECT

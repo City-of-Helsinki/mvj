@@ -16,6 +16,7 @@ from django.test import override_settings
 from laske_export.enums import LaskeExportLogInvoiceStatus
 from laske_export.exporter import LaskeExporter
 from laske_export.models import LaskeExportLog
+from laske_export.utils import calculate_payment_reference_checksum
 from leasing.enums import ServiceUnitId, TenantContactType
 from leasing.models.contact import Contact, ContactType
 from leasing.models.invoice import Invoice, InvoiceRow
@@ -132,6 +133,7 @@ def test_invalid_export_invoice(
 
 
 @pytest.mark.django_db
+@override_settings(FLAG_REUSABLE_PAYMENT_REFERENCES=True)
 def test_export_invalid_invoice_not_marked_sent(
     service_unit_factory: Callable[..., ServiceUnit],
     contact_factory: Callable[..., Contact],
@@ -164,10 +166,57 @@ def test_export_invalid_invoice_not_marked_sent(
     exporter.export_invoices([valid_invoice, invalid_invoice])
     valid_invoice.refresh_from_db()
     assert valid_invoice.sent_to_sap_at is not None
+    base_reference = (
+        f"000{str(valid_invoice.recipient_id).zfill(10)}"
+        f"{str(valid_invoice.lease_id).zfill(10)}"
+    )
+    assert valid_invoice.payment_reference == (
+        base_reference + calculate_payment_reference_checksum(base_reference)
+    )
     invalid_invoice.refresh_from_db()
     assert invalid_invoice.sent_to_sap_at is None
+    assert invalid_invoice.payment_reference == ""
     assert len(caplog.messages) == 1
     assert str(invalid_invoice.id) in caplog.messages[0]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("enabled", [False, True])
+def test_payment_reference_survives_flag_change(
+    enabled, settings, tmp_path, invoice, monkeypatch_laske_exporter_send, mock_sftp
+):
+    settings.LASKE_EXPORT_ROOT = str(tmp_path)
+    settings.FLAG_REUSABLE_PAYMENT_REFERENCES = enabled
+    exporter = LaskeExporter(service_unit=invoice.service_unit)
+
+    first_log = exporter.export_invoices([invoice])
+    invoice.refresh_from_db()
+    if enabled:
+        base_reference = (
+            f"288{str(invoice.recipient_id).zfill(10)}"
+            f"{str(invoice.lease_id).zfill(10)}"
+        )
+    else:
+        base_reference = f"288{invoice.number}"
+    expected = base_reference + calculate_payment_reference_checksum(base_reference)
+    assert invoice.payment_reference == expected
+    assert (
+        et.parse(tmp_path / first_log.filename).findtext(
+            "./SBO_SalesOrder/PaymentReference"
+        )
+        == expected
+    )
+
+    settings.FLAG_REUSABLE_PAYMENT_REFERENCES = not enabled
+    second_log = exporter.export_invoices([invoice])
+    invoice.refresh_from_db()
+    assert invoice.payment_reference == expected
+    assert (
+        et.parse(tmp_path / second_log.filename).findtext(
+            "./SBO_SalesOrder/PaymentReference"
+        )
+        == expected
+    )
 
 
 @pytest.mark.django_db
