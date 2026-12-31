@@ -16,7 +16,7 @@ bcrypt==4.1.3
     # via
     #   -c requirements.txt
     #   paramiko
-black==26.10.1
+black==26.12.0
     # via -r requirements-dev.in
 blessed==1.52.0
     # via -r requirements-dev.in
@@ -59,7 +59,7 @@ factory-boy==3.3.3
     # via
     #   -r requirements-dev.in
     #   pytest-factoryboy
-faker==40.44.0
+faker==40.83.0
     # via
     #   -r requirements-dev.in
     #   factory-boy

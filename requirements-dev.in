@@ -9,8 +9,8 @@ blessed==1.52.0 # Used for django-q2 `qinfo`
 django-debug-toolbar==8.0.0
 django-extensions==4.1 # Used for command `show_urls` in a test
 djangorestframework-stubs==3.18.1
-black==26.10.1
-faker==40.44.0
+black==26.12.0
+faker==40.83.0
 flake8==7.5.0
 isort==9.0.2
 lxml-stubs==0.5.1
