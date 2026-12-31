@@ -964,6 +964,7 @@ strategy:
     modified_at: null
     object_id: null
     sent_at: null
+    scheduled_date: null
     text: mvj.paragraph
     type: null
     user_id: null

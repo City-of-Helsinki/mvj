@@ -8,6 +8,7 @@ from smtplib import (
 from typing import TypedDict
 
 from django.core.mail import EmailMessage
+from typing_extensions import NotRequired
 
 
 class EmailMessageInput(TypedDict):
@@ -16,6 +17,7 @@ class EmailMessageInput(TypedDict):
     subject: str
     body: str
     attachments: list[tuple[str, bytes, str]]
+    cc: NotRequired[list[str]]
 
 
 logger = logging.getLogger(__name__)

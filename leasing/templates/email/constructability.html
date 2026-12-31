@@ -1,0 +1,14 @@
+<p>Vuokraustunnus: <strong>{{ lease_identifier }}</strong></p>
+
+{% for area in lease_areas %}
+	<p>Vuokra-alue: <strong>{{ area.identifier }}</strong></p>
+	{% if area.addresses %}
+		<p>Osoite: <strong>{{ area.addresses }}</strong></p>
+	{% endif %}
+{% endfor %}
+
+{% if comment %}
+	<p>Viesti:<br>{{ comment|linebreaksbr|urlize }}</p>
+{% endif %}
+
+<p>Lähettäjä: {{ sender_name }}</p>

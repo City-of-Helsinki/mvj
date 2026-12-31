@@ -1,7 +1,7 @@
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.gis.db.models import Union
 from django.db.models import DurationField, Q, QuerySet
-from django.db.models.functions import Cast
+from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from enumfields.drf import EnumField, EnumSupportSerializerMixin
@@ -574,7 +574,7 @@ class LeaseRetrieveSerializer(LeaseSerializerBase):
         lease_content_type = ContentType.objects.get_for_model(obj)
         email_logs = EmailLog.objects.filter(
             content_type=lease_content_type, object_id=obj.id
-        )
+        ).order_by(Coalesce("scheduled_date", "created_at").asc(), "-id")
 
         return EmailLogSerializer(email_logs, many=True).data
 
